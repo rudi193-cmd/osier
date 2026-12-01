@@ -40,6 +40,28 @@ The registry follows willow-gate's `MessageVerifier` (a name bound to an
 Ed25519 key, rotation only when said), signed and chained so the file
 itself can be checked.
 
+## The base, and what a person adds
+
+Everyone starts from the same base, and adds what their work needs: mail,
+Google's exports, Slack, Jira. [addons.py](addons.py) keeps that list, and
+none of it is written by hand:
+
+- **The catalog** is every add-on in the pinned Willow, read from its card:
+  its line, role, writes, network, what it needs installed, its files by
+  SHA-256, and for a reader the command its card gives.
+- **The policy** is the organisation's, made before handing installs out,
+  by the same registrar who keeps the registry: a base every install has,
+  and the add-ons a person may add, each pinned by its files' hashes and
+  signed. Nothing that goes online is taken, for now.
+- **Adding** is the person's: `add NAME` proposes an allowed add-on at the
+  kernel's door, and only their own seal adds it. The list then says what
+  the install is made of, and `readers` gives a runtime the readers to bring
+  files in with, in place of a table written in its code.
+
+Decided 2026-12-01: the organisation sets an allowed list and a required
+base; a person adds from the allowed list with their own seal; only
+add-ons that stay off the network, for now.
+
 ## Try it
 
 You need Python 3.9+ and a Willow git checkout beside this folder (or
@@ -48,6 +70,7 @@ names. What runs is a copy of that commit, held file by file
 (`python willow_pin.py check`).
 
     python scene.py --to /tmp/org-scene     # the whole story, made-up people
+    python addons.py catalog --role reads   # every reader the pinned Willow has
     python -m pytest tests
 
 The scene opens Calder & Pike's registry, sends a package between two

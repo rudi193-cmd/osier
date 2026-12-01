@@ -1,0 +1,455 @@
+"""addons.py: what an install is made of, and what a person may add to it. Python 3.9+.
+
+    python addons.py policy   --to FILE --id IDFILE --org NAME --require A,B,... --allow C,D,... [--now TS]
+    python addons.py catalog  [--role ROLE]
+    python addons.py list     --box BOX --policy FILE --registrar KEY [--json]
+    python addons.py add      NAME --box BOX --policy FILE --registrar KEY [--now TS]
+    python addons.py readers  --box BOX --policy FILE --registrar KEY
+
+**The catalog** is every add-on in the Willow this install runs, read from
+the cards themselves: each one's line, role, what it writes, where it goes
+on the network, what it needs installed, and every file of it (its tests
+aside) by SHA-256. Nothing is listed by hand. A reader whose card gives its
+command (`python adapters/.../NAME.py mirror --from ... --to ...`, the
+contract every file reader keeps) can be run by that line; one that gives
+none is said so, and is never run by a guess.
+
+**The policy** is the organisation's, made before an install is handed out:
+a base every install has (`--require`) and the add-ons a person may add
+(`--allow`), each pinned by its files' SHA-256 at the Willow commit the
+install runs, and the whole signed by the registrar's `share` identity (the
+same one that signs the registry; never a seal key). For now nothing that
+goes online is taken: an add-on whose card says anything but `network:
+none` is refused by name.
+
+**Adding** is the person's. `add NAME` takes only an add-on the policy
+allows, whose files are still the ones the policy pinned, and proposes it
+at the kernel's door under its own question ("add add-on NAME"), citing
+nothing, its files' hashes in the proposal. Nothing is added until the
+person seals it with their key:
+
+    python kernel.py seal --box BOX proposal:<sha256>
+
+**The list** says what this install is made of: the base, each add-on the
+person sealed (and at which row), each one waiting on their seal, and what
+they may still add. An add-on whose files are no longer the ones that were
+pinned (by the policy, for the base; by the seal, for an addition) is said
+as changed, and is not counted as there.
+
+**`readers`** prints, one a line, each reader the install holds and whose
+files still hold: its name and the script its card names. That is the list
+a runtime brings files in with, in place of a table written in its code.
+
+Exit codes, the kernel's: 0 done, or nothing waits and nothing changed; 42
+an addition proposed and waiting on a seal, something changed, or the
+policy doesn't check; 2 refused.
+
+**Never:** seals; reads a seal key (the kernel reads it, inside `sealed`);
+runs an add-on; goes online; writes anything but the policy FILE (new) and,
+through the kernel, the person's record.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import io
+import json
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import registry  # noqa: E402  (the pinned Willow, share and its kernel)
+import willow_pin  # noqa: E402
+
+WILLOW = registry.WILLOW
+share, kernel, ed25519 = registry.share, registry.kernel, registry.ed25519
+ALIVE, ESCALATE, REFUSED = registry.ALIVE, registry.ESCALATE, registry.REFUSED
+refuse = registry.refuse
+
+MARK = b"org-willows-policy/1\x1f"
+POLICY = {"policy", "org", "willow", "required", "allowed", "by", "ts", "sig"}
+PATH = "addons/"  # where an addition is proposed, in the box's proposals
+HEAD = re.compile(r"<!-- willow-addon\n(.*?)\n-->", re.S)
+
+
+# ── the catalog ──────────────────────────────────────────────────────────────
+@dataclass
+class Card:
+    name: str
+    kind: str  # stdlib or deps
+    line: str
+    role: str
+    writes: str
+    network: str
+    needs: str
+    mirror: str | None  # the script its card runs `mirror` with, inside Willow
+    files: dict[str, str] = field(default_factory=dict)
+
+    @property
+    def online(self) -> bool:
+        return self.network != "none"
+
+
+def card_of(root: Path, kind: str, folder: Path) -> Card | None:
+    readme = folder / "README.md"
+    if not readme.is_file():
+        return None
+    text = readme.read_text(encoding="utf-8")
+    m = HEAD.search(text)
+    if not m:
+        return None
+    head = dict(line.split(": ", 1) for line in m.group(1).splitlines() if ": " in line)
+    name = folder.name
+    run = re.search(
+        rf"python3? (adapters/{kind}/{re.escape(name)}/\S+\.py) mirror\b", text
+    )
+    files = {
+        p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted(folder.rglob("*"))
+        if p.is_file() and "__pycache__" not in p.parts and willow_pin.pinned(p.name)
+    }
+    return Card(name=name, kind=kind, line=head.get("line", ""),
+                role=head.get("role", ""), writes=head.get("writes", ""),
+                network=head.get("network", ""), needs=head.get("needs", ""),
+                mirror=run.group(1) if run else None, files=files)  # fmt: skip
+
+
+def catalog(root: Path = WILLOW) -> dict[str, Card]:
+    out = {}
+    for kind in ("stdlib", "deps"):
+        base = root / "adapters" / kind
+        for folder in sorted(base.iterdir()) if base.is_dir() else []:
+            card = card_of(root, kind, folder)
+            if card is not None:
+                out[card.name] = card
+    return out
+
+
+def commit() -> str:
+    return willow_pin.load()["commit"]
+
+
+# ── the policy ───────────────────────────────────────────────────────────────
+def policy_part(pol: dict) -> bytes:
+    return MARK + kernel.canon({k: v for k, v in pol.items() if k != "sig"}).encode()
+
+
+def policy_id(pol: dict) -> str:
+    return "policy:" + hashlib.sha256(kernel.canon(pol).encode()).hexdigest()
+
+
+def names(text: str) -> list[str]:
+    return [n.strip() for n in text.split(",") if n.strip()]
+
+
+def do_policy(o: dict) -> int:
+    to = Path(o["--to"])
+    if to.exists() or not to.parent.is_dir():
+        return refuse(f"{to} must be new, in a folder that exists")
+    seed, why = registry.signer(Path(o["--id"]))
+    if why:
+        return refuse(why)
+    cards = catalog()
+    req, allow = names(o["--require"]), names(o["--allow"])
+    both = sorted(set(req) & set(allow))
+    if both:
+        return refuse(
+            f"{both[0]} is in the base and allowed both; it is one or the other"
+        )
+    for n in req + allow:
+        if n not in cards:
+            return refuse(f"no add-on {n} in Willow {commit()[:12]}")
+        if cards[n].online:
+            return refuse(
+                f"{n} goes online ({cards[n].network}); none is taken for now"
+            )
+    pol = {"policy": 1, "org": o["--org"], "willow": commit(),
+           "required": {n: cards[n].files for n in req},
+           "allowed": {n: cards[n].files for n in allow},
+           "by": ed25519.public(seed).hex(), "ts": o.get("--now") or registry.now()}  # fmt: skip
+    pol["sig"] = ed25519.sign(seed, policy_part(pol)).hex()
+    to.write_text(json.dumps(pol, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"wrote {o['--org']}'s policy to {to}: {len(req)} in the base, "
+          f"{len(allow)} a person may add, at Willow {commit()[:12]}")  # fmt: skip
+    return ALIVE
+
+
+def read_policy(path: Path, registrar: str) -> tuple[dict | None, str | None]:
+    """(the policy, why not): it must be signed by the registrar, for the
+    Willow this install runs."""
+    if not registry.is_key(registrar):
+        return None, "--registrar is a public key, 64 hex"
+    try:
+        pol = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return None, f"could not read {path} as a policy: {type(e).__name__}"
+    if not isinstance(pol, dict) or pol.keys() != POLICY or pol["policy"] != 1:
+        return None, f"{path} is not a policy"
+    if pol["by"] != registrar:
+        return (
+            None,
+            f"the policy is by {share.short(str(pol['by']))}, not the registrar",
+        )
+    if not share.is_hex(pol["sig"], 128) or not ed25519.check(
+        bytes.fromhex(registrar), policy_part(pol), bytes.fromhex(pol["sig"])
+    ):
+        return None, "the policy isn't signed by the registrar"
+    if pol["willow"] != commit():
+        return None, (f"the policy is for Willow {pol['willow'][:12]}; this install "
+                      f"runs {commit()[:12]}")  # fmt: skip
+    return pol, None
+
+
+# ── the person's record ──────────────────────────────────────────────────────
+def question(name: str) -> str:
+    return f"add add-on {name}"
+
+
+def addition(prop: dict, key: str | None) -> dict | None:
+    """What a proposal adds, {add, files, policy}, or None when it is no
+    addition: its path, its data and the question it was made under must all
+    name the same add-on."""
+    if not str(prop.get("path", "")).startswith(PATH):
+        return None
+    try:
+        data = json.loads(prop["data"])
+        name, files = data["add"], data["files"]
+    except (ValueError, KeyError, TypeError):
+        return None
+    if not isinstance(name, str) or not isinstance(files, dict):
+        return None
+    if prop["path"] != f"{PATH}{name}.json" or key != kernel.bite_key(question(name)):
+        return None
+    return {"add": name, "files": files, "policy": data.get("policy", "")}
+
+
+def rows_of(box: Path) -> tuple[list[dict], str | None]:
+    rows, breaks = kernel.read(box / "record.jsonl")
+    if breaks:
+        return [], "the record doesn't verify: " + "; ".join(breaks)
+    if not rows:
+        return [], f"{box} is not a box"
+    return rows, None
+
+
+def added(box: Path, rows: list[dict]) -> dict[str, dict]:
+    """Each add-on the person sealed, by name, the latest seal deciding:
+    {row, subject, files}."""
+    out: dict[str, dict] = {}
+    held = sorted(kernel.sealed(box, rows).items(), key=lambda x: x[1]["n"])
+    for subj, row in held:
+        prop, key, why = kernel.standing(box, rows, subj, row)
+        a = addition(prop, key) if why is None else None
+        if a is not None:
+            out[a["add"]] = {"row": row["n"], "subject": subj, "files": a["files"]}
+    return out
+
+
+def waiting(box: Path, rows: list[dict]) -> dict[str, str]:
+    """Each addition waiting on the person's seal: name -> subject."""
+    out = {}
+    for subj in kernel.waiting(box, rows):
+        try:
+            prop = json.loads((box / "proposals" / f"{subj[9:]}.json").read_text())
+        except (OSError, ValueError):
+            continue
+        a = addition(prop, prop.get("bite_key")) if kernel.subject_of(prop) == subj else None  # fmt: skip
+        if a is not None:
+            out.setdefault(a["add"], subj)
+    return out
+
+
+def holds(card: Card | None, pinned: dict[str, str]) -> bool:
+    return card is not None and card.files == pinned
+
+
+# ── what the install is made of ──────────────────────────────────────────────
+def state(box: Path, pol: dict) -> tuple[dict, str | None]:
+    rows, why = rows_of(box)
+    if why:
+        return {}, why
+    cards = catalog()
+    have, wait = added(box, rows), waiting(box, rows)
+    out = {"org": pol["org"], "willow": pol["willow"], "base": [], "added": [],
+           "waiting": [], "may_add": []}  # fmt: skip
+    for n, files in sorted(pol["required"].items()):
+        out["base"].append({"name": n, "holds": holds(cards.get(n), files),
+                            "line": cards[n].line if n in cards else ""})  # fmt: skip
+    for n, a in sorted(have.items()):
+        out["added"].append({"name": n, "row": a["row"], "allowed": n in pol["allowed"],
+                             "holds": holds(cards.get(n), a["files"]),
+                             "line": cards[n].line if n in cards else ""})  # fmt: skip
+    for n, subj in sorted(wait.items()):
+        if n not in have:
+            out["waiting"].append({"name": n, "subject": subj})
+    for n in sorted(pol["allowed"]):
+        if n not in have and n not in wait and n in cards:
+            c = cards[n]
+            out["may_add"].append({"name": n, "role": c.role, "line": c.line,
+                                   "needs": c.needs})  # fmt: skip
+    return out, None
+
+
+def loaded(o: dict) -> tuple[dict | None, int | None]:
+    pol, why = read_policy(Path(o["--policy"]), o["--registrar"])
+    if why:
+        print(f"the policy doesn't check: {why}")
+        return None, ESCALATE
+    return pol, None
+
+
+def do_list(o: dict) -> int:
+    pol, code = loaded(o)
+    if code is not None:
+        return code
+    st, why = state(Path(o["--box"]), pol)
+    if why:
+        return refuse(why)
+    if "--json" in o:
+        print(json.dumps(st, indent=1))
+    else:
+        print(f"{st['org']}'s install, Willow {st['willow'][:12]}")
+        print("## the base")
+        for b in st["base"]:
+            print(f"  {b['name']:16} {'' if b['holds'] else 'CHANGED since the policy pinned it; '}{b['line']}")  # fmt: skip
+        print("## added by you")
+        for a in st["added"] or [{"name": "(nothing yet)"}]:
+            if "row" not in a:
+                print(f"  {a['name']}")
+                continue
+            note = "" if a["holds"] else "CHANGED since you sealed it; "
+            note += "" if a["allowed"] else "no longer allowed by the policy; "
+            print(f"  {a['name']:16} row {a['row']}: {note}{a['line']}")
+        if st["waiting"]:
+            print("## waiting on your seal")
+            for w in st["waiting"]:
+                print(f"  {w['name']:16} python kernel.py seal --box {o['--box']} {w['subject']}")  # fmt: skip
+        print("## you may add")
+        for m in st["may_add"] or [{"name": "(nothing more)", "role": "", "line": ""}]:
+            needs = f" (needs {m['needs']})" if m.get("needs") else ""
+            print(f"  {m['name']:16} {m['role']:6} {m['line']}{needs}")
+    bad = (
+        st["waiting"]
+        or not all(b["holds"] for b in st["base"])
+        or not all(a["holds"] and a["allowed"] for a in st["added"])
+    )
+    return ESCALATE if bad else ALIVE
+
+
+def do_add(name: str, o: dict) -> int:
+    pol, code = loaded(o)
+    if code is not None:
+        return code
+    box = Path(o["--box"])
+    rows, why = rows_of(box)
+    if why:
+        return refuse(why)
+    if name in pol["required"]:
+        return refuse(f"{name} is in the base already")
+    if name not in pol["allowed"]:
+        return refuse(f"{name} isn't one the policy allows; ask whoever made it")
+    if name in added(box, rows):
+        return refuse(f"{name} is added already")
+    if name in waiting(box, rows):
+        return refuse(f"{name} waits on your seal already")
+    card = catalog().get(name)
+    if not holds(card, pol["allowed"][name]):
+        return refuse(f"{name}'s files aren't the ones the policy pinned")
+    ts = o.get("--now") or registry.now()
+    with contextlib.redirect_stdout(io.StringIO()):  # the bite's answer isn't ours
+        code = kernel.bite(box, question(name), ts)
+    if code == kernel.REFUSED:
+        return refuse("the kernel refused the question")
+    data = {"add": name, "files": card.files, "policy": policy_id(pol),
+            "willow": pol["willow"]}  # fmt: skip
+    prop = {"path": f"{PATH}{name}.json", "data": kernel.canon(data), "cites": [],
+            "claim": f"add {name}: {card.line}"}  # fmt: skip
+    with contextlib.redirect_stdout(io.StringIO()):
+        kernel.propose(box, [kernel.canon(prop)], ts)
+    subj = kernel.subject_of(prop)
+    if name not in waiting(box, kernel.read(box / "record.jsonl")[0]):
+        return refuse(f"the kernel didn't take the proposal for {name}")
+    print(f"{name} waits on your seal: {card.line}\n"
+          f"    python kernel.py seal --box {box} {subj}")  # fmt: skip
+    return ESCALATE
+
+
+def do_readers(o: dict) -> int:
+    pol, code = loaded(o)
+    if code is not None:
+        return code
+    box = Path(o["--box"])
+    rows, why = rows_of(box)
+    if why:
+        return refuse(why)
+    cards = catalog()
+    have = {n: a["files"] for n, a in added(box, rows).items() if n in pol["allowed"]}
+    for n, files in sorted({**pol["required"], **have}.items()):
+        c = cards.get(n)
+        if c is not None and c.role == "reads" and c.mirror and holds(c, files):
+            print(f"{n}\t{WILLOW / c.mirror}")
+    return ALIVE
+
+
+def do_catalog(o: dict) -> int:
+    for c in catalog().values():
+        if o.get("--role") in (None, c.role):
+            net = "" if not c.online else f"  [online: {c.network}]"
+            run = "" if c.role != "reads" or c.mirror else "  [no mirror line]"
+            print(f"{c.name:20} {c.role:6} {c.line}{net}{run}")
+    return ALIVE
+
+
+FLAGS = {
+    "policy": ({"--to", "--id", "--org", "--require", "--allow"}, {"--now"}),
+    "catalog": (set(), {"--role"}),
+    "list": ({"--box", "--policy", "--registrar"}, {"--json"}),
+    "add": ({"--box", "--policy", "--registrar"}, {"--now"}),
+    "readers": ({"--box", "--policy", "--registrar"}, set()),
+}  # fmt: skip
+SWITCHES = {"--json"}
+
+
+def main(argv: list[str]) -> int:
+    if not argv or argv[0] not in FLAGS:
+        return refuse(
+            "usage: addons.py policy|catalog|list|add|readers ... (see the docstring)"
+        )
+    verb, rest = argv[0], argv[1:]
+    name = None
+    if verb == "add":
+        if not rest or rest[0].startswith("--"):
+            return refuse("add needs the add-on's name first")
+        name, rest = rest[0], rest[1:]
+    need, may = FLAGS[verb]
+    opts, i = {}, 0
+    while i < len(rest):
+        flag = rest[i]
+        if flag not in need | may:
+            return refuse(f"{verb} takes no {flag}")
+        if flag in SWITCHES:
+            opts[flag], i = True, i + 1
+            continue
+        if i + 1 >= len(rest):
+            return refuse(f"{flag} needs a value")
+        opts[flag], i = rest[i + 1], i + 2
+    missing = sorted(need - opts.keys())
+    if missing:
+        return refuse(f"{verb} needs {missing[0]}")
+    off = willow_pin.problems(WILLOW)
+    if off:
+        return refuse(
+            f"Willow isn't the pinned one ({off[0]}); python willow_pin.py check"
+        )
+    if verb == "add":
+        return do_add(name, opts)
+    return {"policy": do_policy, "catalog": do_catalog, "list": do_list,
+            "readers": do_readers}[verb](opts)  # fmt: skip
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

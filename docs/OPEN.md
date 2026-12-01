@@ -31,6 +31,28 @@ here. Each is a question for the owner before it is built.
   registrar, meeting is federation, which the constitution reserves
   (Article XIII).
 
+## The add-on list
+
+- **Nothing runs from it yet.** `readers` names what an install may bring
+  files in with; no runtime here calls it. Model-Context-Provider brings
+  files in by a table in its code (`BRING_IN`, `runtime.py`); this is
+  what could stand in its place.
+- **The base is listed, not enforced.** Nothing stops a person's install
+  from running without `privacy`; the base is only what the policy says.
+- **Taking an addition back.** A person can add; there is no way yet to set
+  an addition aside (it would go as `retire` does: a proposal, sealed).
+- **A changed policy.** An addition the policy no longer allows is said as
+  that, and left out of `readers`; a new policy for a new Willow commit
+  means every addition's pin moves, which nothing here does yet.
+- **Readers that can't be listed by their card.** Eleven of the 98 reader
+  cards give no `mirror` command (git-history, agent-transcript,
+  codebase-memory and others run another way, and three go online); they
+  can be in a policy, but `readers` won't run them by a guess.
+- **Add-ons that need a package** (`pdf`, `ocr`, `sheets`) are listed with
+  what they need; installing it is not this list's job.
+- **Online add-ons** (a live Gmail or Drive, not an export) are refused
+  until it is decided how a card that names where it goes is allowed.
+
 ## The rest of an organisation
 
 Found reading Willow's cards on 2026-12-01; none built here.
