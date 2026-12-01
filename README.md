@@ -1,0 +1,66 @@
+# org-willows
+
+A working name. Willow for an organisation, built the way Willow already
+works: each person keeps their own willow (their files, their record, their
+key) on their own machine, and what passes between people is sealed answers,
+never files. This folder is where the pieces an organisation needs on top of
+that are played with before any of them becomes a product.
+
+It is a playground, not an extraction: nothing has been lifted out of
+Willow, and nothing here is promoted.
+
+## The lines
+
+1. **One willow per person.** There is no shared box. Whatever a person's
+   willow holds is what that person could already read, so who may see
+   what is held by where the files are, not by a filter on top of them.
+2. **Between people, only sealed answers travel,** by Willow's `share`:
+   signed, checkable by whoever holds them, never the folder.
+3. **Who a key belongs to is said by someone the organisation already
+   trusts, and checked, never assumed.** That is the registry.
+
+## The registry
+
+`share` proves which key signed each layer of a package. It can't say whose
+the key is ("a key is first met somewhere"). In an organisation someone
+already vouches for who people are; [registry.py](registry.py) is their list,
+signed so a reader can check it without trusting the file:
+
+- a registrar (an IT desk, the operator) opens it with a `share` identity of
+  their own, never a seal key, and binds names to keys;
+- a name never moves to another key without `--replace`, and a key is only
+  ever one person's (willow-gate's rule: a quiet swap is how an attacker
+  installs their own key);
+- `revoke` ends a key, with the reason, for someone who left;
+- a reader holds the whole file to the registrar's key, met once, and asks
+  `who` of a package: for each layer, the registered name, by its signed
+  rotations too, or *not registered*, *revoked* or *replaced*.
+
+The registry follows willow-gate's `MessageVerifier` (a name bound to an
+Ed25519 key, rotation only when said), signed and chained so the file
+itself can be checked.
+
+## Try it
+
+You need Python 3.9+ and a Willow git checkout beside this folder (or
+`WILLOW` naming one) that has the commit [willow.pin.json](willow.pin.json)
+names. What runs is a copy of that commit, held file by file
+(`python willow_pin.py check`).
+
+    python scene.py --to /tmp/org-scene     # the whole story, made-up people
+    python -m pytest tests
+
+The scene opens Calder & Pike's registry, sends a package between two
+people, has an outsider send one, refuses a quiet rebinding, follows a
+rotated key, revokes someone who left, and catches an edited copy of the
+registry. Everyone in it is made up.
+
+## Where it came from
+
+- [willow_pin.py](willow_pin.py) is Model-Context-Provider's, copied at
+  `43786ff` unchanged, so the pin works the same way in all three
+  repositories.
+- The registry's rules are willow-gate's `message_integrity.py` at `6f91cec`.
+- The scene is shaped on Willow's `demo/johnson`.
+
+What is left is in [docs/OPEN.md](docs/OPEN.md).

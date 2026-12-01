@@ -1,0 +1,27 @@
+{
+  "_what": "The Willow this was built on: its commit, and every file of what runs, by SHA-256. willow_pin.py refuses a checkout whose files differ; repin is the one way to move it.",
+  "willow": "https://github.com/willow-memory/Willow",
+  "commit": "d8e3bca412631808160b0e60d93902b278cb831d",
+  "add_ons": [
+    "kept-clash",
+    "privacy",
+    "share",
+    "stale-answers",
+    "tip-pin"
+  ],
+  "deps": [],
+  "files": {
+    "kernel.py": "340bd0456ac2d9e76fec4f9a52d1968f0a2876a676b2f95cc4dea4a5344826db",
+    "adapters/stdlib/kept-clash/README.md": "d555168ef4e967bcc53f5c86ecb07dda149585cf6ac78f5750a2126df0fe57ac",
+    "adapters/stdlib/kept-clash/kept_clash.py": "cfbf078ad2a6c2fe2f1db2b94b6cda65b906ea736c507be2602ce621f1a0c88f",
+    "adapters/stdlib/privacy/README.md": "e56156e3b7b80516032dd768cd7c78f6b5502b72470c54c5f3d82494172146de",
+    "adapters/stdlib/privacy/privacy.py": "75d5a579edda564962077b4eca5a18e2971778e9f8ee22369f9fe7150c00890b",
+    "adapters/stdlib/share/README.md": "f89c46927753b89e19c205fdad8c5bc80c96d080ef8b787136cb9f0eef94f625",
+    "adapters/stdlib/share/ed25519.py": "ca54a7ae5f6b7b003d6333b62db4e83704fb09088c93cab63739884212d4487e",
+    "adapters/stdlib/share/share.py": "08134908e7e6ce83e6c173a5fbe109032385398ad0d820e7e1ee8ada6c28208b",
+    "adapters/stdlib/stale-answers/README.md": "637f866eb51b2e032d89c28193365def5f80750202a26b6504d175c5985a687c",
+    "adapters/stdlib/stale-answers/stale_answers.py": "54616e180d41e4e812b01cf5db98556e2f53298a47c73a71ff3421ee250be5d1",
+    "adapters/stdlib/tip-pin/README.md": "61965840a0beac92537f5cdae2efb7b7d6046a41a3e37da43bcc97132ab958c2",
+    "adapters/stdlib/tip-pin/tip_pin.py": "ef14164d27288d21918487006a7989413a2a5573b601bb9ce50c092630b29c69"
+  }
+}
