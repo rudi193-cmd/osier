@@ -9,6 +9,7 @@
   "pieces": "Reads a big folder a folder at a time, the kernel's own passages, so memory stays small.",
   "parallel-read": "Runs a reader over many folders at once, one worker a core; the same bytes at any count.",
   "fair-merge": "Ranks each folder on its own and merges the lists in turns, so a big export can't crowd out a small folder.",
-  "ripgrep": "Exact search at ripgrep's speed, each hit checked against the kernel's passages; needs the rg program."
+  "ripgrep": "Exact search at ripgrep's speed, each hit checked against the kernel's passages; needs the rg program.",
+  "claude-code": "Its bite --index --keep is the kernel's own bite answered from the kept index: the same JSON, exit code and record row, so what is asked can still be proposed and sealed. The runtime asks through it; its prompt hook is set up only if the person runs its setup."
  }
 }

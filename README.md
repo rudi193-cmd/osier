@@ -77,6 +77,21 @@ check, then scan), the same three passages.
 On the organisation's side, the catalog reads every card's header but hashes
 only the add-ons a policy names, and what they load.
 
+## The runtime
+
+[runtime.py](runtime.py) runs that path for a person's install:
+
+- `bring` runs a reader the install holds (the base, or one the person
+  sealed, its files still the pinned ones) by the command its card gives,
+  into `PILE/brought-in/READER-LABEL/`, several folders at once through
+  parallel-read, then brings the box's index current. Nothing is picked
+  from a table in the code: an add-on the person adds is a reader the
+  runtime can run.
+- `ask` is the kernel's own bite answered from that index (claude-code's
+  `bite --index --keep`): the same passages, exit code and record row, so
+  an answer can still be proposed and sealed. About 0.1 s on a small box,
+  0.2 s on 20,111 passages.
+
 ## Try it
 
 You need Python 3.9+ and a Willow git checkout beside this folder (or
@@ -86,6 +101,9 @@ names. What runs is a copy of that commit, held file by file
 
     python scene.py --to /tmp/org-scene     # the whole story, made-up people
     python addons.py catalog --role reads   # every reader the pinned Willow has
+    python runtime.py bring --box BOX --policy FILE --registrar KEY \
+        --reader notes --as vaults --from ~/vault-a --from ~/vault-b
+    python runtime.py ask --box BOX when does the supplier ship
     python -m pytest tests
 
 The scene opens Calder & Pike's registry, sends a package between two

@@ -33,10 +33,10 @@ here. Each is a question for the owner before it is built.
 
 ## The add-on list
 
-- **Nothing runs from it yet.** `readers` names what an install may bring
-  files in with; no runtime here calls it. Model-Context-Provider brings
-  files in by a table in its code (`BRING_IN`, `runtime.py`); this is
-  what could stand in its place.
+- **`runtime.py bring` runs from it** (2026-12-01), in place of a table like
+  Model-Context-Provider's `BRING_IN`. A box laid only with `--from` has
+  no pile folder to mirror into and is refused; a reader's own extra
+  options (sms's `me` and `tz`) aren't passed yet.
 - **The base is listed, not enforced.** Nothing stops a person's install
   from running without `privacy`; the base is only what the policy says.
 - **Taking an addition back.** A person can add; there is no way yet to set
@@ -55,10 +55,14 @@ here. Each is a question for the owner before it is built.
 
 ## Speed
 
-- **Nothing runs the fast path yet.** The base holds index-cache, batch-ask
-  and pile-serve; a runtime still has to ask through them (keep the index
-  current, then `scan`, or a `pile-serve` socket for a hook), and to run
-  readers through `parallel-read` when there are many folders.
+- **`runtime.py` runs the fast path** (2026-12-01): readers through
+  parallel-read, the index kept by index-cache, and each question the
+  kernel's bite from it. `pile-serve`, `pile-store`, `pieces`, `fair-merge`
+  and `ripgrep` are in the base but nothing calls them yet: a hook asking
+  on every prompt is where pile-serve's milliseconds would count, and it
+  reads one folder, not a box laid from several.
+- **The runtime checks the policy when it brings, not when it asks.** An
+  ask is the kernel's bite either way; what runs is held by willow.pin.json.
 - **An index holds the folder's text.** It is as private as the files; it
   belongs where the box is, mode 700, and never in a shared folder.
 - **`pile-serve` answers one connection at a time**, on a socket only its

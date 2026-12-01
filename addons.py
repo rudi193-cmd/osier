@@ -447,20 +447,38 @@ def do_add(name: str, o: dict) -> int:
     return ESCALATE
 
 
+def holding(box: Path, pol: dict) -> tuple[dict[str, Card], str | None]:
+    """What the install is made of and still holds: the base, and each
+    addition the person sealed that the policy still allows, whose files
+    are still the pinned ones. {name: card}."""
+    rows, why = rows_of(box)
+    if why:
+        return {}, why
+    cards = catalog()
+    have = {n: a["files"] for n, a in added(box, rows).items() if n in pol["allowed"]}
+    return {
+        n: cards[n]
+        for n, files in sorted({**pol["required"], **have}.items())
+        if holds(cards, n, files)
+    }, None
+
+
+def readers(held: dict[str, Card]) -> dict[str, Path]:
+    """Each reader held that its card says how to run: {name: script}."""
+    return {
+        n: WILLOW / c.mirror for n, c in held.items() if c.role == "reads" and c.mirror
+    }
+
+
 def do_readers(o: dict) -> int:
     pol, code = loaded(o)
     if code is not None:
         return code
-    box = Path(o["--box"])
-    rows, why = rows_of(box)
+    held, why = holding(Path(o["--box"]), pol)
     if why:
         return refuse(why)
-    cards = catalog()
-    have = {n: a["files"] for n, a in added(box, rows).items() if n in pol["allowed"]}
-    for n, files in sorted({**pol["required"], **have}.items()):
-        c = cards.get(n)
-        if c is not None and c.role == "reads" and c.mirror and holds(cards, n, files):
-            print(f"{n}\t{WILLOW / c.mirror}")
+    for n, script in readers(held).items():
+        print(f"{n}\t{script}")
     return ALIVE
 
 
