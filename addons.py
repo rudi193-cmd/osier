@@ -21,9 +21,12 @@ reads come sooner, each with its reason (`--base FILE` names another), and
 `--require` adds to it. Each is pinned by its files' SHA-256, and those of
 every add-on it uses (it loads their code), at the Willow commit the
 install runs, and the whole signed by the registrar's `share` identity (the
-same one that signs the registry; never a seal key). For now nothing that
-goes online is taken: an add-on whose card says anything but `network:
-none` is refused by name.
+same one that signs the registry; never a seal key). Nothing that goes
+online is taken (a card that says anything but `network: none`, loopback
+included), nothing that hands a passage to a model or another program (a
+card with `hands:`: every assistant hook and MCP server), and nothing in
+the base that needs a program or package installed beyond Python. Each is
+refused by name, and so is an add-on that uses one.
 
 **Adding** is the person's. `add NAME` takes only an add-on the policy
 allows, whose files are still the ones the policy pinned, and proposes it
@@ -90,6 +93,7 @@ class Card:
     network: str
     needs: str
     uses: list[str]  # add-ons it loads code from, by its card
+    hands: str  # what it hands to a model or a program outside, by its card
     mirror: str | None  # the script its card runs `mirror` with, inside Willow
     folder: Path
     root: Path
@@ -133,7 +137,7 @@ def card_of(root: Path, kind: str, folder: Path) -> Card | None:
     return Card(name=name, kind=kind, line=head.get("line", ""),
                 role=head.get("role", ""), writes=head.get("writes", ""),
                 network=head.get("network", ""), needs=head.get("needs", ""),
-                uses=names(head.get("uses", "")),
+                uses=names(head.get("uses", "")), hands=head.get("hands", ""),
                 mirror=run.group(1) if run else None, folder=folder, root=root)  # fmt: skip
 
 
@@ -234,6 +238,13 @@ def do_policy(o: dict) -> int:
                 return refuse(
                     f"{n} goes online ({u}: {cards[u].network}); none is taken for now"
                 )
+            if cards[u].hands:
+                return refuse(f"{n} hands your files' words on ({u}: {cards[u].hands}); "
+                              "nothing that does is taken")  # fmt: skip
+    for n in req:
+        if cards[n].needs:
+            return refuse(f"{n} needs {cards[n].needs}; the base needs nothing "
+                          "installed beyond Python, so allow it instead")  # fmt: skip
     pol = {"policy": 1, "org": o["--org"], "willow": commit(),
            "required": {n: pin(cards, n) for n in req},
            "allowed": {n: pin(cards, n) for n in allow},

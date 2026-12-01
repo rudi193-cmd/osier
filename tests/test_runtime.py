@@ -84,6 +84,12 @@ def test_brought_in_through_parallel_read_and_asked_as_the_kernel_answers(org):
     assert [x["id"] for x in f["served"]] == [x["id"] for x in s["served"]]
     assert f["served"][0]["where"].startswith("brought-in/notes-vaults/vault-a/")
     assert run(KERNEL, "verify", "--box", org["box"]).returncode == 0
+    rows = [
+        json.loads(r) for r in (org["box"] / "record.jsonl").read_text().splitlines()
+    ]
+    a, b = rows[-2], rows[-1]  # the runtime's bite row, then the kernel's
+    assert a["kind"] == b["kind"] == "bite" and a["served"] == b["served"]
+    assert set(a) == set(b)
     # an edit is seen by the next question: the index is kept current first
     (org["tmp"] / "files" / "a.md").write_text(
         "# start\n\nThe copper fittings ship from Harlow by the supplier late.\n"

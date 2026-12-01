@@ -4,9 +4,7 @@
   "commit": "d8e3bca412631808160b0e60d93902b278cb831d",
   "add_ons": [
     "batch-ask",
-    "claude-code",
     "index-cache",
-    "mcp-lite",
     "parallel-read",
     "share",
     "todo"
@@ -19,12 +17,8 @@
     "adapters/stdlib/share/share.py": "08134908e7e6ce83e6c173a5fbe109032385398ad0d820e7e1ee8ada6c28208b",
     "adapters/stdlib/batch-ask/README.md": "78f1b939dbc19be106a4203d9db5019e746b386a253a0a62a511b0b0858e0f6e",
     "adapters/stdlib/batch-ask/scan.py": "13c48568011c7792fb9502b31333d32b43913d781a4cae20d41c5bc13ec0a176",
-    "adapters/stdlib/claude-code/README.md": "b24a31662dac6ce08f90b79672da61310b0cedbd5077717d997603a666940ed8",
-    "adapters/stdlib/claude-code/hook.py": "738dad0cebcace917103478a9ae065e46435da331549b49aec2c23fda25c8526",
     "adapters/stdlib/index-cache/README.md": "6673d802ceccc814d2f73a866057587d829d50bde9d08c0ce0055b8bce8ce599",
     "adapters/stdlib/index-cache/index_cache.py": "8e63b22780a66f95ee94956f7fc05a80b02ae0f4e6ac6af6aa092badacb542c4",
-    "adapters/stdlib/mcp-lite/README.md": "3f377763c6ae4498318d9684722ed8c1679e2b04f6f215b02be5dc15c9ec2d06",
-    "adapters/stdlib/mcp-lite/server.py": "772da5a1381a20b4a6bbef0d057ff1022594aec8ad218d20e1866e73b7056fbf",
     "adapters/stdlib/parallel-read/README.md": "0e45cec23a0930437a7c0f70352355337b584dc308350bcd51956295287410e4",
     "adapters/stdlib/parallel-read/parallel_read.py": "311a54e13dfaaa4285f07571355b55c0a63fef78df8722045c4091d58c33ef06",
     "adapters/stdlib/todo/README.md": "ddc88177110ed57c64a2d1bee5390ff53fea24bf96634512abc782cca4e60cb4",

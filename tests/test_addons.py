@@ -180,3 +180,21 @@ def test_the_catalog_hashes_only_what_is_asked_of_it():
     assert sum(c._files is not None for c in cards.values()) == len(
         {"pile-serve", *addons.closure(cards, "pile-serve")}
     )
+
+
+def test_nothing_that_hands_words_to_a_model_and_a_base_that_installs_nothing(tmp_path):
+    idf = tmp_path / "it"
+    run(SHARE, "id", "--to", idf)
+    base = ["policy", "--id", idf, "--org", "X", "--now", TS]
+    for flag, name, why in (("--allow", "claude-code", "hands your files' words on"),
+                            ("--allow", "mcp-lite", "hands your files' words on"),
+                            ("--require", "ripgrep", "needs nothing installed")):  # fmt: skip
+        argv = [*base, "--to", tmp_path / f"{name}.json", flag, name]
+        if flag == "--require":
+            argv += ["--allow", "mail"]
+        got = run(HERE / "addons.py", *argv)
+        assert got.returncode == 2 and why in got.stderr, got.stderr
+    got = run(
+        HERE / "addons.py", *base, "--to", tmp_path / "rg.json", "--allow", "ripgrep"
+    )
+    assert got.returncode == 0

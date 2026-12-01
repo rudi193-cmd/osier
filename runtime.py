@@ -23,12 +23,16 @@ same reader and label, from the same folders), as kept in
 with its original's text again. A folder inside what the box reads already,
 or inside the mirror, or holding it, is refused.
 
-**`ask`** is the kernel's own bite, answered from the kept index: claude-code's
-`bite --index --keep`, which brings the index current in the same program and
-prints what `kernel.py bite` prints, the same JSON, exit code and record row,
-so whatever is asked can still be proposed and sealed. When that can't open
-the box it is the kernel's bite, which says why. On a box of 20,111 passages
-that is about 0.2 s, against 1.75 s for the kernel reading the folder.
+**`ask`** is the kernel's own bite, answered from the kept index, in this one
+program: index-cache brings the index current (reading only files that
+moved), batch-ask's scan narrows which passages the kernel's own `rank`
+looks at, and the kernel writes its own bite row. It prints what
+`kernel.py bite` prints, the same JSON, passages and exit code, so whatever
+is asked can still be proposed and sealed. A sealed answer is served first,
+as the kernel serves it. When the index can't be used it is the kernel's
+bite, which says why. No model, no assistant and no network is involved:
+the same bite Willow's claude-code and browse add-ons make from an index,
+with neither of them.
 
 The index is kept in `BOX.runtime/index`, mode 700: it holds the folder's
 text, so it is as private as the folder.
@@ -43,6 +47,9 @@ box's record.
 
 from __future__ import annotations
 
+import contextlib
+import importlib.util
+import io
 import json
 import os
 import shutil
@@ -57,7 +64,6 @@ import willow_pin  # noqa: E402
 WILLOW = willow_pin.default_root()
 ALIVE, ESCALATE, REFUSED = 0, 42, 2
 KERNEL = WILLOW / "kernel.py"
-HOOK = WILLOW / "adapters" / "stdlib" / "claude-code" / "hook.py"
 INDEX_CACHE = WILLOW / "adapters" / "stdlib" / "index-cache" / "index_cache.py"
 PARALLEL = WILLOW / "adapters" / "stdlib" / "parallel-read" / "parallel_read.py"
 BROUGHT = "brought-in"
@@ -199,13 +205,72 @@ def do_bring(o: dict) -> int:
 
 
 # ── ask ──────────────────────────────────────────────────────────────────────
+def load(path: Path, name: str):
+    """A module of the pinned Willow, by its file."""
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def indexed(box: Path, text: str, at: Path) -> dict | None:
+    """The kernel's bite from the kept index, or None when the index can't
+    answer for this box (then the kernel reads the folder and says why).
+    The passages are the kernel's own: scan only narrows which ones its
+    `rank` looks at; the row is the kernel's `append`, as its bite writes."""
+    kernel = sys.modules["kernel"]
+    cache = load(INDEX_CACHE, "willow_index_cache")
+    scan = load(WILLOW / "adapters" / "stdlib" / "batch-ask" / "scan.py", "willow_scan")
+    with (
+        contextlib.redirect_stdout(io.StringIO()),
+        contextlib.redirect_stderr(io.StringIO()),
+    ):
+        if cache.main(["--box", str(box), "--to", str(at)]) != ALIVE:
+            return None
+    os.chmod(at, 0o700)
+    cfg = kernel.config(box)
+    alias, listed = {}, {}
+    if "words" in cfg:  # asked with their words, as the kernel's bite asks
+        alias, sha, why = kernel.read_words(Path(cfg["words"]), box)
+        if why is not None:
+            return None
+        listed = {"words_sha256": sha}
+    rows, breaks = kernel.read(box / "record.jsonl")
+    k = kernel.bite_key(text)
+    if breaks or k is None:
+        return None
+    ts = kernel.now()
+    for subj, row in kernel.sealed(box, rows).items():  # a sealed answer first
+        prop, asked, why = kernel.standing(box, rows, subj, row)
+        if why is None and asked == k:
+            kernel.append(box, ts, "bite", bite_key=k, answered_by=subj, served=[])
+            return {"state": "sealed", "answer": prop["data"], "by": subj}
+    served = scan.Index(at).rank(text, alias, None)
+    refs = [{"id": c["id"], "where": f"{c['path']}:{c['line']}",
+             "echo": kernel.echo(text, c["text"])} for c in served]  # fmt: skip
+    kernel.append(box, ts, "bite", bite_key=k, served=refs, **listed)
+    answers = [r for r in refs if not r["echo"]]
+    state = "populated" if answers else "echo" if refs else "empty"
+    return {"state": state, "bite_key": k,
+            "served": [{**r, "text": c["text"]} for r, c in zip(refs, served)]}  # fmt: skip
+
+
 def do_ask(box: Path, question: str) -> int:
-    got = run(HOOK, "bite", "--box", box, "--index", index_of(box), "--keep", question)
-    if got.returncode == REFUSED:
-        got = run(KERNEL, "bite", "--box", box, question)
-    sys.stdout.write(got.stdout)
-    sys.stderr.write(got.stderr)
-    return got.returncode
+    sys.path.insert(0, str(WILLOW))
+    import kernel
+
+    doc = None
+    if (box / "kernel.json").is_file():
+        try:
+            doc = indexed(box, question, index_of(box))
+        except (OSError, ValueError):
+            doc = None  # an index half there: the kernel reads the folder
+    if doc is None:
+        return kernel.main(["bite", "--box", str(box), question])
+    print(json.dumps(doc, ensure_ascii=False))
+    served = doc["state"] in ("sealed", "populated")
+    return ALIVE if served else ESCALATE
 
 
 def main(argv: list[str]) -> int:

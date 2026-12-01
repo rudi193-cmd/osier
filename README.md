@@ -87,10 +87,29 @@ only the add-ons a policy names, and what they load.
   parallel-read, then brings the box's index current. Nothing is picked
   from a table in the code: an add-on the person adds is a reader the
   runtime can run.
-- `ask` is the kernel's own bite answered from that index (claude-code's
-  `bite --index --keep`): the same passages, exit code and record row, so
-  an answer can still be proposed and sealed. About 0.1 s on a small box,
-  0.2 s on 20,111 passages.
+- `ask` is the kernel's own bite answered from that index, in one
+  program: the same passages, exit code and record row, so an answer can
+  still be proposed and sealed. About 0.1 s on a small box, 0.2 s on
+  20,111 passages. No model and no assistant is in it.
+
+## Where it has to run
+
+Decided 2026-12-01: think of a firm under SEC rules, or a closed site with
+no way out. So:
+
+- **No model, no assistant.** A policy refuses any add-on whose card says
+  it `hands:` anything on (every assistant hook and MCP server), and any
+  add-on that uses one. Searching is the kernel's: a passage is served only
+  when it holds the question's words, so nothing is made up.
+- **No network.** Only `network: none`; loopback is refused too.
+- **Nothing to install.** The base needs Python and nothing else; an add-on
+  that needs a program or package (`ripgrep`, `pdf`, `ocr`) can be allowed,
+  for IT to install, never required.
+- **Every file that runs is held to a hash.** `willow.pin.json` pins the
+  Willow commit and each file the runtime runs; the policy pins each
+  add-on and what it loads; a change to any is refused, not run.
+- **Every question and every yes is on the person's record**, a hash chain
+  `kernel.py verify` checks.
 
 ## Try it
 

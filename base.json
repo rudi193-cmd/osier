@@ -1,15 +1,13 @@
 {
- "about": "In every install's base unless the policy is made with --base naming another file. Each is there because it makes an answer, or a read, come sooner; none goes online, none changes what the kernel serves. Measured on this session's box (20,111 passages from 1,100 files): a kernel bite 1.75 s; index-cache's check of an unchanged box 0.06 s, then scan's answer 0.15 s, the same passages.",
+ "about": "In every install's base unless the policy is made with --base naming another file. Each is there because it makes an answer, or a read, come sooner; none goes online, none hands anything to a model, none needs anything installed beyond Python, and none changes what the kernel serves. Measured on a box of 20,111 passages from 1,100 files: a kernel bite 1.75 s; the same bite from the kept index about 0.2 s, the same passages.",
  "base": {
   "index-cache": "Keeps the box's index between questions and rebuilds it only when a file moved; a check of an unchanged box reads no file.",
-  "batch-ask": "Answers from that index with the kernel's own rank and passages, in a tenth of a bite's time; index-cache and claude-code load its scan.",
+  "batch-ask": "Its scan narrows which passages the kernel's own rank looks at, from the kept index, so a bite takes a tenth of the time with the same passages; index-cache and the runtime load it.",
   "pile-store": "Keeps the passages in one file between questions, used only while it still matches the folder.",
   "pile-build": "Rebuilds pile-store after a change in the background, so the next question doesn't wait on it.",
   "pile-serve": "One process on this machine holds the counted passages and answers on a socket only its owner can open, in milliseconds; for a hook that asks on every prompt.",
   "pieces": "Reads a big folder a folder at a time, the kernel's own passages, so memory stays small.",
   "parallel-read": "Runs a reader over many folders at once, one worker a core; the same bytes at any count.",
-  "fair-merge": "Ranks each folder on its own and merges the lists in turns, so a big export can't crowd out a small folder.",
-  "ripgrep": "Exact search at ripgrep's speed, each hit checked against the kernel's passages; needs the rg program.",
-  "claude-code": "Its bite --index --keep is the kernel's own bite answered from the kept index: the same JSON, exit code and record row, so what is asked can still be proposed and sealed. The runtime asks through it; its prompt hook is set up only if the person runs its setup."
+  "fair-merge": "Ranks each folder on its own and merges the lists in turns, so a big export can't crowd out a small folder."
  }
 }

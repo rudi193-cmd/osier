@@ -73,6 +73,27 @@ here. Each is a question for the owner before it is built.
   it now pins what the add-on loads too, so such a policy's pins no longer
   hold and it is made again.
 
+## A regulated or closed site
+
+Questions for whoever runs one, none answered here:
+
+- **FIPS 140.** Seals are HMAC-SHA256 (Python's `hashlib`, so the
+  system's OpenSSL, which can run in FIPS mode) or Ed25519; `share`'s
+  Ed25519, which the registry and the policy sign with, is Willow's own
+  pure-Python code, not a validated module.
+- **Records kept unalterable** (SEC 17a-4's WORM, for one). A record is a
+  hash chain, so an edit is seen, but a chain cut short at its end isn't
+  (Willow's LIMITS.md, `tip-pin`); copying it to write-once storage is the
+  site's.
+- **Bringing Willow in.** `willow_pin.py` makes its copy from a local git;
+  across a gap that is a git bundle carried in, and `check` holds every
+  file to its SHA-256. `follow` fetches, and has no place there.
+- **Markings and need to know.** One willow per person keeps a folder to
+  whoever could read it; a passage carries no marking of its own, and
+  `share` would carry an answer to anyone its sender chooses.
+- **The index holds the folder's text** (`BOX.runtime/index`, mode 700):
+  it is classified as the folder is, and wiped with it.
+
 ## The rest of an organisation
 
 Found reading Willow's cards on 2026-12-01; none built here.
