@@ -152,3 +152,31 @@ def test_a_sealed_addition_is_counted_only_by_its_own_question(org):
             "cites": [], "claim": "x"}  # fmt: skip
     assert addons.addition(prop, addons.kernel.bite_key("something else")) is None
     assert addons.addition(prop, addons.kernel.bite_key(addons.question("mail")))
+
+
+def test_the_base_starts_from_base_json_with_a_reason_each(org, tmp_path):
+    pol = json.loads(org["pol"].read_text())
+    base = json.loads((HERE / "base.json").read_text())["base"]
+    assert set(base) | set(BASE.split(",")) == set(pol["required"])
+    # a pin holds what the add-on loads too: index-cache loads batch-ask's scan
+    assert any(
+        f.startswith("adapters/stdlib/batch-ask/")
+        for f in pol["required"]["index-cache"]
+    )
+    got = run(HERE / "addons.py", "policy", "--to", tmp_path / "b.json", "--id", org["idf"],
+              "--org", "X", "--allow", "index-cache", "--now", TS)  # fmt: skip
+    assert got.returncode == 2 and "one or the other" in got.stderr
+    bare = tmp_path / "bare.json"
+    bare.write_text(json.dumps({"base": {"pieces": ""}}))
+    got = run(HERE / "addons.py", "policy", "--to", tmp_path / "c.json", "--id", org["idf"],
+              "--org", "X", "--allow", "mail", "--base", bare)  # fmt: skip
+    assert got.returncode == 2 and "needs its reason" in got.stderr
+
+
+def test_the_catalog_hashes_only_what_is_asked_of_it():
+    cards = addons.catalog()
+    assert all(c._files is None for c in cards.values())
+    assert addons.pin(cards, "pile-serve").keys() >= cards["pile-rank"].files.keys()
+    assert sum(c._files is not None for c in cards.values()) == len(
+        {"pile-serve", *addons.closure(cards, "pile-serve")}
+    )

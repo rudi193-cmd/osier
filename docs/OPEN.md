@@ -53,6 +53,22 @@ here. Each is a question for the owner before it is built.
 - **Online add-ons** (a live Gmail or Drive, not an export) are refused
   until it is decided how a card that names where it goes is allowed.
 
+## Speed
+
+- **Nothing runs the fast path yet.** The base holds index-cache, batch-ask
+  and pile-serve; a runtime still has to ask through them (keep the index
+  current, then `scan`, or a `pile-serve` socket for a hook), and to run
+  readers through `parallel-read` when there are many folders.
+- **An index holds the folder's text.** It is as private as the files; it
+  belongs where the box is, mode 700, and never in a shared folder.
+- **`pile-serve` answers one connection at a time**, on a socket only its
+  owner can open: one person, one machine, by design.
+- **`ripgrep` needs the `rg` program**; the base lists it, installing it is
+  not this list's job.
+- **A policy made before this commit** pinned an add-on's own files only;
+  it now pins what the add-on loads too, so such a policy's pins no longer
+  hold and it is made again.
+
 ## The rest of an organisation
 
 Found reading Willow's cards on 2026-12-01; none built here.

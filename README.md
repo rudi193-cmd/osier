@@ -62,6 +62,21 @@ Decided 2026-12-01: the organisation sets an allowed list and a required
 base; a person adds from the allowed list with their own seal; only
 add-ons that stay off the network, for now.
 
+## Fast from the start
+
+Decided 2026-12-01: whatever makes an answer come sooner is in the base,
+not an add-on a person has to find. [base.json](base.json) lists them, a
+reason each, and every policy starts from it: index-cache and batch-ask
+(answer from a kept index, the kernel's own rank and passages), pile-store,
+pile-build and pile-serve (passages kept counted, on a socket for a hook),
+pieces, parallel-read and fair-merge (big and many folders), and ripgrep.
+None goes online and none changes what is served. On a box of 20,111
+passages a question went from 1.75 s (a kernel bite) to 0.21 s (index-cache's
+check, then scan), the same three passages.
+
+On the organisation's side, the catalog reads every card's header but hashes
+only the add-ons a policy names, and what they load.
+
 ## Try it
 
 You need Python 3.9+ and a Willow git checkout beside this folder (or

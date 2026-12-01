@@ -1,0 +1,14 @@
+{
+ "about": "In every install's base unless the policy is made with --base naming another file. Each is there because it makes an answer, or a read, come sooner; none goes online, none changes what the kernel serves. Measured on this session's box (20,111 passages from 1,100 files): a kernel bite 1.75 s; index-cache's check of an unchanged box 0.06 s, then scan's answer 0.15 s, the same passages.",
+ "base": {
+  "index-cache": "Keeps the box's index between questions and rebuilds it only when a file moved; a check of an unchanged box reads no file.",
+  "batch-ask": "Answers from that index with the kernel's own rank and passages, in a tenth of a bite's time; index-cache and claude-code load its scan.",
+  "pile-store": "Keeps the passages in one file between questions, used only while it still matches the folder.",
+  "pile-build": "Rebuilds pile-store after a change in the background, so the next question doesn't wait on it.",
+  "pile-serve": "One process on this machine holds the counted passages and answers on a socket only its owner can open, in milliseconds; for a hook that asks on every prompt.",
+  "pieces": "Reads a big folder a folder at a time, the kernel's own passages, so memory stays small.",
+  "parallel-read": "Runs a reader over many folders at once, one worker a core; the same bytes at any count.",
+  "fair-merge": "Ranks each folder on its own and merges the lists in turns, so a big export can't crowd out a small folder.",
+  "ripgrep": "Exact search at ripgrep's speed, each hit checked against the kernel's passages; needs the rg program."
+ }
+}
