@@ -26,6 +26,9 @@ org-willows, beside Willow at `d8e3bca`.
   package claims.
 - **A trial on made-up files: the law firm** (docs/TRIAL-law-firm.md), its
   questions frozen first (`trials/law-firm/`, scored by `tools/trial.py`).
+- **A trial on made-up files: the closed site** (docs/TRIAL-closed-site.md),
+  every step run with no network at all; OPEN's "Three trials, one
+  question".
 - **A trial on made-up files: the medical practice**
   (docs/TRIAL-medical-practice.md), its questions and a second list for
   homestead-health beside frozen first; `tools/trial.py --beside` asks it.

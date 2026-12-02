@@ -246,6 +246,35 @@ Found 2026-12-02 (docs/TRIAL-medical-practice.md); none built here.
   behind the gate) is the shape a practice's notes, filed under the
   patient's name, don't have.
 
+## The closed site trial
+
+Found 2026-12-02 (docs/TRIAL-closed-site.md); none built here.
+
+- **Nothing needed a network**, from signing the policy to the last tool,
+  in a namespace with none. Local first holds on a closed site as built.
+- **A password in an environment file** (`DB_PASSWORD=…`) was served in an
+  answer; privacy and secrets-audit know a password only by its label.
+  Willow's, and the first of the add-on fixes.
+- **A CUI paragraph was served without its banner**, which is its own
+  passage.
+- An application's own log isn't a kind `logs` reads; a copy cut short
+  counts toward 3-2-1, saying how far behind.
+
+## Three trials, one question
+
+The law firm served a Henley passage to whoever asked, the practice a
+patient's diagnosis for a staff question, the site a CUI paragraph without
+its marking. Each is the same gap: **nothing says who may read a passage,
+so the box is the only wall**, and privacy can see numbers, not names,
+diagnoses, matters or markings. Two ways, both open:
+
+- **One box per need to know**: a matter, a role, a clearance. Works today;
+  the policy could say which folders a role's box may be laid over.
+- **A marking on what a box holds, and readers that refuse by it**:
+  homestead-affairs' rungs and gate (the law firm trial's last table), which
+  is Willow's to build, in the kernel's passages and the add-ons that serve
+  them.
+
 ## The half rule
 
 Measured 2026-12-02 on the software company trial box (17,443 passages):
@@ -320,7 +349,10 @@ words, with what each would touch:
   firm trial" below. *The medical practice is done too*
   (docs/TRIAL-medical-practice.md): 9 of 12 right first, and a staff
   question served a patient's diagnosis; see "The medical practice trial"
-  below. The closed site is next.
+  below. *And the closed site* (docs/TRIAL-closed-site.md): every step
+  with no network at all, 10 of 11 right first, 1 of 10 unanswerable
+  served; a password and a CUI paragraph served bare. All three trials
+  end at one question, under "Three trials, one question" below.
 
 None is built here. The review's own word was that Osier points the right
 way but isn't yet what Willow makes possible for an organisation; these are

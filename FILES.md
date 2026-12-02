@@ -80,6 +80,7 @@ docs/OPEN.md                      what isn't done, and what waits on Willow
 docs/TRIAL-software-company.md    the software company example run end to end on Willow's own repo
 docs/TRIAL-law-firm.md            the law firm example run on a made-up firm's files, its questions frozen first
 docs/TRIAL-medical-practice.md    the medical practice example run on a made-up practice's files, homestead-health beside
+docs/TRIAL-closed-site.md         the closed site example run on a made-up site's files, with no network at all
 examples/README.md                the examples by kind of business, and what to know before using one
 examples/questions.json           each example's questions, and the add-on each should reach
 tests/test_addons.py              the catalog, the policy, local first, and adding by seal
