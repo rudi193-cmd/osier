@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **The house** (2026-12-02): a base file may say an organisation's own,
+  signed into the policy: the archive `start --archive` mirrors in by add-ons
+  of the base, the voice `suggest` and `interview` speak in, the interviewer's
+  job and the question list. A policy without one has `"house": {}`.
+- **From NASA's runtime, made general** (2026-12-02): `suggest` local first,
+  the cloud second (`--local`, `--cloud URL --model NAME`, `--voice`);
+  `interview` (memoir, with a drafted follow-up kept only by `keep`);
+  `backup`; `provider`, by provider.pin.json; Willow's scripts run with their
+  compiled code kept; and bench.py.
+- Willow pinned at `40edf73` (memoir's own pace), with backup, local-model,
+  memoir, openai-compatible, persona-card and in-process.
+
 The first cut, built 2026-12-01 and 2026-12-02 as a playground called
 org-willows, beside Willow at `d8e3bca`.
 

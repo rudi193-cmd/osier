@@ -1,15 +1,22 @@
 {
   "_what": "The Willow this was built on: its commit, and every file of what runs, by SHA-256. willow_pin.py refuses a checkout whose files differ; repin is the one way to move it.",
   "willow": "https://github.com/willow-memory/Willow",
-  "commit": "d8e3bca412631808160b0e60d93902b278cb831d",
+  "commit": "40edf73a2773a795d55f532dd5abadc28ebc1974",
   "add_ons": [
+    "backup",
     "batch-ask",
     "index-cache",
+    "local-model",
+    "memoir",
+    "openai-compatible",
     "parallel-read",
+    "persona-card",
     "share",
     "todo"
   ],
-  "deps": [],
+  "deps": [
+    "in-process"
+  ],
   "files": {
     "kernel.py": "340bd0456ac2d9e76fec4f9a52d1968f0a2876a676b2f95cc4dea4a5344826db",
     "adapters/stdlib/share/README.md": "f89c46927753b89e19c205fdad8c5bc80c96d080ef8b787136cb9f0eef94f625",
@@ -22,6 +29,20 @@
     "adapters/stdlib/parallel-read/README.md": "0e45cec23a0930437a7c0f70352355337b584dc308350bcd51956295287410e4",
     "adapters/stdlib/parallel-read/parallel_read.py": "311a54e13dfaaa4285f07571355b55c0a63fef78df8722045c4091d58c33ef06",
     "adapters/stdlib/todo/README.md": "ddc88177110ed57c64a2d1bee5390ff53fea24bf96634512abc782cca4e60cb4",
-    "adapters/stdlib/todo/todo.py": "a873476219165f0921aade96b18c258d2a5a3e25a93cca4b9c0d120108d9949a"
+    "adapters/stdlib/todo/todo.py": "a873476219165f0921aade96b18c258d2a5a3e25a93cca4b9c0d120108d9949a",
+    "adapters/stdlib/backup/README.md": "922410b490676971c6739a875e459ec9827880e6dd912e2c3b03b82c4beeb4f3",
+    "adapters/stdlib/backup/backup.py": "4f07f0f958bab14f01aedb1986bf0337c8473fb1803feb5c2a79543f89dc5d63",
+    "adapters/stdlib/local-model/README.md": "29dfe2d896652da660e984f1041902219eaafd0ba42677f980e0730e400db166",
+    "adapters/stdlib/local-model/local_model.py": "6f460b811e340c74f2b0e8ffc22f6de64283c8a6637f7295c3bc50644f40b909",
+    "adapters/stdlib/memoir/README.md": "d0662119164ee3228e87bfe4f1245d5096cf1cfb15a7aa38800c6f17c8a53378",
+    "adapters/stdlib/memoir/memoir.py": "087812fc636d5168dc6e17660df39bf043f551cb0e8fd13e358ab299c4cce141",
+    "adapters/stdlib/openai-compatible/README.md": "c24ff8eb22a7b77565aca7e749f20c0eaad7efe58483409fb37585c2067b2a85",
+    "adapters/stdlib/openai-compatible/openai_compatible.py": "1916e7ca3ed035abe0e92182112b8b64634e192f005abd66285c7ae918f0198c",
+    "adapters/stdlib/persona-card/README.md": "691724a150f24da300597cc3358229893bd3eb6fb26a1898e6c8be5d36a54cb6",
+    "adapters/stdlib/persona-card/persona_card.py": "8f28c4d376383845eaafd2b2019653f1e265c00819807ae75cb3e65a9dcf7117",
+    "adapters/deps/in-process/README.md": "aa6ff340c91f56be882088ebbdd7418a879407c8bb16bd7bf4781230f27ddbac",
+    "adapters/deps/in-process/in_process.py": "d66894b80b31dc2b59a1c2cb4feadf711540c0c93d12963e30fd20ef8049f7b8",
+    "adapters/deps/in-process/requirements-floor.txt": "250e905d91f5c349f112fcdae79dc8ad2096abc3fa53e4de6e904592bf885d08",
+    "adapters/deps/in-process/requirements.txt": "8cb04c31c192920d8018c570e474c48feadc4ffb1876c0a20f2cc66b893e870a"
   }
 }

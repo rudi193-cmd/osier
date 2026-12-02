@@ -136,9 +136,39 @@ is made in 0.12 s.
   doesn't hold. The kernel serves a passage holding half the words, which
   on a broad folder is often the ordinary half; `lacks` says so, and
   changes nothing served.
-- `suggest` has a model on this machine suggest an answer, which waits for
-  the person's seal: Willow's `in-process`, the weights loaded in its own
-  process, no server and no port, and only weights the policy pins.
+- `suggest` has a model suggest an answer, which waits for the person's
+  seal: local first, in turn Willow's `in-process` (only weights the
+  policy pins), a model server on this machine (`local-model`), and the
+  cloud only when the person names it for the question and the registrar
+  let it in with a reason (`openai-compatible`, `--let`). Each is given
+  only what the bite served, in the house's voice when it has one.
+- `interview` is Willow's `memoir` with the house's voice asking: one
+  narrator, their own folder, a question at a time from the house's list,
+  and one follow-up drafted to what they said, which goes in their list
+  only by their own `keep`.
+- `backup` is Willow's backup of the box with what the runtime keeps
+  beside it, each copy checked; `provider` points
+  [Model-Context-Provider](https://github.com/rudi193-cmd/Model-Context-Provider)
+  at the box, by its pin (provider.pin.json), and starts nothing.
+  [bench.py](bench.py) times `ask` and says whether a change made it
+  faster.
+
+## The house
+
+An organisation's own, beside its add-ons: a base file may say a `house`,
+and the registrar's policy signs it with the rest, so every install runs
+it and nothing here names an organisation:
+
+- `mirror`: the archive every install takes in at `start --archive DIR`,
+  by steps that are add-ons of the base, each run by its card's command
+  (`{archive}`, `{work}` and `{to}` filled in);
+- `voice`: a Willow persona card that `suggest` and `interview` speak in;
+- `interviewer`: what that voice is told an interview is for;
+- `questions`: the list `interview` starts each narrator with.
+
+A scooter club's archive (NASA's, in the
+[SAFE App Store](https://github.com/rudi193-cmd/safe-app-store)) and a
+family's tree (the Squirrel's) are each one base file of this shape.
 
 ## Where it has to run
 
