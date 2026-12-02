@@ -62,7 +62,7 @@ stand-in made for the trial, and nothing was sealed.
 - **risky-code and secrets-audit see what the box holds:** here that was
   the code's comments, not the code, so they flagged examples in docstrings.
   Auditing source needs the source in the box as text.
-- **A question about something that isn't there still gets passages.** "the
+- **A question about something that isn't there still gets passages** (14 of 20 measured; see OPEN.md, "The half rule"; `ask` now says each passage's `lacks`). "the
   retry limit" holds two content words of four ("change", "limit"), half, so
   the kernel serves design notes. That is the kernel's rule (half the words)
   and is left as it is; `why-not` is the add-on that says which word found

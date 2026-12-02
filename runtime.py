@@ -87,6 +87,13 @@ and `--box` is the install's, put after the card's verb when it has one
 refused. What it prints goes through privacy's scrub when the install holds
 privacy, the counts said after; its exit code is the add-on's.
 
+Each passage `ask` prints carries **`lacks`**: the question's content words
+it doesn't hold, by the kernel's own matching and the box's words list. The
+kernel serves a passage holding half the words, and on a broad folder that
+half is often the ordinary ones ("new", "get"): "which laptop does a new
+hire get" served a commit line about a new game, `lacks: hire, laptop`.
+Nothing served changes; the miss is said.
+
 **`ask`** is the kernel's own bite, answered from the kept index, in this one
 program: index-cache brings the index current (reading only files that
 moved), batch-ask's scan narrows which passages the kernel's own `rank`
@@ -607,6 +614,26 @@ def do_run(box: Path, name: str, args: list[str]) -> int:
     return got.returncode
 
 
+def lacking(box: Path, question: str, doc: dict) -> dict:
+    """Beside each passage served, the question's content words it doesn't
+    hold, by the kernel's own matching (`held_by`, with the words list the
+    bite was asked with). What is served, and its order, are the kernel's;
+    this only says what each passage is missing, so one that holds half the
+    words, and not the one that matters, shows as that."""
+    import kernel
+
+    want = sorted(set(kernel.words(question)) - kernel.FUNCTION)
+    cfg = config(box) or {}
+    alias: dict = {}
+    if "words" in cfg:
+        got, _, why = kernel.read_words(Path(cfg["words"]), box)
+        alias = got if not why and got else {}
+    for s in doc.get("served", []):
+        c = {"text": s["text"], "path": s["where"].rsplit(":", 1)[0]}
+        s["lacks"] = [w for w in want if not kernel.held_by(w, kernel.toks(c), alias)]
+    return doc
+
+
 def do_ask(box: Path, question: str) -> int:
     sys.path.insert(0, str(WILLOW))
     import kernel
@@ -629,7 +656,7 @@ def do_ask(box: Path, question: str) -> int:
         except ValueError:  # a refusal: the kernel's words, untouched
             print(got.getvalue(), end="")
             return code
-    print(json.dumps(withheld(doc, held), ensure_ascii=False))
+    print(json.dumps(withheld(lacking(box, question, doc), held), ensure_ascii=False))
     served = doc["state"] in ("sealed", "populated")
     return ALIVE if served else ESCALATE
 

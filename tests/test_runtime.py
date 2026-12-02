@@ -408,3 +408,23 @@ def test_run_runs_what_the_install_holds_through_privacy(org):
                       (["todo", "--box", org["tmp"]], "the install's own")):  # fmt: skip
         got = run(HERE / "runtime.py", "run", "--box", box, *argv)
         assert got.returncode == 2 and why in got.stderr, got.stderr
+
+
+def test_each_passage_says_the_question_words_it_lacks(org):
+    assert bring(org, "notes", "vaults", "vault-a", "vault-b").returncode == 0
+
+    def ask(q):
+        return json.loads(
+            run(HERE / "runtime.py", "ask", "--box", org["box"], q).stdout
+        )
+
+    doc = ask("when does the Harlow supplier ship the copper fittings")
+    assert doc["served"][0]["lacks"] == []
+    # two of three content words held: served, as the kernel serves it, and the miss said
+    doc = ask("does Harlow ship brass")
+    assert doc["state"] == "populated"
+    assert all(s["lacks"] == ["brass"] for s in doc["served"]), doc["served"]
+    slow = json.loads(
+        run(KERNEL, "bite", "--box", org["box"], "does Harlow ship brass").stdout
+    )
+    assert [s["id"] for s in doc["served"]] == [s["id"] for s in slow["served"]]

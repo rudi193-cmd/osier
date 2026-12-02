@@ -182,4 +182,37 @@ See [TRIAL-software-company.md](TRIAL-software-company.md).
 - Source code is in a box only as its comments, so risky-code and
   secrets-audit audit comments.
 - A question about something the files don't hold can still get passages
-  that share half its words.
+  that share half its words; see "The half rule", below.
+
+## The half rule
+
+Measured 2026-12-02 on the software company trial box (17,443 passages):
+20 questions the repo can't answer, and 10 it can.
+
+- **14 of the 20 it can't answer still got passages**, marked `populated`
+  like a real answer. Each one checked holds exactly half the question's
+  content words, by the kernel's own matching: the rule works as written.
+- **The half is the ordinary words.** "get", "new", "go", "down", "days",
+  "call", "next", "start", "run" and "version" count as content words, and
+  stems reach wide ("third quarter" holds "two thirds … three quarters").
+  The word left out is the one that mattered every time: revenue,
+  kubernetes, laptop, vacation, payroll.
+- **Rare words already weigh more in the order** (`rank` scores 1/df), but
+  the threshold counts every word alike, so a passage holding the two
+  commonest of four words passes.
+- **Of the 10 it can answer, the right passage came first 9 times** and was
+  served every time; most real answers came with two passages of the same
+  noise after them.
+- The repo is near the worst case: Willow's cards talk about invoices,
+  customers, payroll and cars on purpose.
+
+**Done here:** each passage `ask` prints carries `lacks`, the question's
+words it doesn't hold, so the miss is said. Nothing served changes.
+
+**Not done here, as it is the kernel's (and the maintainer's) to decide:**
+a stricter threshold, such as a passage having to hold the question's
+rarest word, or half the weight (by 1/df) instead of half the words. It
+would change what the kernel serves for everyone. Its test is the numbers
+above: fewer of the 20 served, and the 9 of 10 kept. AGENTS.md forbids
+loosening the rule for recall. Tightening it is a decision for Willow, not
+for this repo. `python tools/noise.py BOX` measures it again.
