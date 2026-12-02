@@ -49,7 +49,8 @@ refused: a box is laid again beside, never over.
 mirrors the organisation's archive (`--archive`, a folder only read, which
 must hold each folder the mirror `needs`) into the pile, in `PILE/INTO/`,
 by the mirror's steps: each an add-on of the base, run by its card's own
-command. A pile that holds that folder already, or lies in the archive, is
+command. A step that exits 42, a reader that found nothing to read (a
+family with no journal yet), is said and passed; any other refuses. A pile that holds that folder already, or lies in the archive, is
 refused; nothing of a mirror that failed is left behind.
 
 `start` also makes the person's `share` identity beside the box
@@ -300,7 +301,9 @@ def mirror_archive(mirror: dict, archive: Path, to: Path) -> str | None:
                 return f"{name}'s card gives no command to run it by"
             argv = [addons.SLOTS.sub(lambda m: fill[m.group(1)], a) for a in args]
             got = run(script, *argv)
-            if got.returncode != ALIVE:
+            if got.returncode == ESCALATE:  # a reader that found nothing to read
+                print(f"  the mirror: {name} found nothing ({' '.join(args)})")
+            elif got.returncode != ALIVE:
                 return f"{name} refused: {(got.stderr or got.stdout).strip()}"
     return None
 

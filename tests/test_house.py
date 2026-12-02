@@ -156,15 +156,36 @@ def test_start_refuses_what_isnt_the_archive_or_lies_in_it(walker, tmp_path):
         assert not (tmp_path / "b").exists() and not (tmp_path / "k").exists(), argv
 
 
+def start_with(walker, tmp_path, steps):
+    """A policy whose mirror runs STEPS, and a start of it."""
+    doc = json.loads(walker["base"].read_text())
+    doc["house"]["mirror"]["steps"] = steps
+    base = walker["base"].with_name("other.json")
+    base.write_text(json.dumps(doc))
+    pol = tmp_path / "other-policy.json"
+    got = run(HERE / "addons.py", "policy", "--to", pol, "--id", walker["tmp"] / "keeper",
+              "--org", "Larkfield Ramblers", "--base", base)  # fmt: skip
+    assert got.returncode == 0, got.stderr
+    return rt("start", "--box", tmp_path / "b", "--key", tmp_path / "k", "--archive",
+              walker["archive"], "--policy", pol, "--registrar", walker["key"])  # fmt: skip
+
+
 def test_a_failed_mirror_leaves_nothing_behind(walker, tmp_path):
-    (walker["archive"] / "data" / "broken.json").write_text("{not json")
-    got = rt("start", "--box", tmp_path / "b", "--key", tmp_path / "k", "--archive",
-             walker["archive"], "--policy", walker["pol"], "--registrar", walker["key"])  # fmt: skip
-    if got.returncode == 0:  # json-paths may skip a file it can't read; then it holds
-        assert (tmp_path / "b-files" / "club").is_dir()
-        return
-    assert got.returncode == 2 and "refused" in got.stderr
+    got = start_with(walker, tmp_path, [["json-paths", "mirror", "--from", "{archive}/none",
+                                         "--to", "{to}"]])  # fmt: skip
+    assert got.returncode == 2 and "json-paths refused" in got.stderr, got.stderr
     assert not (tmp_path / "b").exists() and not (tmp_path / "b-files").exists()
+    assert not (tmp_path / "k").exists()
+
+
+def test_a_step_that_finds_nothing_is_said_and_passed(walker, tmp_path):
+    (walker["archive"] / "empty").mkdir()
+    got = start_with(walker, tmp_path, [
+        ["json-paths", "mirror", "--from", "{archive}/data", "--to", "{to}/records"],
+        ["json-paths", "mirror", "--from", "{archive}/empty", "--to", "{to}/more"]])  # fmt: skip
+    assert got.returncode == 0, got.stderr
+    assert "the mirror: json-paths found nothing" in got.stdout
+    assert (tmp_path / "b-files" / "club" / "records").is_dir()
 
 
 # ── suggest ──────────────────────────────────────────────────────────────────
