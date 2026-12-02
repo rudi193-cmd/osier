@@ -168,14 +168,16 @@ it and nothing here names an organisation:
 - `interviewer`: what that voice is told an interview is for;
 - `questions`: the list `interview` starts each narrator with.
 
-Four houses in the
+Five houses in the
 [SAFE App Store](https://github.com/rudi193-cmd/safe-app-store), each one
 base file of this shape, each a different thing people do: a scooter club's
 archive and its oral history (NASA's); a family's tree and an elder's
 memories (the Squirrel's); one person's calibration ledger and a weekly look
 back at their own calls, with nothing that leaves the machine (Oakenscroll's
-Office); and a family's recipes, with a cook's hands put into words
-(kitchen-pudding).
+Office); a family's recipes, with a cook's hands put into words
+(kitchen-pudding); and testimony read only as far as each narrator let it
+out, with no interview at all, since the desk is the only way in (the
+Intake Desk).
 
 A house is kept where it lives, beside its archive, with no runtime code of
 its own: its base file and what that names, `osier.pin.json` (this osier's
