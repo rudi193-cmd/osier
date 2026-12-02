@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Harrow & Vale//EN
+BEGIN:VEVENT
+UID:okafor-ws@harrowvale.example
+DTSTART;VALUE=DATE:20260508
+SUMMARY:Okafor v Brightline: witness statements due
+END:VEVENT
+BEGIN:VEVENT
+UID:okafor-hearing@harrowvale.example
+DTSTART;VALUE=DATE:20260622
+SUMMARY:Okafor v Brightline: final hearing, three days
+END:VEVENT
+END:VCALENDAR

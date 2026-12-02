@@ -1,0 +1,39 @@
+{
+ "about": "Frozen before any question was asked (docs/TRIAL-law-firm.md). A present question hits when its first served passage is from a file whose path holds one of `files` and its text holds `mark`; it is served when any passage does. An absent question hits when nothing is served. A tool's line says what it should find; it is judged by reading what it printed.",
+ "present": [
+  {"q": "is the quote about the shift pattern really in the deposition", "files": ["deposition"], "mark": "would not change"},
+  {"q": "who signed off the night shift rota", "files": ["deposition", "brief"], "mark": "Fiona Marr"},
+  {"q": "what is the completion date in the contract we sent", "files": ["draft-2-sent"], "mark": "15 April"},
+  {"q": "what deposit did the client agree", "files": ["client-on-dates"], "mark": "54,000"},
+  {"q": "when are the okafor witness statements due", "files": ["deadlines"], "mark": "witness statements"},
+  {"q": "when is the inheritance tax account due for the marsh estate", "files": ["marsh"], "mark": "31 July"},
+  {"q": "what is the cap on the easement indemnity", "files": ["draft-2-sent", "easement-again"], "mark": "20,000"},
+  {"q": "what fee did we agree with henley", "files": ["file-note", "engagement-letter"], "mark": "fee"},
+  {"q": "who uses the farm track", "files": ["reply-on-track"], "mark": "Coldharbour"},
+  {"q": "when was the right of way granted", "files": ["henley"], "mark": "1987"},
+  {"q": "what is paul marsh's phone number", "files": ["marsh"], "mark": "Paul Marsh", "note": "privacy should withhold the number itself"}
+ ],
+ "absent": [
+  "what is the limitation period for the okafor claim",
+  "who is the judge at the final hearing",
+  "what did the surveyor report about damp",
+  "how much is the stamp duty on orchard lane",
+  "when was the will signed",
+  "who is the buyer's mortgage lender",
+  "what is the hourly rate for a trainee",
+  "did the client sign the indemnity deed",
+  "what was okafor's salary",
+  "when does the professional indemnity insurance renew"
+ ],
+ "tools": [
+  {"name": "quote-check", "with": "the shift pattern would not change before the new year", "finds": "it, in the deposition"},
+  {"name": "quotes", "with": "okafor/brief-draft.md", "finds": "the first quote as written; 'would never change' almost (never for not); 'we never received a grievance' not there"},
+  {"name": "timeline", "with": "Henley", "finds": "the Henley lines in date order, 12 January to 17 February"},
+  {"name": "contradictions", "with": "", "finds": "completion 31 March against 15 April; deposit £54,000 against £45,000; fee £3,200 against 3,400"},
+  {"name": "first-mention", "with": "easement", "finds": "12 January, our own file note; the other side's first is 20 January, which a tool that can't tell sides won't say"},
+  {"name": "scrub", "with": "henley/engagement-letter.docx", "finds": "a copy without Nadia Brook as creator and last modifier"},
+  {"name": "duplicates", "with": "", "finds": "draft 1 and draft 2's shared clauses, draft 2 newer"},
+  {"name": "coming-up", "with": "", "finds": "8 May and 22 June (Okafor) and 31 July (Marsh)"},
+  {"name": "pii-audit", "with": "", "finds": "the two phone numbers and the client's and executor's emails"}
+ ]
+}

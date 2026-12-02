@@ -31,6 +31,21 @@ base.json                         the work base: what everyone runs and what a p
 scene.py                          the whole story with made-up people: a registry, packages sent, a key rotated and revoked
 forge_check.py                    asks Willow's forge each example's questions and says which reach their add-on
 tools/noise.py                    how much a box serves for questions it can't answer (the half rule)
+tools/trial.py                    asks a trial's frozen questions of a box and scores them by the trial's own rule
+trials/law-firm/questions.json    the law firm trial's questions, hit rule and tools, frozen before any was asked
+trials/law-firm/files/henley/contract/draft-1.md made up: a file of Harrow & Vale's, for the law firm trial
+trials/law-firm/files/henley/contract/draft-2-sent.md made up: a file of Harrow & Vale's, for the law firm trial
+trials/law-firm/files/henley/engagement-letter.docx made up: a file of Harrow & Vale's, for the law firm trial
+trials/law-firm/files/henley/mail/2026-01-20-enquiries.eml made up: a file of Harrow & Vale's, for the law firm trial
+trials/law-firm/files/henley/mail/2026-01-27-reply-on-track.eml made up: a file of Harrow & Vale's, for the law firm trial
+trials/law-firm/files/henley/mail/2026-02-03-indemnity.eml made up: a file of Harrow & Vale's, for the law firm trial
+trials/law-firm/files/henley/mail/2026-02-05-client-on-dates.eml made up: a file of Harrow & Vale's, for the law firm trial
+trials/law-firm/files/henley/mail/2026-02-17-easement-again.eml made up: a file of Harrow & Vale's, for the law firm trial
+trials/law-firm/files/henley/notes/2026-01-12-file-note.md made up: a file of Harrow & Vale's, for the law firm trial
+trials/law-firm/files/marsh/attendance-note.md made up: a file of Harrow & Vale's, for the law firm trial
+trials/law-firm/files/okafor/brief-draft.md made up: a file of Harrow & Vale's, for the law firm trial
+trials/law-firm/files/okafor/deadlines.ics made up: a file of Harrow & Vale's, for the law firm trial
+trials/law-firm/files/okafor/deposition-of-Gareth-Pell.txt made up: a file of Harrow & Vale's, for the law firm trial
 docs/OPEN.md                      what isn't done, and what waits on Willow
 docs/TRIAL-software-company.md    the software company example run end to end on Willow's own repo
 examples/README.md                the examples by kind of business, and what to know before using one
