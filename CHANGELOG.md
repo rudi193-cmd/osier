@@ -6,6 +6,8 @@
   signed into the policy: the archive `start --archive` mirrors in by add-ons
   of the base, the voice `suggest` and `interview` speak in, the interviewer's
   job and the question list. A policy without one has `"house": {}`.
+- **house_check.py** (2026-12-02): the check a house folder kept elsewhere
+  is held to, by its `osier.pin.json`.
 - **From NASA's runtime, made general** (2026-12-02): `suggest` local first,
   the cloud second (`--local`, `--cloud URL --model NAME`, `--voice`);
   `interview` (memoir, with a drafted follow-up kept only by `keep`);

@@ -170,6 +170,12 @@ A scooter club's archive (NASA's, in the
 [SAFE App Store](https://github.com/rudi193-cmd/safe-app-store)) and a
 family's tree (the Squirrel's) are each one base file of this shape.
 
+A house is kept where it lives, beside its archive, with no runtime code of
+its own: its base file and what that names, `osier.pin.json` (this osier's
+commit, and which file is the base) and its tests. `python house_check.py
+DIR` is the check it is held to: osier at the pin, Willow at osier's, the
+base made into a local policy, ruff, and its tests with `OSIER` set.
+
 ## Where it has to run
 
 Decided 2026-12-01: think of a firm under SEC rules, or a closed site with
