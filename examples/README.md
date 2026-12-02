@@ -17,16 +17,17 @@ installing it is the admin's job.
 
 | Example | For | Base adds | A person may add |
 |---|---|---|---|
-| [accounting](accounting.json) | A bookkeeping or accounting practice | bank, amounts, invoices, budget, subscriptions, contradictions, pair-drift, csv-rows, hours, renewals | sheets, orders, mileage |
-| [broker-dealer](broker-dealer.json) | A broker-dealer or investment adviser under SEC and FINRA rules | clauses, amounts, contradictions, who-said, fixity, removed, backup, restore-drill, three-two-one, export-answers, record-history, csv-rows | chats, sms, linkedin, pair-drift, noised-count, market-calls |
+| [accounting](accounting.json) | A bookkeeping or accounting practice | bank, amounts, invoices, budget, subscriptions, contradictions, pair-drift, csv-rows, hours, renewals | sheets, orders, mileage, weakest-link |
+| [broker-dealer](broker-dealer.json) | A broker-dealer or investment adviser under SEC and FINRA rules | clauses, amounts, contradictions, who-said, fixity, removed, backup, restore-drill, three-two-one, export-answers, record-history, csv-rows | chats, sms, linkedin, pair-drift, noised-count, market-calls, forecasts |
 | [closed-site](closed-site.json) | A defence contractor or any air-gapped site | fixity, removed, backup, restore-drill, three-two-one, diverge, merkle, prov, record-history, logs, lockfiles, sbom, advisories, licenses, secrets-audit, sarif, risky-code, typosquat, package-contents, install-scripts | outdated, unpinned, manifests, wasm, format-rot |
 | [construction](construction.json) | A builder or trades contractor | clauses, amounts, invoices, hours, mileage, renewals, warranties, timeline, who-said, csv-rows | chats, sms, places, photos, sheets, ocr |
+| [forecasting](forecasting.json) | A forecasting, risk or planning team (FP&A, an insurer's actuaries, a strategy or intelligence desk) | forecasts, oakenscroll, weakest-link, readings, forecast-ask, contradictions, pair-drift, csv-rows, export-answers | market-calls, play-odds, sheets, same-way |
 | [game-store](game-store.json) | A game store, club or convention running organised play | rules, lines-veils, game-master, dice-tower, play-dice5e, play-odds, carry-sheet, game-canon, story-ideas | discord, table, exhaustion, play-dice |
 | [game-studio](game-studio.json) | A game studio or tabletop publisher | rules, play-odds, game-canon, screenplay, subtitles, reading-level, a11y-check, git-history, build-logs, jira, quotes | play-dice5e, oracle-text, table, discord, musicxml |
 | [law-firm](law-firm.json) | A law firm or legal department | clauses, timeline, quotes, quote-check, misquote, claim-check, who-said, contradictions, first-mention, duplicates, scrub, removed | rtf, web-pages, warc, chats, sms, ocr, photos |
 | [medical-practice](medical-practice.json) | A small medical, dental or therapy practice | renewals, timeline, csv-rows, removed, fixity, backup, restore-drill, scrub | symptoms, pdf, ocr, translate |
 | [prize-draws](prize-draws.json) | A business running promotions, raffles or prize draws | rules, play-odds, dice-tower, removed, fixity, export-answers, record-history, csv-rows | forecasts, backup, restore-drill |
-| [research-lab](research-lab.json) | A research group | zotero, bibtex, ris, latex, equations, jupyter, thesis, quotes, claim-check, fixity, ro-crate | notation, pdf, world-ids, fuzzy-dates, csv-rows, forecasts |
+| [research-lab](research-lab.json) | A research group | zotero, bibtex, ris, latex, equations, jupyter, thesis, quotes, claim-check, fixity, ro-crate | notation, pdf, world-ids, fuzzy-dates, csv-rows, forecasts, oakenscroll |
 | [software-company](software-company.json) | A software company | jira, git-history, code-comments, markdown, build-logs, logs, lockfiles, sbom, sarif, licenses, advisories, secrets-audit, risky-code | gh-json, rst, asciidoc, jupyter, agent-transcript, agents-md-check, typosquat, outdated |
 | [training-provider](training-provider.json) | A school, a training provider, or a firm's own compliance training | syllabus, attendance, gradebook, lesson-time, reading-level, a11y-check, flashcards, play-quiz, print, renewals | subtitles, braille, translate, words-es, words-fr, daily-word |
 
@@ -46,6 +47,13 @@ installing it is the admin's job.
   game-studio, game-store and prize-draws are built on them. market-calls,
   forecasts and daily-word also appear in broker-dealer, research-lab and
   training-provider.
+- **Prediction add-ons.** forecasts takes a probability before the
+  outcome and gives a Brier score after. market-calls is forecasts for a
+  traded market, with the losers kept. forecast-ask grades what a question
+  will come to. oakenscroll reads an Oakenscroll's Office ledger. weakest-link
+  marks every figure measured, fitted or assumed. forecasting is built on
+  them. broker-dealer, accounting and research-lab offer some. forecasts keeps
+  only a claim's hash, so the claim's words are the person's to keep.
 - **prize-draws**: a die holds at most 1000 sides, so a draw from more
   entries takes more than one die, and that scheme has to be written into the
   official rules first. Whoever holds the die file can look inside before it

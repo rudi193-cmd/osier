@@ -16,6 +16,7 @@
  "allow": {
   "sheets": "Workbooks with formulas kept; needs openpyxl installed.",
   "orders": "Shops' order exports: what was bought, when and for how much.",
-  "mileage": "Miles driven for work, for a client's tax year."
+  "mileage": "Miles driven for work, for a client's tax year.",
+  "weakest-link": "Each approved figure worth the weakest input it cites, measured, fitted or assumed: an estimate shows as one."
  }
 }

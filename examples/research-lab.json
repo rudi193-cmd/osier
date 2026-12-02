@@ -20,6 +20,7 @@
   "world-ids": "Each file and passage given its Software Heritage ID and IPFS CID.",
   "fuzzy-dates": "Dates that admit doubt kept with their doubt, in EDTF.",
   "csv-rows": "Data tables kept as CSV, a row at a time.",
-  "forecasts": "Predictions written before the result and settled by seal, with a Brier score: how well calibrated the group's expectations are."
+  "forecasts": "Predictions written before the result and settled by seal, with a Brier score: how well calibrated the group's expectations are.",
+  "oakenscroll": "An Oakenscroll's Office calibration ledger as passages: what the group believed, how sure, and how it resolved."
  }
 }
