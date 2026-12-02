@@ -6,6 +6,7 @@
     python runtime.py receive --box BOX --package FILE [--registry FILE]
     python runtime.py bring --box BOX [--policy FILE --registrar KEY] --reader NAME
                             --as LABEL --from FOLDER [--from FOLDER ...]
+                            [--option ARG ...]
     python runtime.py ask   --box BOX QUESTION...
     python runtime.py suggest --box BOX --policy FILE --registrar KEY --weights FILE
                               QUESTION...
@@ -47,6 +48,14 @@ folder of office documents) into a text mirror the box reads. Only a reader
 the install holds is run: one in the policy's base, or one the person added
 by their seal, whose files are still the pinned ones (`addons.py readers`),
 by the command its card gives. Nothing is chosen from a table in this code.
+
+`--option` hands the reader one more argument of its own, as its card
+gives it (`--option --messages` for git-history: commit messages without
+their diffs). A flag the reader's card doesn't name is refused, and so are
+`--from`, `--to` and `--box`, which bring decides. The options are part of
+the bringing: the same folders with other options are another bringing.
+With options, folders are read one at a time, since parallel-read takes
+none.
 
 Each folder is mirrored whole into `PILE/brought-in/NAME-LABEL/FOLDERNAME/`,
 by the reader itself. More than one folder goes through `parallel-read`, one
@@ -109,6 +118,7 @@ import importlib.util
 import time
 import io
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -228,14 +238,25 @@ def do_bring(o: dict) -> int:
             return refuse(f"{f} is in what the box reads already")
         if inside(f, mirror) or inside(mirror, f):
             return refuse(f"{f} and the mirror hold one another")
+    opts = o.get("--option") or []
+    card = (script.parent / "README.md").read_text(encoding="utf-8")
+    for a in opts:
+        if a in ("--from", "--to", "--box"):
+            return refuse(f"--option {a}: bring says where a reader reads and writes")
+        if a.startswith("-") and not re.search(
+            rf"(?<![\w-]){re.escape(a)}(?![\w-])", card
+        ):
+            return refuse(f"--option {a}: {name}'s card names no such option")
     this = {"reader": name, "as": label, "from": sorted(map(str, froms))}
+    if opts:
+        this["options"] = opts
     rows = brought(box)
     if mirror.exists() and this not in rows:
         return refuse(f"{mirror} is there already, from another bringing")
 
     made = not mirror.exists()
     mirror.mkdir(parents=True, exist_ok=True)
-    if len(froms) > 1 and "parallel-read" in held:
+    if len(froms) > 1 and "parallel-read" in held and not opts:
         got = run(PARALLEL, "--reader", name, *[a for f in froms for a in ("--from", f)],
                   "--to", mirror)  # fmt: skip
         codes, how = [got.returncode], "through parallel-read"
@@ -243,7 +264,7 @@ def do_bring(o: dict) -> int:
     else:
         codes, said = [], []
         for f in froms:
-            got = run(script, "mirror", "--from", f, "--to", mirror / f.name)
+            got = run(script, "mirror", "--from", f, "--to", mirror / f.name, *opts)
             codes.append(got.returncode)
             if got.returncode == REFUSED:
                 said.append(got.stderr.strip())
@@ -652,8 +673,8 @@ def main(argv: list[str]) -> int:
         may = {"--pile", "--from", "--words", "--registry"}
     else:
         need = {"--box", "--reader", "--as", "--from"}
-        may = {"--policy", "--registrar"}
-    o: dict = {"--from": []}
+        may = {"--policy", "--registrar", "--option"}
+    o: dict = {"--from": [], "--option": []}
     i = 0
     while i < len(rest):
         flag = rest[i]
@@ -661,8 +682,8 @@ def main(argv: list[str]) -> int:
             return refuse(f"{verb} takes no {flag}")
         if i + 1 >= len(rest):
             return refuse(f"{flag} needs a value")
-        if flag == "--from":
-            o["--from"].append(rest[i + 1])
+        if flag in ("--from", "--option"):
+            o[flag].append(rest[i + 1])
         else:
             o[flag] = rest[i + 1]
         i += 2

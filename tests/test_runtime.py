@@ -346,3 +346,38 @@ def test_receive_checks_the_package_and_whose_keys_signed_it(org):
     )
     assert got.returncode == 42 and "revoked" in got.stdout
     assert run(KERNEL, "verify", "--box", tmp / "walt").returncode == 0
+
+
+def test_a_reader_takes_only_the_options_its_card_names(org):
+    for bad, why in (
+        ("--nonsense", "names no such option"),
+        ("--to", "bring says where"),
+    ):
+        argv = ["bring", "--box", org["box"], "--policy", org["pol"], "--registrar", org["key"],
+                "--reader", "notes", "--as", "y", "--from", org["tmp"] / "vault-b", "--option", bad]  # fmt: skip
+        got = run(HERE / "runtime.py", *argv)
+        assert got.returncode == 2 and why in got.stderr, got.stderr
+    t = org["tmp"]
+    pol = t / "git-policy.json"
+    run(HERE / "addons.py", "policy", "--to", pol, "--id", t / "it", "--org", "Git",
+        "--require", "git-history", "--now", TS)  # fmt: skip
+    repo = t / "repo"
+    repo.mkdir()
+    (repo / "limit.txt").write_text("retries 3\n")
+    for argv in (["init", "-q"], ["add", "."],
+                 ["-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-qm",
+                  "raise the retry limit"]):  # fmt: skip
+        subprocess.run(["git", "-C", repo, *argv], check=True)
+    (t / "gfiles").mkdir()
+    run(
+        KERNEL, "init", "--box", t / "gbox", "--pile", t / "gfiles", "--key", t / "gkey"
+    )
+    got = run(HERE / "runtime.py", "bring", "--box", t / "gbox", "--policy", pol,
+              "--registrar", org["key"], "--reader", "git-history", "--as", "log",
+              "--from", repo, "--option", "--messages")  # fmt: skip
+    assert got.returncode == 0, got.stderr
+    (made,) = (t / "gfiles" / "brought-in" / "git-history-log" / "repo").iterdir()
+    text = made.read_text()
+    assert "raise the retry limit" in text and "diff --git" not in text
+    rows = json.loads((t / "gbox.runtime" / "brought-in.json").read_text())
+    assert rows[-1]["options"] == ["--messages"]

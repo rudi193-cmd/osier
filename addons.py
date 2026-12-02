@@ -157,7 +157,8 @@ def card_of(root: Path, kind: str, folder: Path) -> Card | None:
     head = dict(line.split(": ", 1) for line in m.group(1).splitlines() if ": " in line)
     name = folder.name
     run = re.search(
-        rf"python3? (adapters/{kind}/{re.escape(name)}/\S+\.py) mirror\b", text
+        rf"python3? (adapters/{kind}/{re.escape(name)}/\S+\.py)(?:\s*\\\n)?\s+mirror\b",
+        text,
     )
     return Card(name=name, kind=kind, line=head.get("line", ""),
                 role=head.get("role", ""), writes=head.get("writes", ""),
