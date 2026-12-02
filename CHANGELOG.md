@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **`read` on Willow's indexed-bite** (2026-12-02): main's `ask` moved to
+  the kept index through Willow's own `indexed-bite`; `read` (what bench.py
+  times and `interview` finds near passages by) now goes the same way, and
+  `ask` prints what `read` returns. Willow is pinned at the commit that holds
+  both indexed-bite and the add-ons the houses lean on (memoir,
+  persona-card, the model add-ons, backup, in-process).
 - **The house** (2026-12-02): a base file may say an organisation's own,
   signed into the policy: the archive `start --archive` mirrors in by add-ons
   of the base, the voice `suggest` and `interview` speak in, the interviewer's

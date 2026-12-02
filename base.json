@@ -18,9 +18,10 @@
   "share": "A sealed answer sent to a colleague, checkable by them and by whoever they pass it to, never the folder: how answers travel between people.",
   "tip-pin": "Where the record ends, written where willow can't reach, so rows cut off the end are caught; a chain alone catches an edit, not a cut.",
   "starter-words": "A first-day words list (owes = invoice, outstanding), so a question in one word finds a file that uses another.",
-  "index-cache": "Keeps the box's index between questions and rebuilds it only when a file moved; the runtime's ask and bring use it.",
-  "batch-ask": "Its scan narrows which passages the kernel's own rank looks at, from the kept index: the same passages in a tenth of the time; the runtime's ask loads it.",
-  "parallel-read": "Runs a reader over many folders at once, one worker a core, the same bytes as one at a time; the runtime's bring uses it."
+  "index-cache": "Keeps the box's index between questions and rebuilds it only when a file moved; indexed-bite and the runtime's bring use it.",
+  "batch-ask": "Its scan narrows which passages the kernel's own rank looks at, from the kept index; indexed-bite and index-cache load it.",
+  "parallel-read": "Runs a reader over many folders at once, one worker a core, the same bytes as one at a time; the runtime's bring uses it.",
+  "indexed-bite": "The kernel's bite answered from the kept index: the same passages, JSON, exit code and record row as kernel.py bite, with no model and no network. The runtime's ask is it."
  },
  "allow": {
   "slack": "Slack's export zip, a dated line per message, for a team that works in Slack.",
