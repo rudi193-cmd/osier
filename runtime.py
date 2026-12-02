@@ -70,8 +70,12 @@ doesn't wait on reading the folder.
 A mirror is never written over unless it is the same bringing again (the
 same reader and label, from the same folders), as kept in
 `BOX.runtime/brought-in.json`; a reader's re-mirror then overwrites each file
-with its original's text again. A folder inside what the box reads already,
-or inside the mirror, or holding it, is refused.
+with its original's text again. A folder inside the mirror, or holding it,
+is refused. So is one inside what the box reads already (a matter's own
+folder), unless none of the files the reader takes there (by its card's
+`reads:`) is text the box reads raw: a Word file sits in its matter's folder
+and is brought where it is, its matter kept in the mirror's path, while a
+saved email there would be read twice, raw and mirrored, and is refused.
 
 **Every `ask` checks the install first**: the policy `bring` named (kept
 in `BOX.runtime/install.json`, its registrar fixed once written) must check,
@@ -204,6 +208,25 @@ def config(box: Path) -> dict | None:
     return cfg if isinstance(cfg, dict) else None
 
 
+def read_raw(folder: Path, endings: list[str]) -> list[Path]:
+    """The files under `folder` a reader with these endings takes that the
+    box reads raw already: UTF-8 with no NUL in its start, as the kernel
+    tells text (its size limit aside, so this refuses more, never less).
+    Every such file when the card names no endings."""
+    out = []
+    for p in sorted(folder.rglob("*")):
+        if not p.is_file() or (endings and p.suffix.lower() not in endings):
+            continue
+        try:
+            raw = p.read_bytes()
+            if b"\0" not in raw[:8192]:
+                raw.decode("utf-8")
+                out.append(p)
+        except (OSError, UnicodeDecodeError):
+            continue
+    return out
+
+
 def read_places(cfg: dict) -> list[Path]:
     """The folders the box reads: its pile, and each source that is a folder."""
     out = [Path(cfg["pile"]).resolve()] if "pile" in cfg else []
@@ -265,7 +288,10 @@ def do_bring(o: dict) -> int:
     mirror = Path(cfg["pile"]).resolve() / BROUGHT / f"{name}-{label}"
     for f in froms:
         if any(inside(f, p) for p in read_places(cfg)):
-            return refuse(f"{f} is in what the box reads already")
+            twice = read_raw(f, held[name].reads)
+            if twice or not held[name].reads:
+                said = f" ({twice[0].name} is read as text already)" if twice else ""
+                return refuse(f"{f} is in what the box reads already{said}")
         if inside(f, mirror) or inside(mirror, f):
             return refuse(f"{f} and the mirror hold one another")
     opts = o.get("--option") or []

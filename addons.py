@@ -115,6 +115,7 @@ class Card:
     uses: list[str]  # add-ons it loads code from, by its card
     hands: str  # what it hands to a model or a program outside, by its card
     mirror: str | None  # the script its card runs `mirror` with, inside Willow
+    reads: list[str]  # a reader's file endings, by its card (`.docx`, `.eml`)
     folder: Path
     root: Path
     _files: dict[str, str] | None = None
@@ -164,7 +165,8 @@ def card_of(root: Path, kind: str, folder: Path) -> Card | None:
                 role=head.get("role", ""), writes=head.get("writes", ""),
                 network=head.get("network", ""), needs=head.get("needs", ""),
                 uses=names(head.get("uses", "")), hands=head.get("hands", ""),
-                mirror=run.group(1) if run else None, folder=folder, root=root)  # fmt: skip
+                mirror=run.group(1) if run else None, folder=folder, root=root,
+                reads=[e.lower() for e in names(head.get("reads", ""))])  # fmt: skip
 
 
 def catalog(root: Path = WILLOW) -> dict[str, Card]:

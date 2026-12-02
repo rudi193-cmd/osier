@@ -73,8 +73,9 @@ sign; salary), but one:
   path lost the matter: "what fee did we agree with henley" then served
   the file note's £3,200 alone, not the letter's 3,400. Bringing it
   `--as henley` puts the matter back in the path, and both fees come back
-  side by side. Until `bring` can read a matter's own folder, label a
-  bringing by its matter.
+  side by side. Fixed since (see the rerun below): `bring` reads a matter's
+  own folder when nothing the reader takes there is text the box reads
+  already.
 - **A matter is only a folder name.** Every hit above that rested on
   "henley" or "okafor" did so through the path. That is the wall this
   trial had, and it is no wall: one box holds all three matters, and
@@ -204,6 +205,14 @@ Repinned to Willow `41904543ff00`, a fresh box and policy, the letter brought
   text between them. All three come back "as written", though: the brief is
   in the box, so each quote is found in the draft making it. That is the
   open item above, now the only reason.
+- quotes, after a second fix (Willow `9ac21e1d4559`: a document in the box
+  isn't searched for its own quotes): 1 as written, 1 almost ("never" for "not"), 1 not there, as
+  frozen.
+- `bring --reader office --from henley`, the letter left where it sits:
+  brought, its mirror under `office-letters/henley/`, and "what fee did we
+  agree with henley" serves the file note's £3,200 and the letter's 3,400
+  pounds together. `--reader mail` there is still refused: the saved emails
+  are read raw already, and would be read twice.
 - coming-up has 31 July from the attendance note, and the contract's
   completion dates written out in words (31 March and 15 April) beside the
   calendar's two.

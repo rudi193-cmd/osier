@@ -36,6 +36,11 @@ org-willows, beside Willow at `d8e3bca`.
   the dot: the box reads no such folder, and its mirror sat unread.
 - **The law firm trial with all of homestead-affairs beside**, and what
   each repo's design has for Osier's open items.
+- **`bring` from a matter's own folder**: a folder inside what the box
+  reads is brought where it is when none of the files its reader takes
+  (its card's `reads:`) is text the box reads raw; a Word file in its
+  matter's folder comes in with the matter in its path, a saved email there
+  is still refused.
 - **The three trials run again on Willow's fixes**: pinned to Willow
   `41904543ff00` (branch `ccr-6c0068f2-8upbin`, over the branch holding
   forge's fix, not yet Willow's main). The closed site answers 11 of 11;

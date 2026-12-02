@@ -117,6 +117,26 @@ def test_a_folder_the_box_reads_already_is_refused(org):
     assert got.returncode == 2 and "in what the box reads already" in got.stderr
 
 
+def test_a_matter_folder_is_brought_where_it_is_unless_its_text_is_read_already(org):
+    import runtime
+
+    matter = org["tmp"] / "files" / "henley"
+    matter.mkdir()
+    (matter / "letter.md").write_bytes("Fee agreed.\n".encode("utf-16"))
+    (matter / "file-note.txt").write_text("Fee 3,200.\n")
+    assert runtime.read_raw(matter, [".md"]) == []  # UTF-16: no text the box reads
+    assert runtime.read_raw(matter, []) == [matter / "file-note.txt"]
+    got = bring(org, "notes", "henley", "files/henley")
+    assert "reads already" not in got.stderr and got.returncode != 2, got.stderr
+    (matter / "attendance.md").write_text("# Attendance\n\nThe Henley fee.\n")
+    got = bring(org, "notes", "henley2", "files/henley")
+    assert got.returncode == 2
+    assert (
+        "in what the box reads already (attendance.md is read as text already)"
+        in got.stderr
+    )
+
+
 def card(path: Path, weights: Path | None, name="Site model") -> Path:
     import hashlib
 
