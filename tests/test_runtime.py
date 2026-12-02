@@ -228,3 +228,44 @@ def test_an_install_keeps_its_registrar(org):
               "--registrar", other, "--reader", "notes", "--as", "b",
               "--from", org["tmp"] / "vault-b")  # fmt: skip
     assert got.returncode == 2 and "another registrar" in got.stderr
+
+
+def test_start_makes_an_install_from_the_policy_and_bring_needs_it_no_more(org):
+    tmp = org["tmp"]
+    (tmp / "kept").mkdir()
+    (tmp / "kept" / "desk.md").write_text(
+        "# Desk\n\nThe branch audit filing is due 2026-12-20.\n"
+    )
+    start = ["start", "--policy", org["pol"], "--registrar", org["key"]]
+    got = run(HERE / "runtime.py", *start, "--box", tmp / "sam", "--key", tmp / "sam.key",
+              "--from", f"kept={tmp / 'kept'}")  # fmt: skip
+    assert got.returncode == 0, got.stderr
+    assert "all holding" in got.stdout and "--reader office" in got.stdout
+    assert (tmp / "sam-files").is_dir() and (tmp / "sam.key").is_file()
+    assert oct((tmp / "sam-words.txt").stat().st_mode)[-3:] == "600"
+    assert not list((tmp / "sam-files").iterdir())  # pointed at, never copied
+    q = "when is the branch audit filing due"
+    doc = json.loads(run(HERE / "runtime.py", "ask", "--box", tmp / "sam", q).stdout)
+    assert doc["served"][0]["where"].startswith("kept/desk.md")
+    (tmp / "inbox").mkdir()
+    (tmp / "inbox" / "m.eml").write_text("From: Dana <dana@example.com>\nSubject: audit\n"
+                                        "Date: Tue, 01 Dec 2026 09:12:00 +0000\n\n"
+                                        "The branch audit moved to January.\n")  # fmt: skip
+    got = run(HERE / "runtime.py", "bring", "--box", tmp / "sam", "--reader", "mail",
+              "--as", "inbox", "--from", tmp / "inbox")  # fmt: skip
+    assert got.returncode == 0, got.stderr  # the policy and registrar from the install
+    got = run(HERE / "runtime.py", "bring", "--box", tmp / "sam", "--reader", "notes",
+              "--as", "v", "--from", tmp / "vault-a")  # fmt: skip
+    assert got.returncode == 2 and "isn't a reader this install holds" in got.stderr
+    for argv, why in (([*start, "--box", tmp / "sam", "--key", tmp / "k2"], "there already"),
+                      ([*start, "--box", tmp / "new", "--key", tmp / "sam.key"], "new key")):  # fmt: skip
+        got = run(HERE / "runtime.py", *argv)
+        assert got.returncode == 2 and why in got.stderr
+
+
+def test_a_refused_start_leaves_nothing(org):
+    tmp = org["tmp"]
+    got = run(HERE / "runtime.py", "start", "--policy", org["pol"], "--registrar", org["key"],
+              "--box", tmp / "x", "--key", tmp / "x.key", "--from", "bad name=/nowhere")  # fmt: skip
+    assert got.returncode == 2
+    assert not any((tmp / n).exists() for n in ("x", "x.key", "x-files", "x-words.txt"))

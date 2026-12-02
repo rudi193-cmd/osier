@@ -1,12 +1,29 @@
 """runtime.py: an install's fast path, from what it is made of. Python 3.9+.
 
-    python runtime.py bring --box BOX --policy FILE --registrar KEY --reader NAME
+    python runtime.py start --box BOX --policy FILE --registrar KEY --key FILE
+                            [--pile FOLDER] [--from NAME=FOLDER|NAME=@LIST ...] [--words FILE]
+    python runtime.py bring --box BOX [--policy FILE --registrar KEY] --reader NAME
                             --as LABEL --from FOLDER [--from FOLDER ...]
     python runtime.py ask   --box BOX QUESTION...
     python runtime.py suggest --box BOX --policy FILE --registrar KEY --weights FILE
                               QUESTION...
 
-**`bring`** turns the person's own files (a mail export, a Slack export, a
+**`start`** makes a person's install, the first time, from the organisation's
+policy: it checks the policy is signed by the registrar for the Willow this
+runs, lays the box with the kernel's own `init` (which writes the person's
+seal key at `--key`; nothing here reads it), records the install beside the
+box, checks every add-on in the base holds, builds the index, and says what
+to do next. The pile, where `bring` writes its mirrors, is `--pile` or a new
+folder beside the box (`BOX-files`). Plain-text folders the person already
+keeps are pointed at where they are (`--from NAME=FOLDER`, or a list
+`gather --point` wrote), never copied. Without `--words`, when the base holds
+`starter-words`, its first-day list is copied beside the box (`BOX-words.txt`,
+readable only by the person) to start from. A box that is there already is
+refused: a box is laid again beside, never over.
+
+**`bring`** takes the install's policy and registrar from what `start`
+recorded, unless they are given (a box that isn't an install yet needs
+both; a registrar other than the install's is refused). It turns the person's own files (a mail export, a Slack export, a
 folder of office documents) into a text mirror the box reads. Only a reader
 the install holds is run: one in the policy's base, or one the person added
 by their seal, whose files are still the pinned ones (`addons.py readers`),
@@ -229,6 +246,96 @@ def do_bring(o: dict) -> int:
     return ALIVE
 
 
+# ── start ────────────────────────────────────────────────────────────────────
+def do_start(o: dict) -> int:
+    import addons
+
+    box, key = Path(o["--box"]).resolve(), Path(o["--key"]).resolve()
+    if box.exists():
+        return refuse(f"{box} is there already; a box is laid again beside, never over")
+    if key.exists():
+        return refuse(f"{key} is there already; a new box has a new key")
+    if not box.parent.is_dir():
+        return refuse(f"{box.parent} is not a folder")
+    pol, why = addons.read_policy(Path(o["--policy"]), o["--registrar"])
+    if why:
+        print(f"the policy doesn't check: {why}")
+        return ESCALATE
+    cards = addons.catalog()
+    off = sorted(n for n, files in pol["required"].items()
+                 if not addons.holds(cards, n, files))  # fmt: skip
+    if off:
+        return refuse(f"the base doesn't hold: {', '.join(off)} changed since the "
+                      "policy pinned it")  # fmt: skip
+    pile = (
+        Path(o["--pile"]).resolve()
+        if o.get("--pile")
+        else box.with_name(box.name + "-files")
+    )
+    made_pile = not pile.exists()
+    if not made_pile and not pile.is_dir():
+        return refuse(f"{pile} is not a folder")
+    words = Path(o["--words"]).resolve() if o.get("--words") else None
+    made_words = None
+    if words is None and "starter-words" in pol["required"]:
+        words = box.with_name(box.name + "-words.txt")
+        if words.exists():
+            return refuse(f"{words} is there already; name it with --words to use it")
+        starter = cards["starter-words"].folder / "starter.py"
+        got = run(starter, "copy", "--to", words)
+        if got.returncode != ALIVE:
+            return refuse(f"starter-words refused: {got.stderr.strip()}")
+        made_words = words
+    pile.mkdir(exist_ok=True)
+    argv = ["init", "--box", box, "--pile", pile, "--key", key]
+    for f in o["--from"]:
+        argv += ["--from", f]
+    if words is not None:
+        argv += ["--words", words]
+    got = run(KERNEL, *argv)
+    if got.returncode != ALIVE:  # nothing of this run is left behind
+        if made_words is not None:
+            made_words.unlink(missing_ok=True)
+        if made_pile and not any(pile.iterdir()):
+            pile.rmdir()
+        if box.is_dir() and not (box / "record.jsonl").exists():
+            shutil.rmtree(box, ignore_errors=True)
+        return refuse(f"the kernel refused the box: {got.stderr.strip()}")
+    install(box, Path(o["--policy"]), o["--registrar"])
+    held, why = checked(box)
+    if why:
+        return refuse(why)
+    said = keep_index(box)
+    readers = addons.readers(held)
+    print(f"{pol['org']}'s install at {box}")
+    print(f"  the base: {len(pol['required'])} add-ons, all holding; "
+          f"{len(pol['allowed'])} you may add")  # fmt: skip
+    print(f"  your seal key is {key}: keep it; nothing here reads it")
+    print(f"  your files' mirrors go in {pile}")
+    if o["--from"]:
+        print(
+            f"  read where they are: {', '.join(f.split('=', 1)[0] for f in o['--from'])}"
+        )
+    if words is not None:
+        print(
+            f"  your words list is {words}{' (a first-day copy; edit it)' if made_words else ''}"
+        )
+    print(f"  index: {said}")
+    print("\nNext:")
+    me = Path(sys.argv[0]).name if sys.argv and sys.argv[0] else "runtime.py"
+    for n in readers:
+        print(f"  python {me} bring --box {box} --reader {n} --as NAME --from FOLDER")
+        print(f"      {n}: {held[n].line}")
+    print(f"  python {me} ask --box {box} your question")
+    print(
+        f"  python addons.py list --box {box} --policy {o['--policy']} --registrar ..."
+    )
+    if "tip-pin" in held:
+        print("  tip-pin: write where your record ends somewhere this machine's "
+              "willow can't reach (its card says how)")  # fmt: skip
+    return ALIVE
+
+
 # ── ask ──────────────────────────────────────────────────────────────────────
 def load(path: Path, name: str):
     """A module of the pinned Willow, by its file."""
@@ -426,8 +533,10 @@ def do_suggest(o: dict) -> int:
 
 
 def main(argv: list[str]) -> int:
-    if not argv or argv[0] not in ("bring", "ask", "suggest"):
-        return refuse("usage: runtime.py bring|ask|suggest ... (see the docstring)")
+    if not argv or argv[0] not in ("start", "bring", "ask", "suggest"):
+        return refuse(
+            "usage: runtime.py start|bring|ask|suggest ... (see the docstring)"
+        )
     off = willow_pin.problems(WILLOW)
     if off:
         return refuse(
@@ -448,13 +557,18 @@ def main(argv: list[str]) -> int:
             return refuse(f"suggest needs {missing[0] if missing else 'a question'}")
         o["question"] = " ".join(rest[i:])
         return do_suggest(o)
-    need = {"--box", "--policy", "--registrar", "--reader", "--as", "--from"}
+    if verb == "start":
+        need = {"--box", "--policy", "--registrar", "--key"}
+        may = {"--pile", "--from", "--words"}
+    else:
+        need = {"--box", "--reader", "--as", "--from"}
+        may = {"--policy", "--registrar"}
     o: dict = {"--from": []}
     i = 0
     while i < len(rest):
         flag = rest[i]
-        if flag not in need:
-            return refuse(f"bring takes no {flag}")
+        if flag not in need | may:
+            return refuse(f"{verb} takes no {flag}")
         if i + 1 >= len(rest):
             return refuse(f"{flag} needs a value")
         if flag == "--from":
@@ -464,7 +578,17 @@ def main(argv: list[str]) -> int:
         i += 2
     missing = sorted(need - {k for k, v in o.items() if v})
     if missing:
-        return refuse(f"bring needs {missing[0]}")
+        return refuse(f"{verb} needs {missing[0]}")
+    if verb == "start":
+        return do_start(o)
+    if ("--policy" in o) != ("--registrar" in o):
+        return refuse("bring takes --policy and --registrar together, or neither")
+    if "--policy" not in o:
+        inst, _ = install(Path(o["--box"]).resolve())
+        if not inst:
+            return refuse("this box isn't an install yet: start it, or give "
+                          "bring --policy and --registrar")  # fmt: skip
+        o["--policy"], o["--registrar"] = inst["policy"], inst["registrar"]
     return do_bring(o)
 
 

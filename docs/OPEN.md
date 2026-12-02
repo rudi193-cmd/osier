@@ -34,9 +34,14 @@ here. Each is a question for the owner before it is built.
 ## The add-on list
 
 - **`runtime.py bring` runs from it** (2026-12-01), in place of a table like
-  Model-Context-Provider's `BRING_IN`. A box laid only with `--from` has
-  no pile folder to mirror into and is refused; a reader's own extra
-  options (sms's `me` and `tz`) aren't passed yet.
+  Model-Context-Provider's `BRING_IN`. A box `start` made always has a pile
+  to mirror into; one laid elsewhere with only `--from` is refused. A
+  reader's own extra options (sms's `me` and `tz`) aren't passed yet.
+- **`start` makes no tip-pin.** It says to, but where a record's end is
+  written, out of this machine's willow's reach, is the site's to choose.
+- **Handing an install out.** `start` runs on the person's machine with the
+  policy and the registrar's key in hand; how those reach them (and a
+  pinned Willow, across a gap) is the site's, not built here.
 - **The base is enforced by `ask`** (2026-12-02): it answers only while
   every add-on in the base holds, and puts what prints through `privacy`.
   The pages (`digest`, `todo` and the rest) are still run by their own
