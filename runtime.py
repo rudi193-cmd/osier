@@ -58,7 +58,9 @@ the bringing: the same folders with other options are another bringing.
 With options, folders are read one at a time, since parallel-read takes
 none.
 
-Each folder is mirrored whole into `PILE/brought-in/NAME-LABEL/FOLDERNAME/`,
+Each folder is mirrored whole into `PILE/brought-in/NAME-LABEL/FOLDERNAME/`
+(a folder named with a leading dot, `.github`, without it: the box reads no
+folder whose name starts with one, and the mirror would sit there unread),
 by the reader itself. More than one folder goes through `parallel-read`, one
 worker a core, when the install holds it (it is in the base): the same bytes
 as one after another, in a fraction of the time. Then the box's index is
@@ -220,6 +222,13 @@ def brought(box: Path) -> list[dict]:
 
 
 # ── bring ────────────────────────────────────────────────────────────────────
+def seen_as(folder: Path) -> str:
+    """The name a folder's mirror is kept under: its own, but that a box
+    reads no folder whose name starts with a dot (.github), so its mirror
+    would sit there unread; it drops the dot."""
+    return folder.name.lstrip(".") or "dot"
+
+
 def do_bring(o: dict) -> int:
     import addons  # the policy and the catalog, only when bringing
 
@@ -228,7 +237,7 @@ def do_bring(o: dict) -> int:
     froms = [Path(f).resolve() for f in o["--from"]]
     if not label.replace("-", "").replace("_", "").isalnum():
         return refuse("--as is a short name: letters, digits, - and _")
-    if len({f.name for f in froms}) != len(froms):
+    if len({seen_as(f) for f in froms}) != len(froms):
         return refuse("two --from folders have the same name")
     if not all(f.is_dir() for f in froms):
         return refuse("each --from is a folder")
@@ -277,7 +286,8 @@ def do_bring(o: dict) -> int:
 
     made = not mirror.exists()
     mirror.mkdir(parents=True, exist_ok=True)
-    if len(froms) > 1 and "parallel-read" in held and not opts:
+    hidden = any(seen_as(f) != f.name for f in froms)
+    if len(froms) > 1 and "parallel-read" in held and not opts and not hidden:
         got = run(PARALLEL, "--reader", name, *[a for f in froms for a in ("--from", f)],
                   "--to", mirror)  # fmt: skip
         codes, how = [got.returncode], "through parallel-read"
@@ -285,7 +295,7 @@ def do_bring(o: dict) -> int:
     else:
         codes, said = [], []
         for f in froms:
-            got = run(script, "mirror", "--from", f, "--to", mirror / f.name, *opts)
+            got = run(script, "mirror", "--from", f, "--to", mirror / seen_as(f), *opts)
             codes.append(got.returncode)
             if got.returncode == REFUSED:
                 said.append(got.stderr.strip())

@@ -214,6 +214,12 @@ Found 2026-12-02 (docs/TRIAL-law-firm.md); none built here.
   with one gate that serves by it. It is the shape the first item of "From
   an outside read" asks about, built for a household; whether Osier takes
   it is a decision.
+- **The rest of homestead-affairs answers more of this page than any
+  review did** (the trial's last table): a reference lane that takes no
+  subject; a ceiling on what an agent may be served; egress only with a
+  declared purpose; a decision proposed by one hand and ratified by
+  another; a log head kept off the machine; counts withheld when they'd
+  name someone. Each is set against its item there.
 - **"will" is a small word to the kernel**, so "when was the will signed"
   asks only "signed". The kernel's list, and Willow's to weigh.
 - Willow's add-ons, each with its case in the trial: quotes across a line

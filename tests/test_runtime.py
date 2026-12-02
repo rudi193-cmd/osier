@@ -458,3 +458,18 @@ def test_a_document_run_makes_goes_through_privacy_too(tmp_path):
         HERE / "runtime.py", "run", "--box", box, "timeline", "--to", other, "Henley"
     )
     assert "isn't a document; left as made" in got.stderr
+
+
+def test_a_folder_named_with_a_dot_is_mirrored_where_the_box_reads(org):
+    (org["tmp"] / ".team").mkdir()
+    (org["tmp"] / ".team" / "rota.md").write_text(
+        "# Rota\n\nPriya opens the Calder shop on Mondays.\n"
+    )
+    got = bring(org, "notes", "hidden", ".team", "vault-a")
+    assert got.returncode == 0, got.stderr
+    assert (org["tmp"] / "files" / "brought-in" / "notes-hidden" / "team").is_dir()
+    doc = json.loads(run(HERE / "runtime.py", "ask", "--box", org["box"],
+                         "who opens the Calder shop on Mondays").stdout)  # fmt: skip
+    assert (
+        doc["state"] == "populated" and "notes-hidden/team" in doc["served"][0]["where"]
+    )

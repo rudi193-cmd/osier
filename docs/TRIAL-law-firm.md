@@ -154,3 +154,43 @@ homestead-law has already built what OPEN asks about matters:
 Whether Osier takes this shape (a matter registry and rungs on what a box
 holds), or keeps one box per matter and per reference library, is the
 owner's; see OPEN.md.
+
+## All of homestead-affairs beside
+
+Then the rest of the organisation, into the same box: the engine
+(`homestead` at `6f060cb`, `homestead.keep`), `homestead-ledger`
+(`e3a86fc`), `homestead-health` (`e73dc60`), `awesome-sovereign-software`
+(`107df88`) and the organisation's profile (`.github`, `2cef828`), each one's
+Markdown and its package's code comments. 7,437 passages, the firm's 39.
+
+**The firm's answers held again**, 11 of 11 first, and the unanswerable
+stayed at 7 of 10 served. The tools went further under: coming-up 427
+dated lines in the year, contradictions 34, duplicates 154 passages said in
+two or more files (the modules repeat the engine's sentences on purpose),
+first-mention "deadline" 669 mentions in 88 files.
+
+**`.github` was brought in and never read.** A mirror keeps its folder's
+name, and a box reads no folder whose name starts with a dot; `bring`
+said the index was unchanged and nothing else. Fixed here: such a folder is
+mirrored without its dot.
+
+## What crosses from the rest
+
+Each against the open item it speaks to:
+
+| homestead-affairs has | Where | Osier's open item |
+|---|---|---|
+| A reference lane: a pinned, versioned public corpus behind a reader that takes no subject, so retrieval of reference can't become advice about a person | health, H-7 | a reference library in a matter's box crosses every tool |
+| A ceiling per surface: what an agent may be served (`S3_AGENT`) is capped at L2, lowered from L4 after review | engine, DECISION-agent-retrieval | Model-Context-Provider as a door the policy governs |
+| Egress only with a declared purpose (filing, compelled disclosure, subject access, redisclosure, sync…), each export logged with references, never content | engine, `keep/egress`, `keep/export` | registry claims that say what for |
+| `verified_by ≠ author`: a decision is proposed by one hand and ratified by another, and a brief that states its own verdict has spent the rule | engine, every DECISION brief | more than one seal on an answer |
+| An integrity log whose head anchor is returned to be kept off the machine, so a hand-edited entry fails | engine, DECISION-export-and-the-anchor | a registry cut short hides a revoke |
+| Counts shown only when they survive a k ≥ 2 re-identification check: one child's household sees nothing | engine `app/cover`; health | (new) a digest over one person names them |
+| Canonical records read-only by type, the household's overlay beside them; "mirror, not judge" | ledger | Willow's own pile and record, and the accounting example |
+| A no-egress guard over the package's code (a money ledger never dials out) | ledger, I-17 | local first, which here rests on each card's `network:` line |
+| Opaque subject ids, never from the person; a minor's name held a rung higher | health, roster | the medical practice example: privacy misses names |
+| A five-point test for sovereign software, every entry with its exit plan | awesome-sovereign-software | what an admin's `--let` should be held to |
+
+None of it is taken in here. Most of it lives where Osier's open items say
+the answer must: in what a box holds and a reader refuses by, which is
+Willow's, or in the policy, which is the organisation's.

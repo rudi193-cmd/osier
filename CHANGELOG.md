@@ -26,6 +26,10 @@ org-willows, beside Willow at `d8e3bca`.
   package claims.
 - **A trial on made-up files: the law firm** (docs/TRIAL-law-firm.md), its
   questions frozen first (`trials/law-firm/`, scored by `tools/trial.py`).
+- **`bring` from a folder named with a dot** (`.github`) mirrors it without
+  the dot: the box reads no such folder, and its mirror sat unread.
+- **The law firm trial with all of homestead-affairs beside**, and what
+  each repo's design has for Osier's open items.
 - **The law firm trial with homestead-law beside**: what crosses, in
   answers, in the tools, and in the design (a matter registry and rungs).
 - **A document `run` makes goes through privacy**, rewritten where it lies
