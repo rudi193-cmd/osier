@@ -81,3 +81,14 @@ check.
   whether a site's rule should refuse it is the site's.
 - `removed` needs the archive to exist first: the person packs it, then
   records it. Its card says so; the first try here didn't read it closely.
+
+## Run again on Willow's fixes
+
+Repinned to Willow `41904543ff00` (its branch `ccr-6c0068f2-8upbin`, with
+the fixes this trial asked for, merged over the branch holding forge's), a
+fresh box and policy, still with no network. **11 of 11 right first**:
+"why did build 813 fail" is the build server's log, which `logs` now reads
+as an application's own (an ISO time, then its level). The port's answer
+reads `DB_PASSWORD=[withheld: password]`, and secrets-audit lists
+`config/service.env:3`, its value not shown. The unanswerable stayed at 1 of
+10. The CUI marking and a short copy toward 3-2-1 are still open.

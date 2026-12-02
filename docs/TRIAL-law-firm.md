@@ -194,3 +194,16 @@ Each against the open item it speaks to:
 None of it is taken in here. Most of it lives where Osier's open items say
 the answer must: in what a box holds and a reader refuses by, which is
 Willow's, or in the policy, which is the organisation's.
+
+## Run again on Willow's fixes
+
+Repinned to Willow `41904543ff00`, a fresh box and policy, the letter brought
+`--as henley`. Still 11 of 11 first and 5 of 10 unanswerable served.
+
+- quotes reads the brief's three quotes across their line breaks, not the
+  text between them. All three come back "as written", though: the brief is
+  in the box, so each quote is found in the draft making it. That is the
+  open item above, now the only reason.
+- coming-up has 31 July from the attendance note, and the contract's
+  completion dates written out in words (31 March and 15 April) beside the
+  calendar's two.

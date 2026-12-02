@@ -104,3 +104,14 @@ practice's to decide.
 - renewals can't read an expiry kept as a table column.
 - A CSV's header row outranks the row the question is about.
 - "complain" and "complaint" are two words to the kernel.
+
+## Run again on Willow's fixes
+
+Repinned to Willow `41904543ff00`, a fresh box and policy. The questions
+didn't move (9 of 12 first, 4 of 10 unanswerable served): what they missed
+is a box's, not a tool's. The tools did:
+
+- renewals reads the register's `expires` column: the BLS certificate
+  (30 April) first, then Dr Hale's indemnity (31 May), each row cited.
+- pii-audit finds the NHS number that ends a sentence, masked (`···· 0018`).
+- privacy withholds it as `nhs`, not as a phone.

@@ -36,6 +36,11 @@ org-willows, beside Willow at `d8e3bca`.
   the dot: the box reads no such folder, and its mirror sat unread.
 - **The law firm trial with all of homestead-affairs beside**, and what
   each repo's design has for Osier's open items.
+- **The three trials run again on Willow's fixes**: pinned to Willow
+  `41904543ff00` (branch `ccr-6c0068f2-8upbin`, over the branch holding
+  forge's fix, not yet Willow's main). The closed site answers 11 of 11;
+  renewals, pii-audit, privacy, quotes, coming-up, logs and secrets-audit
+  find what each trial expected of them.
 - **The law firm trial with homestead-law beside**: what crosses, in
   answers, in the tools, and in the design (a matter registry and rungs).
 - **A document `run` makes goes through privacy**, rewritten where it lies
