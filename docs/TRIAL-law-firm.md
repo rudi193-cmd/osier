@@ -91,3 +91,66 @@ sign; salary), but one:
   cross a line break; the completion date and the fee in contradictions;
   duplicates between two drafts of a contract; a date
   in prose for coming-up; "will" as a small word.
+
+## With homestead-law beside
+
+Run the same day, at the owner's ask: a second box, laid beside the first,
+of the firm's files and homestead-law (`homestead-affairs/homestead-law` at
+`c0a40ff`: a household's own legal matters, custody, bankruptcy, workers'
+comp, a grant, a venture), brought in with `markdown` (8 files) and
+`code-comments` (29 files) under a policy that adds the two readers to the
+law firm base. 1,690 passages, 39 of them the firm's.
+
+**The firm's answers held**: 11 of 11 still right first. **The noise grew**:
+7 of 10 unanswerable questions served something, from 5. Every passage that
+crossed said what it lacked: "the limitation period for the Okafor claim"
+was served homestead-law's records-retention rules, lacking "okafor"; "the
+professional indemnity insurance" was served its country table, lacking
+"indemnity" and "renew". "when was the will signed" again lacked nothing,
+now from homestead-law's code ("signed 2027-01-05").
+
+**Reference questions a firm asks**, which only homestead-law's docs could
+answer: what legal professional privilege is in England, its own line,
+first; how long a firm keeps case files, not the line that says (ABA Model
+Rule 1.15's five years) but three table rows about who the controller is;
+how long to contest a custody registration, passages about how a rule is
+declared, never a number. Its docs are long table rows, each one passage.
+
+**The tools are where it crosses hardest.** Nothing in the box says which
+files are the firm's matters and which are a reference library, so the date
+and comparison tools read both alike:
+
+- coming-up: 85 dated lines in the year, the firm's 2 deadlines among them;
+  the rest are example dates in homestead-law's README, changelog and code.
+- contradictions: 20 disagreements; the firm's deposit is one, the rest are
+  example commands in the docs disagreeing with each other.
+- first-mention "custody": 2016-03-02, a made-up child's birth date in an
+  example command; privacy withheld it as a birth date, rightly.
+- duplicates: 3 passages in two or more files, all homestead-law's.
+
+## What crosses in the design
+
+homestead-law has already built what OPEN asks about matters:
+
+- **A matter is a registered type, not a folder.** Each has a pack (its
+  fields, closed), instances (one custody matter, an order in one state and
+  its registration in another) and a jurisdiction per instance. The
+  registry is the only list of matters; a loop over "all matters" iterates
+  it, after a matter type missing from a hand-kept list never raised an
+  urgent deadline (its BUG-6).
+- **Every field has a rung**, L1 to L5: L1 to L3 shown, L4 derived in a
+  list and shown only in its own detail, L5 never shown and never synced.
+  One gate (`serve()`) is the only way to a value. That is a marking with
+  a reader that refuses by it, which OPEN's "Markings and need to know"
+  says a passage here can't carry.
+- **Counts that would identify someone aren't shown** (its I-31): over a
+  single matter, the resting screen shows nothing.
+- **A date it can't read is refused where it is typed, or shown as a gap**
+  (I-8), never dropped; coming-up here skipped "31 July 2026" in prose
+  silently. And a deadline isn't computed without its jurisdiction (I-42).
+- **What leaves is chosen**: sync is an egress through a gate, and an L5
+  record never crosses, as a sealed answer is the only thing `share` sends.
+
+Whether Osier takes this shape (a matter registry and rungs on what a box
+holds), or keeps one box per matter and per reference library, is the
+owner's; see OPEN.md.

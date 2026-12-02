@@ -203,6 +203,17 @@ Found 2026-12-02 (docs/TRIAL-law-firm.md); none built here.
   reason `mail` and `calendar` can't be brought there.
 - **A draft and the evidence it quotes are one box.** quote-check and
   misquote found the brief's quotes in the brief.
+- **A reference library in a matter's box crosses everything** (the
+  homestead-law run in the trial): coming-up's 85 lines held the firm's 2
+  deadlines, contradictions' 20 held its 1. Answers held, each crossing
+  passage saying what it lacked; the date and comparison tools have no way
+  to tell evidence from reference. One box per matter and one for
+  reference, or a marking the tools read.
+- **homestead-law has a matter model already**: a registry of matter types,
+  instances with a jurisdiction each, and a rung on every field (L1 to L5)
+  with one gate that serves by it. It is the shape the first item of "From
+  an outside read" asks about, built for a household; whether Osier takes
+  it is a decision.
 - **"will" is a small word to the kernel**, so "when was the will signed"
   asks only "signed". The kernel's list, and Willow's to weigh.
 - Willow's add-ons, each with its case in the trial: quotes across a line

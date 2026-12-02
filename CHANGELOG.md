@@ -26,6 +26,8 @@ org-willows, beside Willow at `d8e3bca`.
   package claims.
 - **A trial on made-up files: the law firm** (docs/TRIAL-law-firm.md), its
   questions frozen first (`trials/law-firm/`, scored by `tools/trial.py`).
+- **The law firm trial with homestead-law beside**: what crosses, in
+  answers, in the tools, and in the design (a matter registry and rungs).
 - **A document `run` makes goes through privacy**, rewritten where it lies
   (a timeline is what gets sent on); a package, an index or a .docx is left
   as made, and said. `start` lists the add-ons that make files as ones to
