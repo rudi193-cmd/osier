@@ -216,3 +216,42 @@ would change what the kernel serves for everyone. Its test is the numbers
 above: fewer of the 20 served, and the 9 of 10 kept. AGENTS.md forbids
 loosening the rule for recall. Tightening it is a decision for Willow, not
 for this repo. `python tools/noise.py BOX` measures it again.
+
+## From an outside read (2026-12-02)
+
+A review of the repo, from another model, named four next moves. In our
+words, with what each would touch:
+
+- **More than one seal on an answer, and work kept to a matter.** A law
+  firm's answer often needs a second person's yes, and a passage from one
+  client's matter must not reach another's. Today a seal is one person's,
+  and one willow per person is the only wall. Willow has `secure-sum`
+  (threshold sharing among registered keys), but nothing that holds an
+  answer until two named people have sealed it, and no matter on a
+  passage or a box. Both are questions first: is a second seal a `share`
+  layer, a policy rule (this kind of answer needs N of these names), or an
+  add-on; and is a matter a box of its own (the wall we already have) or a
+  marking inside one (which "Markings and need to know" above says a
+  passage can't carry).
+- **Model-Context-Provider as a door the policy governs.** Its MCP server
+  hands passages to a client's model (`hands:` on the `mcp` and `mcp-lite`
+  cards), so a policy refuses it unless the admin lets it through by name,
+  with `--let`. A first-class door would mean the policy says which client
+  and which model it hands to, and `sent-log` records it; the same gap as
+  "What is let through isn't checked at run time" above.
+- **Claims in the registry that end, and say what for.** A row binds a name
+  to a key until it is replaced or revoked. A contractor's key good until
+  a date, or a key good only for one matter or one kind of answer, would
+  be new fields, signed and chained like the rest, read by `who`. Still no
+  shared box: a claim says whose a key is and what it may vouch for, never
+  where anyone's folder is.
+- **The trial pattern on the harder examples.** The software company trial
+  (docs/TRIAL-software-company.md) found the half rule's noise and the
+  lacks field. Law firm, medical practice and closed site are where the
+  caveats already sit (privacy missing names and diagnoses; no markings;
+  FIPS). Each needs a pile that looks like its work and is made up, since
+  real case files and patient notes can't be used.
+
+None is built here. The review's own word was that Osier points the right
+way but isn't yet what Willow makes possible for an organisation; these are
+the places it named.
