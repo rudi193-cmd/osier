@@ -1,10 +1,11 @@
 {
   "_what": "The Willow this was built on: its commit, and every file of what runs, by SHA-256. willow_pin.py refuses a checkout whose files differ; repin is the one way to move it.",
   "willow": "https://github.com/willow-memory/Willow",
-  "commit": "d8e3bca412631808160b0e60d93902b278cb831d",
+  "commit": "33ef12b6620f63398daba7c93bcc092806c48f9b",
   "add_ons": [
     "batch-ask",
     "index-cache",
+    "indexed-bite",
     "parallel-read",
     "share",
     "todo"
@@ -12,9 +13,9 @@
   "deps": [],
   "files": {
     "kernel.py": "340bd0456ac2d9e76fec4f9a52d1968f0a2876a676b2f95cc4dea4a5344826db",
-    "adapters/stdlib/share/README.md": "f89c46927753b89e19c205fdad8c5bc80c96d080ef8b787136cb9f0eef94f625",
+    "adapters/stdlib/share/README.md": "210c7dc62152a5f757cf53dfb172b588238240ec27f69ac4833025d11069c22f",
     "adapters/stdlib/share/ed25519.py": "ca54a7ae5f6b7b003d6333b62db4e83704fb09088c93cab63739884212d4487e",
-    "adapters/stdlib/share/share.py": "08134908e7e6ce83e6c173a5fbe109032385398ad0d820e7e1ee8ada6c28208b",
+    "adapters/stdlib/share/share.py": "53da87c31b457d7d2b7929f36c5da37556eb12cb5e9d23bb81c1848263082a0a",
     "adapters/stdlib/batch-ask/README.md": "78f1b939dbc19be106a4203d9db5019e746b386a253a0a62a511b0b0858e0f6e",
     "adapters/stdlib/batch-ask/scan.py": "13c48568011c7792fb9502b31333d32b43913d781a4cae20d41c5bc13ec0a176",
     "adapters/stdlib/index-cache/README.md": "6673d802ceccc814d2f73a866057587d829d50bde9d08c0ce0055b8bce8ce599",
@@ -22,6 +23,8 @@
     "adapters/stdlib/parallel-read/README.md": "0e45cec23a0930437a7c0f70352355337b584dc308350bcd51956295287410e4",
     "adapters/stdlib/parallel-read/parallel_read.py": "311a54e13dfaaa4285f07571355b55c0a63fef78df8722045c4091d58c33ef06",
     "adapters/stdlib/todo/README.md": "ddc88177110ed57c64a2d1bee5390ff53fea24bf96634512abc782cca4e60cb4",
-    "adapters/stdlib/todo/todo.py": "a873476219165f0921aade96b18c258d2a5a3e25a93cca4b9c0d120108d9949a"
+    "adapters/stdlib/todo/todo.py": "a873476219165f0921aade96b18c258d2a5a3e25a93cca4b9c0d120108d9949a",
+    "adapters/stdlib/indexed-bite/README.md": "fdcc5f393938c1fa84faec99b30667885bbe3e011a420777806e06d741aaf840",
+    "adapters/stdlib/indexed-bite/indexed_bite.py": "d4efa9d0c4621de0b806cabbf656add3aee47c4bde571bb82e3bc57d6b11dfd9"
   }
 }

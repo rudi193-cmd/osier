@@ -94,16 +94,14 @@ half is often the ordinary ones ("new", "get"): "which laptop does a new
 hire get" served a commit line about a new game, `lacks: hire, laptop`.
 Nothing served changes; the miss is said.
 
-**`ask`** is the kernel's own bite, answered from the kept index, in this one
-program: index-cache brings the index current (reading only files that
-moved), batch-ask's scan narrows which passages the kernel's own `rank`
+**`ask`** is the kernel's own bite, answered from the kept index, by Willow's
+`indexed-bite` (writes the record, reaches no network, hands nothing to a
+model): index-cache brings the index current, reading only files that
+moved, batch-ask's scan narrows which passages the kernel's own `rank`
 looks at, and the kernel writes its own bite row. It prints what
 `kernel.py bite` prints, the same JSON, passages and exit code, so whatever
-is asked can still be proposed and sealed. A sealed answer is served first,
-as the kernel serves it. When the index can't be used it is the kernel's
-bite, which says why. No model, no assistant and no network is involved:
-the same bite Willow's claude-code and browse add-ons make from an index,
-with neither of them.
+is asked can still be proposed and sealed. When the index can't be used it
+is the kernel's bite, which says why. No model and no assistant is in it.
 
 **`suggest`** has a model on this machine suggest an answer, which waits for
 the person's seal like any other: Willow's `in-process`, the weights loaded
@@ -129,11 +127,9 @@ box's record.
 
 from __future__ import annotations
 
-import contextlib
 import hashlib
 import importlib.util
 import time
-import io
 import json
 import re
 import os
@@ -468,46 +464,7 @@ def load(path: Path, name: str):
     return mod
 
 
-def indexed(box: Path, text: str, at: Path) -> dict | None:
-    """The kernel's bite from the kept index, or None when the index can't
-    answer for this box (then the kernel reads the folder and says why).
-    The passages are the kernel's own: scan only narrows which ones its
-    `rank` looks at; the row is the kernel's `append`, as its bite writes."""
-    kernel = sys.modules["kernel"]
-    cache = load(INDEX_CACHE, "willow_index_cache")
-    scan = load(WILLOW / "adapters" / "stdlib" / "batch-ask" / "scan.py", "willow_scan")
-    with (
-        contextlib.redirect_stdout(io.StringIO()),
-        contextlib.redirect_stderr(io.StringIO()),
-    ):
-        if cache.main(["--box", str(box), "--to", str(at)]) != ALIVE:
-            return None
-    os.chmod(at, 0o700)
-    cfg = kernel.config(box)
-    alias, listed = {}, {}
-    if "words" in cfg:  # asked with their words, as the kernel's bite asks
-        alias, sha, why = kernel.read_words(Path(cfg["words"]), box)
-        if why is not None:
-            return None
-        listed = {"words_sha256": sha}
-    rows, breaks = kernel.read(box / "record.jsonl")
-    k = kernel.bite_key(text)
-    if breaks or k is None:
-        return None
-    ts = kernel.now()
-    for subj, row in kernel.sealed(box, rows).items():  # a sealed answer first
-        prop, asked, why = kernel.standing(box, rows, subj, row)
-        if why is None and asked == k:
-            kernel.append(box, ts, "bite", bite_key=k, answered_by=subj, served=[])
-            return {"state": "sealed", "answer": prop["data"], "by": subj}
-    served = scan.Index(at).rank(text, alias, None)
-    refs = [{"id": c["id"], "where": f"{c['path']}:{c['line']}",
-             "echo": kernel.echo(text, c["text"])} for c in served]  # fmt: skip
-    kernel.append(box, ts, "bite", bite_key=k, served=refs, **listed)
-    answers = [r for r in refs if not r["echo"]]
-    state = "populated" if answers else "echo" if refs else "empty"
-    return {"state": state, "bite_key": k,
-            "served": [{**r, "text": c["text"]} for r, c in zip(refs, served)]}  # fmt: skip
+INDEXED_BITE = WILLOW / "adapters" / "stdlib" / "indexed-bite" / "indexed_bite.py"
 
 
 def install(box: Path, policy: Path | None = None, registrar: str | None = None):
@@ -620,6 +577,7 @@ def lacking(box: Path, question: str, doc: dict) -> dict:
     bite was asked with). What is served, and its order, are the kernel's;
     this only says what each passage is missing, so one that holds half the
     words, and not the one that matters, shows as that."""
+    sys.path.insert(0, str(WILLOW))
     import kernel
 
     want = sorted(set(kernel.words(question)) - kernel.FUNCTION)
@@ -635,30 +593,24 @@ def lacking(box: Path, question: str, doc: dict) -> dict:
 
 
 def do_ask(box: Path, question: str) -> int:
-    sys.path.insert(0, str(WILLOW))
-    import kernel
-
     held, why = checked(box)
     if why:
         return refuse(why)
-    doc = None
-    if (box / "kernel.json").is_file():
-        try:
-            doc = indexed(box, question, index_of(box))
-        except (OSError, ValueError):
-            doc = None  # an index half there: the kernel reads the folder
-    if doc is None:
-        got = io.StringIO()
-        with contextlib.redirect_stdout(got):
-            code = kernel.main(["bite", "--box", str(box), question])
-        try:
-            doc = json.loads(got.getvalue())
-        except ValueError:  # a refusal: the kernel's words, untouched
-            print(got.getvalue(), end="")
-            return code
+    # Willow's indexed-bite: the kernel's bite from the kept index, brought
+    # current first (--keep), or the kernel reading the folder when it can't
+    ib = load(INDEXED_BITE, "willow_indexed_bite")
+    at = index_of(box)
+    code, out, err = ib.bite(box, question, at, keep=True)
+    if at.is_dir():
+        os.chmod(at, 0o700)
+    try:
+        doc = json.loads(out)
+    except ValueError:  # a refusal: the kernel's words, untouched
+        print(out, end="")
+        print(err, end="", file=sys.stderr)
+        return code
     print(json.dumps(withheld(lacking(box, question, doc), held), ensure_ascii=False))
-    served = doc["state"] in ("sealed", "populated")
-    return ALIVE if served else ESCALATE
+    return code
 
 
 # ── suggest ──────────────────────────────────────────────────────────────────
