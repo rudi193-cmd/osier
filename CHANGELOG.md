@@ -6,6 +6,12 @@
   signed into the policy: the archive `start --archive` mirrors in by add-ons
   of the base, the voice `suggest` and `interview` speak in, the interviewer's
   job and the question list. A policy without one has `"house": {}`.
+- **`refresh`** (2026-12-02): the archive mirrored in again where `start`
+  put it, for one that keeps changing (a ledger, a recipe box). The new
+  mirror is made beside the box and swapped in only when every step held
+  and something was found; it says how many files came new, changed and
+  went (0), or that nothing moved (42). An archive's `needs` may name a
+  file as well as a folder.
 - **house_check.py** (2026-12-02): the check a house folder kept elsewhere
   is held to, by its `osier.pin.json`.
 - **From NASA's runtime, made general** (2026-12-02): `suggest` local first,

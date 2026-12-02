@@ -51,7 +51,7 @@ the nearest file's that says it):
 
 - `mirror`: how `runtime.py start --archive DIR` turns the organisation's
   own archive into passages in each install's pile: the folder it goes
-  `into`, the folders an archive `needs`, and its `steps`, each an add-on in
+  `into`, the folders or files an archive `needs`, and its `steps`, each an add-on in
   the base and the arguments its card's command takes, with `{archive}`,
   `{work}` (a scratch folder) and `{to}` filled in. Only an add-on every
   install holds is run, by its card's own command;
@@ -336,7 +336,7 @@ def read_house(path: Path, seen: tuple[Path, ...] = ()) -> tuple[dict, str | Non
 
 def read_mirror(m, where: str) -> tuple[dict, str | None]:
     """{into, needs, steps}: the folder in the pile the archive is mirrored
-    into, the folders an archive must have, and each step an add-on's name
+    into, the folders or files an archive must have, and each step an add-on's name
     and the arguments its card's command takes, slots {archive} {work} {to}."""
     try:
         into, needs, steps = m["into"], m.get("needs", []), m["steps"]
@@ -351,7 +351,7 @@ def read_mirror(m, where: str) -> tuple[dict, str | None]:
         and not Path(n).is_absolute()
         for n in needs
     ):
-        return {}, f"{where}'s mirror needs folders inside the archive"
+        return {}, f"{where}'s mirror needs folders or files inside the archive"
     if not isinstance(steps, list) or not steps:
         return {}, f"{where}'s mirror has no steps"
     for st in steps:

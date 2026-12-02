@@ -161,14 +161,21 @@ it and nothing here names an organisation:
 
 - `mirror`: the archive every install takes in at `start --archive DIR`,
   by steps that are add-ons of the base, each run by its card's command
-  (`{archive}`, `{work}` and `{to}` filled in);
+  (`{archive}`, `{work}` and `{to}` filled in), and takes in again at
+  `refresh`, for an archive written in every day: swapped in only whole,
+  and only when something was found;
 - `voice`: a Willow persona card that `suggest` and `interview` speak in;
 - `interviewer`: what that voice is told an interview is for;
 - `questions`: the list `interview` starts each narrator with.
 
-A scooter club's archive (NASA's, in the
-[SAFE App Store](https://github.com/rudi193-cmd/safe-app-store)) and a
-family's tree (the Squirrel's) are each one base file of this shape.
+Four houses in the
+[SAFE App Store](https://github.com/rudi193-cmd/safe-app-store), each one
+base file of this shape, each a different thing people do: a scooter club's
+archive and its oral history (NASA's); a family's tree and an elder's
+memories (the Squirrel's); one person's calibration ledger and a weekly look
+back at their own calls, with nothing that leaves the machine (Oakenscroll's
+Office); and a family's recipes, with a cook's hands put into words
+(kitchen-pudding).
 
 A house is kept where it lives, beside its archive, with no runtime code of
 its own: its base file and what that names, `osier.pin.json` (this osier's

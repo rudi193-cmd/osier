@@ -20,6 +20,7 @@
     python runtime.py interview skip   --box BOX --to FOLDER
     python runtime.py interview keep   --box BOX --to FOLDER [--text WORDS]
     python runtime.py interview drop   --box BOX --to FOLDER
+    python runtime.py refresh --box BOX
     python runtime.py backup  --box BOX --to FOLDER
     python runtime.py provider --box BOX
 
@@ -47,11 +48,21 @@ refused: a box is laid again beside, never over.
 
 **The archive.** When the policy's house has a `mirror`, `start` also
 mirrors the organisation's archive (`--archive`, a folder only read, which
-must hold each folder the mirror `needs`) into the pile, in `PILE/INTO/`,
+must hold each folder or file the mirror `needs`) into the pile, in `PILE/INTO/`,
 by the mirror's steps: each an add-on of the base, run by its card's own
 command. A step that exits 42, a reader that found nothing to read (a
 family with no journal yet), is said and passed; any other refuses. A pile that holds that folder already, or lies in the archive, is
 refused; nothing of a mirror that failed is left behind.
+
+**`refresh`** mirrors the archive in again, for an archive that keeps
+changing (a ledger written in every day, a recipe box): the install
+checked first, as `ask` checks it, then the policy's steps run on the
+archive `start` was given, into a folder beside the box, and only when
+every step held, and something was found, is it swapped in for
+`PILE/INTO/`, the index brought current after. A refresh that fails, or
+whose steps all found nothing, leaves the mirror as it was. It says
+how many files came in new, changed and went; 0 when any did, 42 when the
+mirror is as it was, 2 refused.
 
 `start` also makes the person's `share` identity beside the box
 (`BOX-id`; never the seal key), when the base holds `share`, and prints its
@@ -507,7 +518,7 @@ def do_start(o: dict) -> int:
         if not mirror:
             return refuse(f"{pol['org']}'s policy has no mirror: --archive has "
                           "nothing to run")  # fmt: skip
-        lacks = [n for n in mirror["needs"] if not (archive / n).is_dir()]
+        lacks = [n for n in mirror["needs"] if not (archive / n).exists()]
         if not archive.is_dir() or lacks:
             return refuse(f"{archive} isn't {pol['org']}'s archive: "
                           f"no {(lacks or ['folder'])[0]} in it")  # fmt: skip
@@ -596,6 +607,67 @@ def do_start(o: dict) -> int:
     if "tip-pin" in held:
         print("  tip-pin: write where your record ends somewhere this machine's "
               "willow can't reach (its card says how)")  # fmt: skip
+    return ALIVE
+
+
+# ── refresh ──────────────────────────────────────────────────────────────────
+def files_of(d: Path) -> dict[str, bytes]:
+    return {p.relative_to(d).as_posix(): p.read_bytes()
+            for p in d.rglob("*") if p.is_file()}  # fmt: skip
+
+
+def do_refresh(box: Path) -> int:
+    """The archive mirrored in again where start put it, swapped in whole
+    only when every step held."""
+    import addons
+
+    held, why = checked(box)
+    if why:
+        return refuse(why)
+    inst, _ = install(box)
+    pol, _ = addons.read_policy(Path(inst["policy"]), inst["registrar"])
+    mirror = pol["house"].get("mirror")
+    if not mirror or "archive" not in inst:
+        return refuse("this install mirrors no archive: start took none")
+    archive, cfg = Path(inst["archive"]), config(box) or {}
+    lacks = [n for n in mirror["needs"] if not (archive / n).exists()]
+    if not archive.is_dir() or lacks:
+        return refuse(f"{archive} isn't {pol['org']}'s archive now: "
+                      f"no {(lacks or ['folder'])[0]} in it")  # fmt: skip
+    into = Path(cfg.get("pile", "")).resolve() / mirror["into"]
+    if "pile" not in cfg or not into.is_dir():
+        return refuse(f"{into} isn't there: start puts the archive's mirror in it")
+    new, old = beside(box) / "mirror-new", beside(box) / "mirror-old"
+    for d in (new, old):  # what a refresh cut short left behind
+        shutil.rmtree(d, ignore_errors=True)
+    said = mirror_archive(mirror, archive, new)
+    if said:
+        shutil.rmtree(new, ignore_errors=True)
+        return refuse(f"{said}; the mirror is as it was")
+    now = files_of(new) if new.is_dir() else {}
+    if not now:  # every step found nothing: an archive emptied, or not there
+        shutil.rmtree(new, ignore_errors=True)
+        return refuse("the mirror's steps found nothing in the archive; the "
+                      "mirror is as it was")  # fmt: skip
+    was = files_of(into)
+    if was == now:
+        shutil.rmtree(new)
+        print(f"{pol['org']}'s archive: nothing moved since the last mirror")
+        return ESCALATE
+    shutil.move(str(into), str(old))
+    try:
+        shutil.move(str(new), str(into))
+    except OSError as e:
+        shutil.rmtree(into, ignore_errors=True)
+        shutil.move(str(old), str(into))
+        return refuse(f"the new mirror couldn't go in ({e}); the mirror is as it was")
+    shutil.rmtree(old)
+    fresh = sum(1 for f in now if f not in was)
+    moved = sum(1 for f in now if f in was and was[f] != now[f])
+    gone = sum(1 for f in was if f not in now)
+    print(f"{pol['org']}'s archive mirrored again into {into}: "
+          f"{fresh} new, {moved} changed, {gone} gone")  # fmt: skip
+    print(f"  index: {keep_index(box)}")
     return ALIVE
 
 
@@ -1309,7 +1381,7 @@ def do_provider(box: Path) -> int:
 
 def main(argv: list[str]) -> int:
     verbs = ("start", "bring", "ask", "suggest", "interview", "receive", "run",
-             "backup", "provider")  # fmt: skip
+             "backup", "provider", "refresh")  # fmt: skip
     if not argv or argv[0] not in verbs:
         return refuse(f"usage: runtime.py {'|'.join(verbs)} ... (see the docstring)")
     off = willow_pin.problems(WILLOW)
@@ -1322,6 +1394,10 @@ def main(argv: list[str]) -> int:
         if len(rest) != 4 or rest[0] != "--box" or rest[2] != "--to":
             return refuse("usage: runtime.py backup --box BOX --to FOLDER")
         return do_backup(Path(rest[1]).resolve(), Path(rest[3]))
+    if verb == "refresh":
+        if len(rest) != 2 or rest[0] != "--box":
+            return refuse("usage: runtime.py refresh --box BOX")
+        return do_refresh(Path(rest[1]).resolve())
     if verb == "provider":
         if len(rest) != 2 or rest[0] != "--box":
             return refuse("usage: runtime.py provider --box BOX")

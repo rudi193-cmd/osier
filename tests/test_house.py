@@ -91,7 +91,7 @@ def test_a_house_is_refused_for_what_it_may_not_say(tmp_path):
         ({"voice": "nowhere.md"}, "FileNotFoundError"),
         ({"interviewer": ""}, "a line of words"),
         ({"mirror": {**mirror, "into": "../up"}}, "one plain folder name"),
-        ({"mirror": {**mirror, "needs": ["/etc"]}}, "folders inside the archive"),
+        ({"mirror": {**mirror, "needs": ["/etc"]}}, "files inside the archive"),
         ({"mirror": {**mirror, "steps": [["gather", "{home}/x"]]}}, "names {home}"),
         ({"mirror": {**mirror, "steps": [["web-pages", "mirror"]]}}, "isn't in the base"),
     ):  # fmt: skip
@@ -186,6 +186,46 @@ def test_a_step_that_finds_nothing_is_said_and_passed(walker, tmp_path):
     assert got.returncode == 0, got.stderr
     assert "the mirror: json-paths found nothing" in got.stdout
     assert (tmp_path / "b-files" / "club" / "records").is_dir()
+
+
+# ── refresh ──────────────────────────────────────────────────────────────────
+def test_refresh_brings_in_what_the_archive_gained_and_lost(walker):
+    box, walks = walker["box"], walker["archive"] / "data" / "walks"
+    got = rt("refresh", "--box", box)
+    assert got.returncode == 42 and "nothing moved" in got.stdout, got.stderr
+    walk = {"title": "Copperbeck Night Walk", "year": 2011, "led_by": "Tam Oduya"}
+    (walks / "copperbeck.json").write_text(json.dumps(walk))
+    (walks / "harmon-ridge.json").unlink()
+    got = rt("refresh", "--box", box)
+    assert got.returncode == 0, got.stderr
+    assert "1 new, 0 changed, 1 gone" in got.stdout, got.stdout
+    doc = json.loads(rt("ask", "--box", box, "Copperbeck night walk").stdout)
+    assert any("Tam Oduya" in s["text"] for s in doc["served"])
+    mirror = box.with_name("sam-files") / "club"
+    every = "\n".join(p.read_text() for p in mirror.rglob("*") if p.is_file())
+    assert "Copperbeck" in every and "Harmon Ridge" not in every
+    assert not list(box.with_name("sam.runtime").glob("mirror-*"))
+
+
+def test_a_refresh_that_fails_leaves_the_mirror_as_it_was(walker):
+    box, mirror = walker["box"], walker["box"].with_name("sam-files") / "club"
+    before = {p: p.read_bytes() for p in mirror.rglob("*") if p.is_file()}
+    data = walker["archive"] / "data"
+    data.rename(walker["archive"] / "moved")
+    got = rt("refresh", "--box", box)
+    assert got.returncode == 2 and "no data in it" in got.stderr, got.stderr
+    data.write_text("a file where the folder was: gather refuses it")
+    got = rt("refresh", "--box", box)
+    assert got.returncode == 2 and "found nothing" in got.stderr, got.stderr
+    assert "the mirror is as it was" in got.stderr
+    after = {p: p.read_bytes() for p in mirror.rglob("*") if p.is_file()}
+    assert after == before and not list(box.with_name("sam.runtime").glob("mirror-*"))
+
+
+def test_refresh_needs_an_install_that_took_an_archive(walker, tmp_path):
+    got = rt("refresh", "--box", tmp_path / "nobox")
+    assert got.returncode == 2 and "isn't an install" in got.stderr, got.stderr
+    assert rt("refresh", "--box").returncode == 2
 
 
 # ── suggest ──────────────────────────────────────────────────────────────────
