@@ -85,12 +85,13 @@ reports how each question reached its add-on:
     python forge_check.py --willow WILLOW_CHECKOUT
 
 At Willow's main on 2026-12-02, 18 of 56 questions reached their add-on.
-With the 49 lines added to `ui/search-words.txt` on the
-`ccr-6c0068f2-8upbin` branch, 44 do. The ones left:
+With the 45 lines added to `ui/search-words.txt` on the
+`ccr-6c0068f2-8upbin` branch, 41 do. The ones left:
 
-- **vetoed** (fixity from "altered", rules from "rulebook", contradictions
-  from "contradict"): the words list names them, and the forge's own guard
-  says no. That guard is the forge's, and is left as it is.
+- **a card whose name has a hyphen:** the kernel reads a words line as single
+  words, and a hyphen splits a word, so a line can point at `quotes` or
+  `fixity` but not at play-odds, lines-veils, carry-sheet, quote-check or
+  ci-why. "odds" in a question still finds play-odds only as a close guess.
 - **phrases a single word can't say:** "in date order" (timeline), "bill
   of materials" (sbom), "screen reader" (a11y-check), "how sure we are"
   (forecasts). They need the forge's phrase table, not a words line.
