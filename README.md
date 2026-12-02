@@ -188,7 +188,7 @@ You need Python 3.9+ and a Willow git checkout beside this folder (or
 names. What runs is a copy of that commit, held file by file
 (`python willow_pin.py check`).
 
-    python scene.py --to /tmp/org-scene     # the whole story, made-up people
+    python scene.py --to /tmp/osier-scene   # the whole story, made-up people
     python addons.py catalog --role reads   # every reader the pinned Willow has
     python addons.py policy --to policy.json --id it.id --org "Calder & Pike"
     python runtime.py start --box ~/willow --policy policy.json --registrar KEY \
