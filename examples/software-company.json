@@ -24,6 +24,7 @@
   "agent-transcript": "Coding agents' session files as plain text, each turn numbered: what an agent was told.",
   "agents-md-check": "Commands and paths an AGENTS.md or CLAUDE.md names that no longer exist.",
   "typosquat": "Dependency names a letter off a popular one.",
-  "outdated": "How old each locked dependency is, from a registry index downloaded."
+  "outdated": "How old each locked dependency is, from a registry index downloaded.",
+  "ci-why": "Why CI went red: the failing block pulled out of a downloaded job log, plain."
  }
 }

@@ -65,3 +65,36 @@ installing it is the admin's job.
 
 These are starting points, not rulings. Copy one, take out what doesn't fit, and
 keep a reason on every line: a line with no reason is refused.
+
+## Do the questions reach these add-ons?
+
+[questions.json](questions.json) holds four or five questions per example,
+the way someone at that business would ask them, and the add-on each
+question should reach. `forge_check.py` puts each question to the Willow
+forge, the add-on that matches a sentence to the add-ons it means. It
+reports how each question reached its add-on:
+
+- **step:** the words named it, and the forge's search agrees.
+- **fork:** it is an option of a fork on a word the question used.
+- **default:** it is in every stack.
+- **vetoed:** the words named it, but the forge's search puts it nowhere
+  near them, so it is offered only as a "close" option.
+- **close:** the search's guess alone.
+- **missed:** the forge didn't offer it at all.
+
+    python forge_check.py --willow WILLOW_CHECKOUT
+
+At Willow's main on 2026-12-02, 18 of 56 questions reached their add-on.
+With the 49 lines added to `ui/search-words.txt` on the
+`ccr-6c0068f2-8upbin` branch, 44 do. The ones left:
+
+- **vetoed** (fixity from "altered", rules from "rulebook", contradictions
+  from "contradict"): the words list names them, and the forge's own guard
+  says no. That guard is the forge's, and is left as it is.
+- **phrases a single word can't say:** "in date order" (timeline), "bill
+  of materials" (sbom), "screen reader" (a11y-check), "how sure we are"
+  (forecasts). They need the forge's phrase table, not a words line.
+- **a word already taken:** "missed" means a search that found nothing
+  (why-not, synonyms, typos), so "who missed two sessions" doesn't reach
+  attendance. "draw a winner" and "when did we change the retry limit"
+  name nothing.

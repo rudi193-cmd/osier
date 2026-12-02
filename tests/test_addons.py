@@ -237,7 +237,9 @@ def test_local_first_is_the_default_and_the_admin_lets_one_through_with_a_reason
     assert got.returncode == 42 and "Not local" in got.stdout and why in got.stdout
 
 
-EXAMPLES = sorted((HERE / "examples").glob("*.json"))
+EXAMPLES = sorted(
+    p for p in (HERE / "examples").glob("*.json") if p.stem != "questions"
+)
 
 
 @pytest.mark.parametrize("ex", EXAMPLES, ids=lambda p: p.stem)
