@@ -26,6 +26,9 @@ org-willows, beside Willow at `d8e3bca`.
   package claims.
 - **A trial on made-up files: the law firm** (docs/TRIAL-law-firm.md), its
   questions frozen first (`trials/law-firm/`, scored by `tools/trial.py`).
+- **A trial on made-up files: the medical practice**
+  (docs/TRIAL-medical-practice.md), its questions and a second list for
+  homestead-health beside frozen first; `tools/trial.py --beside` asks it.
 - **`bring` from a folder named with a dot** (`.github`) mirrors it without
   the dot: the box reads no such folder, and its mirror sat unread.
 - **The law firm trial with all of homestead-affairs beside**, and what

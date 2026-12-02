@@ -226,6 +226,26 @@ Found 2026-12-02 (docs/TRIAL-law-firm.md); none built here.
   break; contradictions missing the completion date and the fee; duplicates
   between two drafts; coming-up missing a date written in prose.
 
+## The medical practice trial
+
+Found 2026-12-02 (docs/TRIAL-medical-practice.md); none built here.
+
+- **A box holds only what its holder may read, and nothing else enforces
+  it.** "who can act as a chaperone" was served Elena Voss's consultation
+  first, her name and diagnosis showing; privacy can't see either. Whether
+  Osier's policy should say which folders a role's box may be laid over
+  (a receptionist's never over the patients'), or that stays the practice's
+  own care, is a decision.
+- **Willow's add-ons**, each with its case in the trial: privacy labels an
+  NHS number a phone number; pii-audit passes over a number that ends a
+  sentence; renewals can't read an expiry kept as a column; a CSV's header
+  row outranks the row asked about; "complain" and "complaint" don't meet.
+- **A CSV in the pile is one passage**, the same refusal as the law firm's
+  Word file keeping `csv-rows` out of the folder it lives in.
+- homestead-health's subjects-before-records (an opaque id, the mapping
+  behind the gate) is the shape a practice's notes, filed under the
+  patient's name, don't have.
+
 ## The half rule
 
 Measured 2026-12-02 on the software company trial box (17,443 passages):
@@ -297,7 +317,10 @@ words, with what each would touch:
   (2026-12-02, docs/TRIAL-law-firm.md): 11 of 11 answerable questions right
   first, 5 of 10 unanswerable served something, and a made timeline that
   skipped privacy, fixed. What it showed about matters is under "The law
-  firm trial" below. Medical practice and closed site are next.
+  firm trial" below. *The medical practice is done too*
+  (docs/TRIAL-medical-practice.md): 9 of 12 right first, and a staff
+  question served a patient's diagnosis; see "The medical practice trial"
+  below. The closed site is next.
 
 None is built here. The review's own word was that Osier points the right
 way but isn't yet what Willow makes possible for an organisation; these are
