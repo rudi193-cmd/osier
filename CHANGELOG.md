@@ -21,6 +21,9 @@ org-willows, beside Willow at `d8e3bca`.
   add-ons.
 - **A trial on real files**: the software company example over Willow's own
   repository (docs/TRIAL-software-company.md).
+- **Registry bindings for a time**: `add --until`, `renew`, and `who` and
+  `list` saying *expired*, at the reader's time (`--now`), never the time a
+  package claims.
 - **OPEN: four next moves from an outside read**: multi-party seals and
   matters, Model-Context-Provider as a governed door, registry claims that
   end and say what for, and trials of the law, medical and closed-site

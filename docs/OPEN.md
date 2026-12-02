@@ -239,10 +239,11 @@ words, with what each would touch:
   with `--let`. A first-class door would mean the policy says which client
   and which model it hands to, and `sent-log` records it; the same gap as
   "What is let through isn't checked at run time" above.
-- **Claims in the registry that end, and say what for.** A row binds a name
-  to a key until it is replaced or revoked. A contractor's key good until
-  a date, or a key good only for one matter or one kind of answer, would
-  be new fields, signed and chained like the rest, read by `who`. Still no
+- **Claims in the registry that end, and say what for.** *Ending is built*
+  (2026-12-02): `add --until` and `renew`, and `who` says *expired* by the
+  reader's clock. What a key is good *for* (one matter, one kind of
+  answer) is not: it waits on what a matter is (the first item), and a
+  label `who` prints is no wall unless something refuses by it. Still no
   shared box: a claim says whose a key is and what it may vouch for, never
   where anyone's folder is.
 - **The trial pattern on the harder examples.** The software company trial

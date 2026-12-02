@@ -35,6 +35,9 @@ signed so a reader can check it without trusting the file:
   ever one person's (willow-gate's rule: a quiet swap is how an attacker
   installs their own key);
 - `revoke` ends a key, with the reason, for someone who left;
+- `add --until` binds for a time (a contractor, an audit), and `renew`
+  moves that end; past it, the key is *expired*, judged by the reader's
+  clock, never by the time a package claims;
 - a reader holds the whole file to the registrar's key, met once, and asks
   `who` of a package: for each layer, the registered name, by its signed
   rotations too, or *not registered*, *revoked* or *replaced*.

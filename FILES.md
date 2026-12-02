@@ -24,7 +24,7 @@ ruff.toml                         lint rules: Willow's, for Python 3.9
 check.py                          the check a change is held to: the pin, ruff, the tests
 willow_pin.py                     the Willow this runs on, held to its pin; repin and follow move it (Model-Context-Provider's, unchanged)
 willow.pin.json                   the pin: Willow's commit and every file of what runs, by SHA-256
-registry.py                       the registrar's signed list of whose key is whose: open, bind, rotate, revoke, who
+registry.py                       the registrar's signed list of whose key is whose: open, bind (for a time, too), renew, revoke, who
 addons.py                         the catalog read from Willow's cards, the signed policy, and a person adding an add-on by their seal
 runtime.py                        a person's install: start, bring, ask, run, suggest, receive
 base.json                         the work base: what everyone runs and what a person may add, each with its reason

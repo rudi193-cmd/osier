@@ -1,11 +1,12 @@
 """registry.py: who a share key belongs to, as a registrar says. Python 3.9+.
 
     python registry.py open   --to REG --id IDFILE --org NAME [--now TS]
-    python registry.py add    --reg REG --id IDFILE --name NAME --key KEY [--replace] [--why TEXT] [--now TS]
+    python registry.py add    --reg REG --id IDFILE --name NAME --key KEY [--replace] [--until TS] [--why TEXT] [--now TS]
+    python registry.py renew  --reg REG --id IDFILE --name NAME --until TS [--why TEXT] [--now TS]
     python registry.py revoke --reg REG --id IDFILE --name NAME --why TEXT [--now TS]
     python registry.py check  --reg REG --registrar KEY
-    python registry.py list   --reg REG --registrar KEY
-    python registry.py who    --reg REG --registrar KEY --package FILE
+    python registry.py list   --reg REG --registrar KEY [--now TS]
+    python registry.py who    --reg REG --registrar KEY --package FILE [--now TS]
 
 Willow's `share` proves which key signed each layer of a package, and says
 how often that key's packages held on your own chain. It can't say whose the
@@ -24,6 +25,16 @@ it and names the registrar's key. After it:
   that row on. A key bound to one name can't be bound to a second.
 - `revoke` ends a name's key from that row on, with the reason: someone
   left, or a key was seen.
+- `add --until TS` binds for a time: a contractor, a placement, an audit.
+  From TS on the key is *expired*, said like a revoked one. `renew` moves
+  that TS, later or earlier, for the same key, even after it has passed. A
+  binding without `--until` ends only by a revoke or a replace; `renew`
+  neither gives it an end nor takes one away.
+
+A time is `YYYY-MM-DDTHH:MM:SSZ`, in UTC. Whether a key has expired is asked
+at the reader's time (`--now`, or this machine's clock), not the time the
+layer claims: that is its sender's own clock, and a sender whose key ran
+out could claim any time before.
 
 **The reader's one trust** is the registrar's key, met once (handed over
 with a laptop, read off a card): `--registrar KEY`. `check` holds every row
@@ -50,7 +61,7 @@ registry doesn't check; 2 refused.
 
 **Never:** reads a seal key or a box; signs anything but the registry's
 rows; goes online; writes anything but REG (made new by `open`, added to by
-`add` and `revoke`).
+`add`, `revoke` and `renew`).
 """
 
 from __future__ import annotations
@@ -75,15 +86,17 @@ kernel = share.kernel
 
 ALIVE, ESCALATE, REFUSED = 0, 42, 2
 MARK = b"osier-registry/1\x1f"  # what a row's signature is over
-KINDS = {"open", "add", "revoke"}
+KINDS = {"open", "add", "revoke", "renew"}
 ROW = {"n", "kind", "org", "name", "key", "why", "replace", "ts", "prev", "by", "sig"}
+TIMED = ROW | {"until"}  # an add with --until, and every renew
 FLAGS = {
     "open": ({"--to", "--id", "--org"}, {"--now"}),
-    "add": ({"--reg", "--id", "--name", "--key"}, {"--replace", "--why", "--now"}),
+    "add": ({"--reg", "--id", "--name", "--key"}, {"--replace", "--until", "--why", "--now"}),
     "revoke": ({"--reg", "--id", "--name", "--why"}, {"--now"}),
+    "renew": ({"--reg", "--id", "--name", "--until"}, {"--why", "--now"}),
     "check": ({"--reg", "--registrar"}, set()),
-    "list": ({"--reg", "--registrar"}, set()),
-    "who": ({"--reg", "--registrar", "--package"}, set()),
+    "list": ({"--reg", "--registrar"}, {"--now"}),
+    "who": ({"--reg", "--registrar", "--package"}, {"--now"}),
 }  # fmt: skip
 SWITCHES = {"--replace"}
 
@@ -95,6 +108,16 @@ def refuse(why: str) -> int:
 
 def now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def is_time(s: object) -> bool:
+    if not isinstance(s, str) or len(s) != 20:
+        return False
+    try:
+        datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return False
+    return True
 
 
 def is_key(s: object) -> bool:
@@ -161,6 +184,8 @@ class State:
                 self.keys[old].update(ended=n, how="replaced", why=row["why"])
             elif row["replace"]:
                 return f"row {n}: replace, but {name} is bound to nothing"
+            if "until" in row and not is_time(row["until"]):
+                return f"row {n}: until is a time, YYYY-MM-DDTHH:MM:SSZ"
             self.live[name] = (key, n)
             self.keys[key] = {
                 "name": name,
@@ -168,7 +193,18 @@ class State:
                 "ended": None,
                 "how": "",
                 "why": "",
+                "until": row.get("until"),
             }
+            return None
+        if kind == "renew":
+            if name not in self.live:
+                return f"row {n}: renews {name}, who is bound to nothing"
+            if not is_time(row.get("until")):
+                return f"row {n}: until is a time, YYYY-MM-DDTHH:MM:SSZ"
+            key, _ = self.live[name]
+            if self.keys[key]["until"] is None:
+                return f"row {n}: {name}'s binding has no end to move"
+            self.keys[key]["until"] = row["until"]
             return None
         if kind == "revoke":
             if name not in self.live:
@@ -187,8 +223,9 @@ def problems(rows: list[dict], registrar: str) -> tuple[State, list[str]]:
     for i, row in enumerate(rows):
         if (
             not isinstance(row, dict)
-            or row.keys() != ROW
             or row.get("kind") not in KINDS
+            or row.keys() != (TIMED if row["kind"] == "renew" else ROW)
+            and not (row["kind"] == "add" and row.keys() == TIMED)
         ):
             return state, out + [f"row {i} is not a registry row"]
         if row["n"] != i:
@@ -259,14 +296,36 @@ def do_add(o: dict) -> int:
     rows, state, why = mine(reg, seed)
     if why:
         return refuse(why)
+    timed = {"until": o["--until"]} if "--until" in o else {}
     trial = {"n": len(rows), "kind": "add", "name": o["--name"], "key": o["--key"],
-             "why": o.get("--why", ""), "replace": "--replace" in o}  # fmt: skip
+             "why": o.get("--why", ""), "replace": "--replace" in o, **timed}  # fmt: skip
     broke = state.apply(trial)
     if broke:
         return refuse(broke)
     append(reg, seed, rows, kind="add", name=o["--name"], key=o["--key"],
-           why=o.get("--why", ""), replace="--replace" in o, ts=o.get("--now") or now())  # fmt: skip
-    print(f"row {len(rows)}: {o['--name']} is {o['--key']}")
+           why=o.get("--why", ""), replace="--replace" in o, ts=o.get("--now") or now(),
+           **timed)  # fmt: skip
+    until = f", until {o['--until']}" if timed else ""
+    print(f"row {len(rows)}: {o['--name']} is {o['--key']}{until}")
+    return ALIVE
+
+
+def do_renew(o: dict) -> int:
+    reg = Path(o["--reg"])
+    seed, why = signer(Path(o["--id"]))
+    if why:
+        return refuse(why)
+    rows, state, why = mine(reg, seed)
+    if why:
+        return refuse(why)
+    trial = {"n": len(rows), "kind": "renew", "name": o["--name"], "key": "",
+             "why": o.get("--why", ""), "replace": False, "until": o["--until"]}  # fmt: skip
+    broke = state.apply(trial)
+    if broke:
+        return refuse(broke)
+    append(reg, seed, rows, kind="renew", name=o["--name"], why=o.get("--why", ""),
+           until=o["--until"], ts=o.get("--now") or now())  # fmt: skip
+    print(f"row {len(rows)}: {o['--name']} until {o['--until']}")
     return ALIVE
 
 
@@ -318,15 +377,21 @@ def do_list(o: dict) -> int:
     rows, state, code = checked(o)
     if code is not None:
         return code
+    at = o.get("--now") or now()
+    if not is_time(at):
+        return refuse("--now is a time, YYYY-MM-DDTHH:MM:SSZ")
     for key, k in state.keys.items():
         said = (
             f"{k['how']} at row {k['ended']}: {k['why']}" if k["ended"] else "standing"
         )
+        if not k["ended"] and k["until"]:
+            gone = k["until"] <= at
+            said = f"expired {k['until']}" if gone else f"standing until {k['until']}"
         print(f"{k['name']:12} {share.short(key)}  row {k['row']}, {said}")
     return ALIVE
 
 
-def named(state: State, layer: dict) -> tuple[str, bool]:
+def named(state: State, layer: dict, at: str) -> tuple[str, bool]:
     """(who signed this layer, as the registry says; whether that stands)."""
     key = layer["from"]
     line = [t["old"] for t in layer["rotations"]] + [key]
@@ -350,10 +415,19 @@ def named(state: State, layer: dict) -> tuple[str, bool]:
         said += (f"; but {k['how']} at row {k['ended']} ({k['why']}); "
                  f"the layer says it was signed {layer['ts']}, by its sender's own clock")  # fmt: skip
         return said, False
+    if k["until"] and k["until"] <= at:
+        said += (f"; but expired {k['until']}, before {at}; "
+                 f"the layer says it was signed {layer['ts']}, by its sender's own clock")  # fmt: skip
+        return said, False
+    if k["until"]:
+        said += f", until {k['until']}"
     return said, True
 
 
 def do_who(o: dict) -> int:
+    at = o.get("--now") or now()
+    if not is_time(at):
+        return refuse("--now is a time, YYYY-MM-DDTHH:MM:SSZ")
     _, state, code = checked(o)
     if code is not None:
         return code
@@ -368,7 +442,7 @@ def do_who(o: dict) -> int:
         return ESCALATE
     good = True
     for i, layer in enumerate(share.layers(pkg)):
-        said, stands = named(state, layer)
+        said, stands = named(state, layer, at)
         good = good and stands
         print(f"layer {i}  {said}")
     return ALIVE if good else ESCALATE
@@ -380,7 +454,7 @@ def parse(argv: list[str]) -> tuple[str, dict, str | None]:
         return (
             "",
             {},
-            "usage: registry.py open|add|revoke|check|list|who ... (see the docstring)",
+            "usage: registry.py open|add|revoke|renew|check|list|who ... (see the docstring)",
         )
     verb, rest, opts = argv[0], argv[1:], {}
     need, may = FLAGS[verb]
@@ -412,8 +486,8 @@ def main(argv: list[str]) -> int:
         return refuse(
             f"Willow isn't the pinned one ({off[0]}); python willow_pin.py check"
         )
-    return {"open": do_open, "add": do_add, "revoke": do_revoke, "check": do_check,
-            "list": do_list, "who": do_who}[verb](opts)  # fmt: skip
+    return {"open": do_open, "add": do_add, "revoke": do_revoke, "renew": do_renew,
+            "check": do_check, "list": do_list, "who": do_who}[verb](opts)  # fmt: skip
 
 
 if __name__ == "__main__":

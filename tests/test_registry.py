@@ -96,3 +96,67 @@ def test_held_to_the_wrong_registrar_nothing_holds(tmp_path):
 def test_the_scene_plays_as_told(tmp_path):
     got = run(HERE / "scene.py", "--to", tmp_path / "scene")
     assert got.returncode == 0, got.stdout + got.stderr
+
+
+def states(reg, key) -> registry.State:
+    rows, _ = registry.read(reg)
+    state, bad = registry.problems(rows, key)
+    assert not bad, bad
+    return state
+
+
+def layer(key, ts=TS) -> dict:
+    return {"from": key, "rotations": [], "ts": ts}
+
+
+def test_a_binding_for_a_time_expires_at_the_readers_time(tmp_path):
+    reg, idf, key = opened(tmp_path)
+    a = ident(tmp_path / "a")
+    end = "2026-06-30T17:00:00Z"
+    got = add(reg, idf, "Cy", a, "--until", end, "--why", "contractor")
+    assert got.returncode == 0 and f"until {end}" in got.stdout
+    state = states(reg, key)
+    said, stands = registry.named(state, layer(a), "2026-06-01T00:00:00Z")
+    assert stands and f"until {end}" in said
+    # signed in time by its own clock, read after: the sender's clock is not trusted
+    said, stands = registry.named(state, layer(a), "2026-07-01T00:00:00Z")
+    assert not stands and f"expired {end}" in said and "sender's own clock" in said
+    listed = run(HERE / "registry.py", "list", "--reg", reg, "--registrar", key,
+                 "--now", "2026-07-01T00:00:00Z").stdout  # fmt: skip
+    assert f"expired {end}" in listed
+
+
+def test_renew_moves_the_end_even_after_it_passed(tmp_path):
+    reg, idf, key = opened(tmp_path)
+    a = ident(tmp_path / "a")
+    assert add(reg, idf, "Cy", a, "--until", "2026-06-30T17:00:00Z").returncode == 0
+    renew = (HERE / "registry.py", "renew", "--reg", reg, "--id", idf, "--name", "Cy")
+    assert run(*renew, "--until", "2026-12-31T17:00:00Z").returncode == 0
+    state = states(reg, key)
+    assert registry.named(state, layer(a), "2026-07-01T00:00:00Z")[1]
+    assert check(reg, key).returncode == 0
+
+
+def test_renew_refuses_what_it_cant_mean(tmp_path):
+    reg, idf, _ = opened(tmp_path)
+    a, b = ident(tmp_path / "a"), ident(tmp_path / "b")
+    assert add(reg, idf, "Ana", a).returncode == 0
+    renew = (HERE / "registry.py", "renew", "--reg", reg, "--id", idf)
+    got = run(*renew, "--name", "Ana", "--until", "2026-12-31T17:00:00Z")
+    assert got.returncode == 2 and "has no end to move" in got.stderr
+    got = run(*renew, "--name", "Bo", "--until", "2026-12-31T17:00:00Z")
+    assert got.returncode == 2 and "bound to nothing" in got.stderr
+    got = add(reg, idf, "Cy", b, "--until", "next tuesday")
+    assert got.returncode == 2 and "until is a time" in got.stderr
+
+
+def test_an_end_moved_by_hand_fails_the_check(tmp_path):
+    reg, idf, key = opened(tmp_path)
+    assert add(reg, idf, "Cy", ident(tmp_path / "a"), "--until",
+               "2026-06-30T17:00:00Z").returncode == 0  # fmt: skip
+    rows = reg.read_text().splitlines()
+    row = json.loads(rows[1])
+    row["until"] = "2099-01-01T00:00:00Z"
+    reg.write_text("\n".join([rows[0], json.dumps(row)]) + "\n")
+    got = check(reg, key)
+    assert got.returncode == 42 and "row 1 isn't signed by the registrar" in got.stdout
