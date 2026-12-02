@@ -221,20 +221,39 @@ def names(text: str) -> list[str]:
 BASE = HERE / "base.json"
 
 
-def read_base(path: Path) -> tuple[list[str], list[str], str | None]:
+def read_base(
+    path: Path, seen: tuple[Path, ...] = ()
+) -> tuple[list[str], list[str], str | None]:
     """The base's names and the names allowed by default, from a file of
-    {"base": {name: why}, "allow": {name: why}}; every one needs its reason."""
+    {"base": {name: why}, "allow": {name: why}}; every one needs its reason.
+    A file that says `"extends": FILE` (beside it) adds to that file's: its
+    base and allowed list after the other's, and what it puts in the base
+    leaves the allowed list."""
+    path = path.resolve()
+    if path in seen:
+        return [], [], f"{path.name} extends itself, through {seen[-1].name}"
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
-        base, allow = doc["base"], doc.get("allow", {})
-    except (OSError, ValueError, KeyError, TypeError) as e:
+        base, allow = doc.get("base", {}), doc.get("allow", {})
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
         return [], [], f"could not read {path} as a base: {type(e).__name__}"
     for part in (base, allow):
         if not isinstance(part, dict) or not all(
             isinstance(v, str) and v.strip() for v in part.values()
         ):
             return [], [], f"every add-on in {path} needs its reason"
-    return list(base), list(allow), None
+    if not base and not doc.get("extends"):
+        return [], [], f"{path} has no base"
+    was_base, was_allow = [], []
+    if doc.get("extends"):
+        was_base, was_allow, why = read_base(
+            path.parent / doc["extends"], (*seen, path)
+        )
+        if why:
+            return [], [], why
+    names_ = list(dict.fromkeys(was_base + list(base)))
+    allowed = [n for n in dict.fromkeys(was_allow + list(allow)) if n not in names_]
+    return names_, allowed, None
 
 
 def read_let(path: Path) -> tuple[dict, str | None]:

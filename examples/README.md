@@ -1,0 +1,43 @@
+# Examples by kind of business
+
+Each file here is a starting stack for one kind of business. It `extends` the
+work base ([../base.json](../base.json)), so every example keeps office, mail,
+calendar, privacy and the rest, and adds what that business keeps and checks.
+Each add-on comes with its reason, taken from what the add-on's own card says it does.
+
+    python addons.py policy --to policy.json --id IT --org NAME --base examples/law-firm.json
+
+Every example is local. Nothing in any of them reaches past the machine or hands
+passages to an assistant. An admin who wants one still lets it in with `--let`
+and a reason, as with the work base.
+**Base** is what everyone at that business runs. **A person may add** is
+offered, and a person adds it by their own seal. An add-on that needs a program or
+package installed (pdf, ocr, photos, sheets, manifests) is never in a base:
+installing it is the admin's job.
+
+| Example | For | Base adds | A person may add |
+|---|---|---|---|
+| [accounting](accounting.json) | A bookkeeping or accounting practice | bank, amounts, invoices, budget, subscriptions, contradictions, pair-drift, csv-rows, hours, renewals | sheets, orders, mileage |
+| [broker-dealer](broker-dealer.json) | A broker-dealer or investment adviser under SEC and FINRA rules | clauses, amounts, contradictions, who-said, fixity, removed, backup, restore-drill, three-two-one, export-answers, record-history, csv-rows | chats, sms, linkedin, pair-drift, noised-count |
+| [closed-site](closed-site.json) | A defence contractor or any air-gapped site | fixity, removed, backup, restore-drill, three-two-one, diverge, merkle, prov, record-history, logs, lockfiles, sbom, advisories, licenses, secrets-audit, sarif, risky-code, typosquat, package-contents, install-scripts | outdated, unpinned, manifests, wasm, format-rot |
+| [construction](construction.json) | A builder or trades contractor | clauses, amounts, invoices, hours, mileage, renewals, warranties, timeline, who-said, csv-rows | chats, sms, places, photos, sheets, ocr |
+| [law-firm](law-firm.json) | A law firm or legal department | clauses, timeline, quotes, quote-check, misquote, claim-check, who-said, contradictions, first-mention, duplicates, scrub, removed | rtf, web-pages, warc, chats, sms, ocr, photos |
+| [medical-practice](medical-practice.json) | A small medical, dental or therapy practice | renewals, timeline, csv-rows, removed, fixity, backup, restore-drill, scrub | symptoms, pdf, ocr, translate |
+| [research-lab](research-lab.json) | A research group | zotero, bibtex, ris, latex, equations, jupyter, thesis, quotes, claim-check, fixity, ro-crate | notation, pdf, world-ids, fuzzy-dates, csv-rows |
+| [software-company](software-company.json) | A software company | jira, git-history, code-comments, markdown, build-logs, logs, lockfiles, sbom, sarif, licenses, advisories, secrets-audit, risky-code | gh-json, rst, asciidoc, jupyter, agent-transcript, agents-md-check, typosquat, outdated |
+| [training-provider](training-provider.json) | A school, a training provider, or a firm's own compliance training | syllabus, attendance, gradebook, lesson-time, reading-level, a11y-check, flashcards, play-quiz, print, renewals | subtitles, braille, translate, words-es, words-fr |
+
+## What to know before using one
+
+- **medical-practice**: privacy withholds phone, email, ID and card numbers
+  from answers. Its card says it misses names and diagnoses. A box should
+  hold only what the person asking may already read.
+- **broker-dealer**: chats, sms and linkedin bring off-channel messages in
+  for review. They read exports the firm already collected, and fetch nothing.
+- **closed-site**: advisories, typosquat and outdated match against
+  databases carried in. Nothing is fetched.
+- **software-company**: jira moves from the allowed list into the base. A
+  name in an example's base leaves the allowed list.
+
+These are starting points, not rulings. Copy one, take out what doesn't fit, and
+keep a reason on every line: a line with no reason is refused.

@@ -1,0 +1,27 @@
+{
+ "about": "A law firm or legal department: matters built from documents, quotes and dates that must hold, and nothing sent with metadata it shouldn't carry.",
+ "extends": "../base.json",
+ "base": {
+  "clauses": "Contracts, leases and terms one sentence a passage, so an answer lands on its clause; and what changed between two drafts, by sentence.",
+  "timeline": "One matter as a dated list of every line about it, each cited by file and line, to put the story in order.",
+  "quotes": "Every quote in a brief or letter checked against the files: as written, almost (and what it changes), or not there.",
+  "quote-check": "Is this exact quote in the files, and where.",
+  "misquote": "A quote that is almost in the files: the closest passage and the words it adds, drops or changes.",
+  "claim-check": "A claim checked part by part: the passages that hold all of it, some of it, and the parts no file names.",
+  "who-said": "Every quoted line as a dated timeline of who said what: what the other side promised, by file and line.",
+  "contradictions": "Two passages that disagree about the same date or amount, side by side.",
+  "first-mention": "When the files first mention something, and the line that does.",
+  "duplicates": "Passages that say the same thing in two files, and which is newer: the draft and the version sent.",
+  "scrub": "A copy of a file with its hidden details (author, edit history, a photo's place and time) taken out before it is shared, and what was taken.",
+  "removed": "A file deleted or archived written on the record first, its name, size and SHA-256, never its words."
+ },
+ "allow": {
+  "rtf": "RTF documents as plain text, for older pleadings and correspondence.",
+  "web-pages": "Saved web pages as their readable text with the address they came from.",
+  "warc": "Web archives read without unpacking: each page's text with its address and capture time, for what a site said on a date.",
+  "chats": "A client's WhatsApp or Telegram export as dated lines, brought in as evidence.",
+  "sms": "A phone's text-message backup as dated lines, brought in as evidence.",
+  "ocr": "Text out of scans and photos of letters; needs the OCR program installed.",
+  "photos": "When and where each photo was taken, as dated lines; needs a package installed."
+ }
+}

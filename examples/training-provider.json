@@ -1,0 +1,23 @@
+{
+ "about": "A school, a training provider, or a firm's own compliance training: courses, attendance, marks and materials people can read.",
+ "extends": "../base.json",
+ "base": {
+  "syllabus": "A course syllabus as dates: readings, assignments and exams due, soonest first, each cited.",
+  "attendance": "Attendance from the register, by person or by week.",
+  "gradebook": "Each learner's marks by assignment, on this machine, and who is falling behind.",
+  "lesson-time": "Lesson plans whose timed parts don't add up to the time the plan says.",
+  "reading-level": "How hard a passage reads, to find texts for a group.",
+  "a11y-check": "Documents checked for screen-reader problems: images without descriptions, headings out of order.",
+  "flashcards": "Approved question-and-answer pairs as cards, by spaced repetition.",
+  "play-quiz": "A quiz from the course's own files: a passage with a word missing to fill in.",
+  "print": "An answer as a printable page with its sources; large, high-contrast type on asking.",
+  "renewals": "Certifications and continuing-education deadlines by their expiry, soonest first."
+ },
+ "allow": {
+  "subtitles": "Lecture and video transcripts (.vtt, .srt) as lines cited by timestamp.",
+  "braille": "Answers as braille-ready files for a display or embosser.",
+  "translate": "An answer translated by a model on this machine, the original beside it, held until sealed.",
+  "words-es": "Spanish common words, for Spanish-language materials.",
+  "words-fr": "French common words, for French-language materials."
+ }
+}

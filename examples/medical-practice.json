@@ -1,0 +1,20 @@
+{
+ "about": "A small medical, dental or therapy practice. Care first: privacy withholds phone, email, ID and card numbers from answers, but its card says it misses names and diagnoses, so a box holds only what its holder may already read.",
+ "extends": "../base.json",
+ "base": {
+  "renewals": "Licences, certifications, insurance and registrations by their expiry, soonest first, from the practice's own documents.",
+  "timeline": "One matter as a dated, cited list of every line about it: a complaint, an incident, a claim.",
+  "csv-rows": "Schedules, logs and inventories kept as CSV, searchable a row at a time.",
+  "removed": "A record deleted or archived written on the record first (name, size, SHA-256, never its words), so what was removed is known.",
+  "fixity": "Files hashed again now and then, and one that changed with no edit flagged.",
+  "backup": "The record in one zip, checked before it is kept, never beside the key.",
+  "restore-drill": "A backup restored into scratch and verified, before the day it is needed.",
+  "scrub": "Hidden details taken out of a file before it is shared: a photo's place, a document's author and history."
+ },
+ "allow": {
+  "symptoms": "A symptom diary over time, what, when and how bad, each line cited: for a patient's own notes brought in with their consent.",
+  "pdf": "Text out of PDFs, for referral letters and results; needs pypdf installed.",
+  "ocr": "Text out of scanned forms and letters; needs the OCR program installed.",
+  "translate": "An answer translated by a model on this machine, the original kept beside it, held until sealed."
+ }
+}

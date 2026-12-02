@@ -1,0 +1,33 @@
+{
+ "about": "A defence contractor or any air-gapped site: no network, every file accounted for, software checked against databases carried in, records that prove themselves.",
+ "extends": "../base.json",
+ "base": {
+  "fixity": "Files hashed again now and then, the hashes on the record, and a change with no edit flagged.",
+  "removed": "A file deleted or archived written on the record first, its name, size and SHA-256, never its words.",
+  "backup": "The record in one zip, the chain checked before it is kept, never beside the key.",
+  "restore-drill": "A backup restored into scratch and verified there, chain and every file.",
+  "three-two-one": "How many verified copies of the record exist: three, on two kinds of storage, one away.",
+  "diverge": "Where two copies part, the record and its backup or two copies of a folder, down to the first row, file and line.",
+  "merkle": "A Merkle tree over the record, so one row can be proven with a handful of hashes, not the whole file.",
+  "prov": "The record exported as W3C PROV: what came from what, by which step, sealed by whom.",
+  "record-history": "The record in plain sentences, places and counts, never the words.",
+  "logs": "System and application logs, each line dated: when it started.",
+  "lockfiles": "Each package and its locked version, from the lockfiles.",
+  "sbom": "SBOMs in SPDX or CycloneDX: each component, its version and licence.",
+  "advisories": "Security advisories from a database carried in (OSV or GitHub's), matched to the lockfiles, with no network of its own.",
+  "licenses": "The licence of every installed dependency, from its own metadata on this machine.",
+  "secrets-audit": "Passwords, keys and card numbers sitting in plain files, by file and line, never showing the value.",
+  "sarif": "Code scanners' SARIF reports, each finding a passage with its rule and place.",
+  "risky-code": "Lines matching a known-dangerous pattern, by file and line, as leads.",
+  "typosquat": "Dependency names a letter off a popular one, against a list carried in.",
+  "package-contents": "What is inside a package before it is installed: every file, and any code it runs on install.",
+  "install-scripts": "The install scripts packages would run, each cited by file and line."
+ },
+ "allow": {
+  "outdated": "How old each locked dependency is, from a registry index carried in.",
+  "unpinned": "Version ranges no lockfile holds.",
+  "manifests": "Compose and Kubernetes YAML, each service, image, port and volume a passage; needs a package installed.",
+  "wasm": "A job sent as WebAssembly, run read-only over the folder, the same bytes giving the same answer anywhere; needs Wasmtime.",
+  "format-rot": "Files in formats that may stop opening, flagged while they can still be converted."
+ }
+}
