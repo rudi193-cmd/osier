@@ -74,7 +74,7 @@ ed25519 = share.ed25519
 kernel = share.kernel
 
 ALIVE, ESCALATE, REFUSED = 0, 42, 2
-MARK = b"org-willows-registry/1\x1f"  # what a row's signature is over
+MARK = b"osier-registry/1\x1f"  # what a row's signature is over
 KINDS = {"open", "add", "revoke"}
 ROW = {"n", "kind", "org", "name", "key", "why", "replace", "ts", "prev", "by", "sig"}
 FLAGS = {

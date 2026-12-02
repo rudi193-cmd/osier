@@ -1,6 +1,6 @@
 """How much the half rule serves for questions a box can't answer.
 
-    python tools/noise.py [BOX]
+    python tools/noise.py BOX
 
 Asks ABSENT (questions Willow's own repo can't answer) and PRESENT (ones it
 can, each with a mark its right passage holds) through runtime.py ask, and
@@ -16,7 +16,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
-B = sys.argv[1] if len(sys.argv) > 1 else "/home/user/boxes/swco2"
+if len(sys.argv) != 2:
+    sys.exit("usage: python tools/noise.py BOX")
+B = sys.argv[1]
 ABSENT = [
     "when did we change the retry limit",
     "who is our payroll provider",

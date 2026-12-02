@@ -70,5 +70,5 @@ stand-in made for the trial, and nothing was sealed.
 - **Hyphenated names:** "batch ask" doesn't find "batch-ask". A line in the
   install's words file (`BOX-words.txt`) is the fix for one company.
 - **jira** wasn't tried: no export to hand.
-- **The old box** `/home/user/boxes/swco`, brought in with diffs, is left as
-  it was; the trial box is `swco2`, laid beside it.
+- **The first box**, brought in with diffs, was kept as it was; the
+  trial's answers above are from a second box laid beside it.

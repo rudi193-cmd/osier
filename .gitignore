@@ -1,3 +1,24 @@
+# caches and tools' own folders
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+.venv/
+uv.lock
+
+# built packages
+dist/
+build/
+*.egg-info/
+
+# never a key, an identity, a registrar's file or a box: these are the
+# person's and the organisation's, not the repo's
+*.key
+*.id
+*-id
+*-registrar
+*.runtime/
+record.jsonl
+.env
+
+# an assistant's settings for this machine: they hold its paths
+.claude/settings.local.json

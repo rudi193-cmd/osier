@@ -93,7 +93,7 @@ share, kernel, ed25519 = registry.share, registry.kernel, registry.ed25519
 ALIVE, ESCALATE, REFUSED = registry.ALIVE, registry.ESCALATE, registry.REFUSED
 refuse = registry.refuse
 
-MARK = b"org-willows-policy/1\x1f"
+MARK = b"osier-policy/1\x1f"
 POLICY = {"policy", "org", "willow", "required", "allowed", "models", "let", "by", "ts",
           "sig"}  # fmt: skip
 MODEL = re.compile(r"<!-- willow-model\n(.*?)\n-->", re.S)
