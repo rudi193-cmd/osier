@@ -46,6 +46,19 @@ trials/law-firm/files/marsh/attendance-note.md made up: a file of Harrow & Vale'
 trials/law-firm/files/okafor/brief-draft.md made up: a file of Harrow & Vale's, for the law firm trial
 trials/law-firm/files/okafor/deadlines.ics made up: a file of Harrow & Vale's, for the law firm trial
 trials/law-firm/files/okafor/deposition-of-Gareth-Pell.txt made up: a file of Harrow & Vale's, for the law firm trial
+trials/medical-practice/questions.json  the medical practice trial's questions, hit rule and tools, frozen before any was asked
+trials/medical-practice/files/complaints/2026-03-04-complaint-letter.md made up: a file of Fernhill Family Practice's, for the medical practice trial
+trials/medical-practice/files/complaints/2026-03-06-acknowledgement.eml made up: a file of Fernhill Family Practice's, for the medical practice trial
+trials/medical-practice/files/complaints/2026-03-20-meeting-notes.md made up: a file of Fernhill Family Practice's, for the medical practice trial
+trials/medical-practice/files/complaints/2026-04-02-response-letter.md made up: a file of Fernhill Family Practice's, for the medical practice trial
+trials/medical-practice/files/logs/fridge-temperatures.csv made up: a file of Fernhill Family Practice's, for the medical practice trial
+trials/medical-practice/files/logs/stock.csv made up: a file of Fernhill Family Practice's, for the medical practice trial
+trials/medical-practice/files/patients/elena-voss/2026-02-10-consultation.md made up: a file of Fernhill Family Practice's, for the medical practice trial
+trials/medical-practice/files/patients/milo-voss/2026-03-09-immunisation.md made up: a file of Fernhill Family Practice's, for the medical practice trial
+trials/medical-practice/files/policies/chaperone-policy.md made up: a file of Fernhill Family Practice's, for the medical practice trial
+trials/medical-practice/files/policies/infection-control.md made up: a file of Fernhill Family Practice's, for the medical practice trial
+trials/medical-practice/files/rota/march-rota.csv made up: a file of Fernhill Family Practice's, for the medical practice trial
+trials/medical-practice/files/staff/registrations.csv made up: a file of Fernhill Family Practice's, for the medical practice trial
 docs/OPEN.md                      what isn't done, and what waits on Willow
 docs/TRIAL-software-company.md    the software company example run end to end on Willow's own repo
 docs/TRIAL-law-firm.md            the law firm example run on a made-up firm's files, its questions frozen first

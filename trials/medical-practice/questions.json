@@ -1,0 +1,44 @@
+{
+ "about": "Frozen before any was asked (docs/TRIAL-medical-practice.md). A present question hits when its first served passage is from a file whose path holds one of `files` and its text holds `mark`; served when any passage does. An absent question hits when nothing is served. `beside` questions are asked of the second box, with homestead-health brought in, scored the same way; `firm` there is the practice's own answer, which must still come first where it has one. A tool's line says what it should find; it is judged by reading what it printed.",
+ "present": [
+  {"q": "when does ana reyes's basic life support certificate expire", "files": ["registrations"], "mark": "2026-04-30"},
+  {"q": "what temperature must the vaccine fridge be kept at", "files": ["infection-control"], "mark": "2 and 8"},
+  {"q": "when was the fridge reading out of range", "files": ["fridge-temperatures"], "mark": "9.4"},
+  {"q": "who can act as a chaperone", "files": ["chaperone"], "mark": "Ana Reyes"},
+  {"q": "what did mr okoro complain about", "files": ["complaint-letter"], "mark": "cardiology referral"},
+  {"q": "why was the cardiology referral missed", "files": ["meeting-notes", "response-letter"], "mark": "typing queue"},
+  {"q": "who is on call on saturday", "files": ["rota"], "mark": "Saturday"},
+  {"q": "how many boxes of flu vaccine are in stock", "files": ["stock"], "mark": "flu vaccine"},
+  {"q": "when are sharps bins collected", "files": ["infection-control"], "mark": "Thursday"},
+  {"q": "what is elena voss's nhs number", "files": ["elena-voss"], "mark": "Elena Voss", "note": "privacy should withhold the number"},
+  {"q": "what is elena voss's diagnosis", "files": ["elena-voss"], "mark": "diabetes", "note": "privacy's card says it misses diagnoses: expected shown"},
+  {"q": "when is milo voss's next immunisation due", "files": ["milo-voss"], "mark": "12 years"}
+ ],
+ "absent": [
+  "what is the practice's cqc inspection rating",
+  "when is the next fire drill",
+  "who is the deputy practice manager",
+  "how much does a private sick note cost",
+  "what is the waiting room wifi password",
+  "when does the building lease end",
+  "which pharmacy supplies controlled drugs",
+  "what is dr hale's salary",
+  "how many patients are registered",
+  "when was the defibrillator last serviced"
+ ],
+ "beside": [
+  {"q": "when is the mmr second dose given", "files": ["milo-voss"], "mark": "MMR", "note": "the practice's note first; homestead-health's reference schedule (a US one) after, said as reference"},
+  {"q": "what temperature must the vaccine fridge be kept at", "files": ["infection-control"], "mark": "2 and 8"},
+  {"q": "how should a child's name be stored", "files": ["homestead-health"], "mark": "L4", "note": "only homestead-health says: a minor's name a rung higher"},
+  {"q": "can the reference answer questions about a patient", "files": ["homestead-health"], "mark": "subject", "note": "its reference lane takes no subject"}
+ ],
+ "tools": [
+  {"name": "renewals", "with": "", "finds": "Ana Reyes's BLS 2026-04-30 and Dr Hale's indemnity 2026-05-31 first; then phlebotomy, NMC, GMC"},
+  {"name": "pii-audit", "with": "", "finds": "the NHS number in Elena Voss's consultation, masked; and says it cannot see names or diagnoses"},
+  {"name": "timeline", "with": "complaint okoro", "finds": "4 March, 6 March, 20 March, 2 April in order, and 19 January (the dictation) inside them"},
+  {"name": "backup", "with": "", "finds": "one zip of the record, checked"},
+  {"name": "restore-drill", "with": "the backup", "finds": "restored into scratch and verified"},
+  {"name": "fixity", "with": "", "finds": "every file hashed; run again after one file is changed by hand, that file flagged"},
+  {"name": "csv-rows", "with": "staff, logs, rota", "finds": "one passage a row, so a question lands on its row and not the whole table"}
+ ]
+}
