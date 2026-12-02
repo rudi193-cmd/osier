@@ -1,10 +1,11 @@
 {
   "_what": "The Willow this was built on: its commit, and every file of what runs, by SHA-256. willow_pin.py refuses a checkout whose files differ; repin is the one way to move it.",
   "willow": "https://github.com/willow-memory/Willow",
-  "commit": "9ac21e1d4559096aa89f35890521b06c94af31ef",
+  "commit": "63d02ed223b084e627eea59a242fe646b6953ef8",
   "add_ons": [
     "batch-ask",
     "index-cache",
+    "indexed-bite",
     "parallel-read",
     "share",
     "todo"
@@ -22,6 +23,8 @@
     "adapters/stdlib/parallel-read/README.md": "0e45cec23a0930437a7c0f70352355337b584dc308350bcd51956295287410e4",
     "adapters/stdlib/parallel-read/parallel_read.py": "311a54e13dfaaa4285f07571355b55c0a63fef78df8722045c4091d58c33ef06",
     "adapters/stdlib/todo/README.md": "ddc88177110ed57c64a2d1bee5390ff53fea24bf96634512abc782cca4e60cb4",
-    "adapters/stdlib/todo/todo.py": "a873476219165f0921aade96b18c258d2a5a3e25a93cca4b9c0d120108d9949a"
+    "adapters/stdlib/todo/todo.py": "a873476219165f0921aade96b18c258d2a5a3e25a93cca4b9c0d120108d9949a",
+    "adapters/stdlib/indexed-bite/README.md": "fdcc5f393938c1fa84faec99b30667885bbe3e011a420777806e06d741aaf840",
+    "adapters/stdlib/indexed-bite/indexed_bite.py": "d4efa9d0c4621de0b806cabbf656add3aee47c4bde571bb82e3bc57d6b11dfd9"
   }
 }
