@@ -585,6 +585,26 @@ def holding(box: Path, pol: dict) -> tuple[dict[str, Card], str | None]:
     }, None
 
 
+def command(card: Card) -> tuple[Path, bool, bool] | None:
+    """How a card says it is run: (its script inside Willow, whether the
+    command starts with a verb, whether it takes --box), from the first
+    `python adapters/.../NAME/x.py` line on its card; None when it shows none."""
+    text = (card.folder / "README.md").read_text(encoding="utf-8")
+    m = re.search(
+        rf"python3? (adapters/{card.kind}/{re.escape(card.name)}/\S+\.py)"
+        r"((?:[ \t]|\\\n)[^\n]*)",
+        text,
+    )
+    if not m:
+        return None
+    rest = m.group(2).replace("\\\n", " ").split()
+    return (
+        WILLOW / m.group(1),
+        bool(rest) and not rest[0].startswith("-"),
+        "--box" in rest,
+    )
+
+
 def readers(held: dict[str, Card]) -> dict[str, Path]:
     """Each reader held that its card says how to run: {name: script}."""
     return {

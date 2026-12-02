@@ -47,13 +47,18 @@ stand-in made for the trial, and nothing was sealed.
   use `--messages`. `bring --option ARG` now passes an argument the reader's
   card names, refuses any other, and keeps the options with the bringing.
 
+- **21 of the 33 add-ons in the base aren't readers**, and the runtime had
+  no verb for them. `runtime.py run --box BOX NAME [ARGS...]` now runs one
+  the install holds, checked as `ask` is, by its card's command, with
+  `--box` the install's and what it prints through privacy. On the trial
+  box: todo (13 lines), secrets-audit (6 places, values never shown),
+  risky-code (8 leads), licenses (2 weak copyleft), digest, why-not. The
+  rest are what `ask` and `bring` load themselves (batch-ask, index-cache,
+  parallel-read, privacy, starter-words) or have their own verb (share for
+  receive).
+
 ## What it found, open
 
-- **21 of the 33 add-ons in the base aren't readers**, and the runtime
-  has no verb for them: pages and tools such as secrets-audit, risky-code,
-  licenses, advisories, todo and digest. Run by hand from Willow, each works
-  on the box in about 2 s. A `runtime.py run NAME` that runs only what the
-  install holds, as `bring` does, would close this.
 - **risky-code and secrets-audit see what the box holds:** here that was
   the code's comments, not the code, so they flagged examples in docstrings.
   Auditing source needs the source in the box as text.

@@ -179,8 +179,6 @@ against it and fold these in.
 
 See [TRIAL-software-company.md](TRIAL-software-company.md).
 
-- The runtime has no verb for the 21 base add-ons that aren't readers
-  (secrets-audit, risky-code, licenses, advisories, todo, digest…).
 - Source code is in a box only as its comments, so risky-code and
   secrets-audit audit comments.
 - A question about something the files don't hold can still get passages

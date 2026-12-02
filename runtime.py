@@ -8,6 +8,7 @@
                             --as LABEL --from FOLDER [--from FOLDER ...]
                             [--option ARG ...]
     python runtime.py ask   --box BOX QUESTION...
+    python runtime.py run   --box BOX NAME [ARGS...]
     python runtime.py suggest --box BOX --policy FILE --registrar KEY --weights FILE
                               QUESTION...
 
@@ -76,6 +77,15 @@ and every add-on in its base must still be the files it pinned; otherwise
 nothing is answered. When the install holds `privacy`, what prints goes
 through privacy's own `scrub`: the same passages, with phone numbers,
 emails, account, card and ID numbers and keys withheld, and counted.
+
+**`run`** runs one add-on the install holds that isn't a reader (todo,
+digest, secrets-audit, licenses, decisions…), checked the way `ask` checks:
+the policy, and the add-on's files still the pinned ones. The command is the
+first its card gives, from the pinned Willow; the person's ARGS follow it,
+and `--box` is the install's, put after the card's verb when it has one
+(`run --box BOX decisions chose ...`). A `--box` of the person's is
+refused. What it prints goes through privacy's scrub when the install holds
+privacy, the counts said after; its exit code is the add-on's.
 
 **`ask`** is the kernel's own bite, answered from the kept index, in this one
 program: index-cache brings the index current (reading only files that
@@ -388,6 +398,9 @@ def do_start(o: dict) -> int:
         print(f"  python {me} bring --box {box} --reader {n} --as NAME --from FOLDER")
         print(f"      {n}: {held[n].line}")
     print(f"  python {me} ask --box {box} your question")
+    runs = sorted(n for n, c in held.items() if c.role in ("page", "tools"))
+    if runs:
+        print(f"  python {me} run --box {box} NAME   # one of: {', '.join(runs)}")
     print(
         f"  python {me} receive --box {box} --package FILE   # an answer a colleague sent"
     )
@@ -556,6 +569,44 @@ def withheld(doc: dict, held: dict) -> dict:
     return doc
 
 
+def do_run(box: Path, name: str, args: list[str]) -> int:
+    """One add-on the install holds, by the command its card gives, on this
+    box; what it prints through privacy when the install holds it."""
+    import addons
+
+    held, why = checked(box)
+    if why:
+        return refuse(why)
+    card = held.get(name)
+    if card is None:
+        return refuse(f"{name} isn't an add-on this install holds; "
+                      "addons.py list says what it may add")  # fmt: skip
+    if card.role == "reads" and card.mirror:
+        return refuse(f"{name} reads files in: runtime.py bring --reader {name}")
+    how = addons.command(card)
+    if how is None:
+        return refuse(f"{name}'s card shows no command to run")
+    script, verb_first, takes_box = how
+    if any(a == "--box" or a.startswith("--box=") for a in args):
+        return refuse("run says which box: the install's own")
+    if takes_box:
+        at = 1 if verb_first and args and not args[0].startswith("-") else 0
+        args = [*args[:at], "--box", str(box), *args[at:]]
+    got = subprocess.run([sys.executable, str(script), *args], capture_output=True,
+                         text=True, stdin=subprocess.DEVNULL, check=False)  # fmt: skip
+    out, err = got.stdout, got.stderr
+    if "privacy" in held:
+        privacy = load(held["privacy"].folder / "privacy.py", "willow_privacy")
+        found: dict = {}
+        out, err = privacy.scrub(out, found), privacy.scrub(err, found)
+        if found:
+            err += "withheld by privacy: " + ", ".join(
+                f"{n} {k}" for k, n in sorted(found.items())) + "\n"  # fmt: skip
+    sys.stdout.write(out)
+    sys.stderr.write(err)
+    return got.returncode
+
+
 def do_ask(box: Path, question: str) -> int:
     sys.path.insert(0, str(WILLOW))
     import kernel
@@ -642,9 +693,16 @@ def do_suggest(o: dict) -> int:
 
 
 def main(argv: list[str]) -> int:
-    if not argv or argv[0] not in ("start", "bring", "ask", "suggest", "receive"):
+    if not argv or argv[0] not in (
+        "start",
+        "bring",
+        "ask",
+        "suggest",
+        "receive",
+        "run",
+    ):
         return refuse(
-            "usage: runtime.py start|bring|ask|suggest|receive ... (see the docstring)"
+            "usage: runtime.py start|bring|ask|run|suggest|receive ... (see the docstring)"
         )
     off = willow_pin.problems(WILLOW)
     if off:
@@ -656,6 +714,10 @@ def main(argv: list[str]) -> int:
         if len(rest) < 3 or rest[0] != "--box":
             return refuse("usage: runtime.py ask --box BOX QUESTION...")
         return do_ask(Path(rest[1]).resolve(), " ".join(rest[2:]))
+    if verb == "run":
+        if len(rest) < 3 or rest[0] != "--box":
+            return refuse("usage: runtime.py run --box BOX NAME [ARGS...]")
+        return do_run(Path(rest[1]).resolve(), rest[2], rest[3:])
     if verb == "suggest":
         need = {"--box", "--policy", "--registrar", "--weights"}
         o, i = {}, 0

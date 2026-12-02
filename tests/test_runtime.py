@@ -381,3 +381,30 @@ def test_a_reader_takes_only_the_options_its_card_names(org):
     assert "raise the retry limit" in text and "diff --git" not in text
     rows = json.loads((t / "gbox.runtime" / "brought-in.json").read_text())
     assert rows[-1]["options"] == ["--messages"]
+
+
+def test_run_runs_what_the_install_holds_through_privacy(org):
+    box = org["box"]
+    got = run(HERE / "runtime.py", "run", "--box", box, "todo")
+    assert got.returncode == 2 and "isn't an install yet" in got.stderr
+    (org["tmp"] / "vault-a" / "call.md").write_text(
+        "# Call\n\nTODO ring the Harlow supplier on 555-201-3344 about the fittings.\n"
+    )
+    assert bring(org, "notes", "vaults", "vault-a").returncode == 0
+    got = run(HERE / "runtime.py", "run", "--box", box, "todo")
+    assert got.returncode == 0 and "ring the Harlow supplier" in got.stdout, got.stderr
+    assert "555-201-3344" not in got.stdout + got.stderr
+    assert (
+        "[withheld: phone]" in got.stdout
+        and "withheld by privacy: 1 phone" in got.stderr
+    )
+    # a verb first: --box goes after it, and the add-on writes its own row
+    got = run(HERE / "runtime.py", "run", "--box", box, "decisions", "chose",
+              "--question", "Which supplier for fittings?", "--answer", "Harlow",
+              "--reason", "ships in March")  # fmt: skip
+    assert got.returncode in (0, 42), got.stderr
+    assert run(KERNEL, "verify", "--box", box).returncode == 0
+    for argv, why in ((["notes"], "reads files in"), (["slack"], "isn't an add-on this install holds"),
+                      (["todo", "--box", org["tmp"]], "the install's own")):  # fmt: skip
+        got = run(HERE / "runtime.py", "run", "--box", box, *argv)
+        assert got.returncode == 2 and why in got.stderr, got.stderr
