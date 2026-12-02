@@ -37,6 +37,16 @@ here. Each is a question for the owner before it is built.
   Model-Context-Provider's `BRING_IN`. A box `start` made always has a pile
   to mirror into; one laid elsewhere with only `--from` is refused. A
   reader's own extra options (sms's `me` and `tz`) aren't passed yet.
+- **`start` refuses `--from`** (2026-12-02). On a box laid from several
+  places, Willow's `share send` and the base's `digest`, `coming-up`,
+  `pii-audit` and `stale-answers` stop on `kernel.folder` (52 add-ons call
+  it; the Forge too). One folder is read where it is with `--pile`; more
+  than one waits on Willow.
+- **The registry's verdict isn't on the record.** `share` writes its
+  `received` row; whose the key was, by the registry, is printed only.
+- **The registry's own homecoming.** The registrar's updates reach each
+  install however they are carried, and are checked here (signed and
+  chained); a copy cut short at its end still hides a revoke.
 - **`start` makes no tip-pin.** It says to, but where a record's end is
   written, out of this machine's willow's reach, is the site's to choose.
 - **Handing an install out.** `start` runs on the person's machine with the

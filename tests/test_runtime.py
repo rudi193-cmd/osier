@@ -239,14 +239,20 @@ def test_start_makes_an_install_from_the_policy_and_bring_needs_it_no_more(org):
     start = ["start", "--policy", org["pol"], "--registrar", org["key"]]
     got = run(HERE / "runtime.py", *start, "--box", tmp / "sam", "--key", tmp / "sam.key",
               "--from", f"kept={tmp / 'kept'}")  # fmt: skip
+    assert got.returncode == 2 and "--from is refused for now" in got.stderr
+    assert not any(
+        (tmp / n).exists() for n in ("sam", "sam.key", "sam-files", "sam-id")
+    )
+    got = run(HERE / "runtime.py", *start, "--box", tmp / "sam", "--key", tmp / "sam.key",
+              "--pile", tmp / "kept")  # fmt: skip
     assert got.returncode == 0, got.stderr
     assert "all holding" in got.stdout and "--reader office" in got.stdout
-    assert (tmp / "sam-files").is_dir() and (tmp / "sam.key").is_file()
+    assert (tmp / "sam.key").is_file() and not (tmp / "sam-files").exists()
     assert oct((tmp / "sam-words.txt").stat().st_mode)[-3:] == "600"
-    assert not list((tmp / "sam-files").iterdir())  # pointed at, never copied
+    assert oct((tmp / "sam-id").stat().st_mode)[-3:] == "600"
     q = "when is the branch audit filing due"
     doc = json.loads(run(HERE / "runtime.py", "ask", "--box", tmp / "sam", q).stdout)
-    assert doc["served"][0]["where"].startswith("kept/desk.md")
+    assert doc["served"][0]["where"].startswith("desk.md")  # read where it is kept
     (tmp / "inbox").mkdir()
     (tmp / "inbox" / "m.eml").write_text("From: Dana <dana@example.com>\nSubject: audit\n"
                                         "Date: Tue, 01 Dec 2026 09:12:00 +0000\n\n"
@@ -266,6 +272,77 @@ def test_start_makes_an_install_from_the_policy_and_bring_needs_it_no_more(org):
 def test_a_refused_start_leaves_nothing(org):
     tmp = org["tmp"]
     got = run(HERE / "runtime.py", "start", "--policy", org["pol"], "--registrar", org["key"],
-              "--box", tmp / "x", "--key", tmp / "x.key", "--from", "bad name=/nowhere")  # fmt: skip
+              "--box", tmp / "x", "--key", tmp / "x.key", "--words", tmp / "nowhere.txt")  # fmt: skip
     assert got.returncode == 2
     assert not any((tmp / n).exists() for n in ("x", "x.key", "x-files", "x-words.txt"))
+
+
+def seal_an_answer(box: Path, question: str, data: str) -> str:
+    """The person's own answer, from their own files, sealed: played through
+    the kernel's bite, propose and seal, as the scene plays it."""
+    bite = json.loads(run(KERNEL, "bite", "--box", box, question).stdout)
+    sug = box.parent / "suggestion.jsonl"
+    sug.write_text(json.dumps({"path": "answer.md", "data": data, "claim": "the file",
+                               "cites": [bite["served"][0]["id"]]}) + "\n")  # fmt: skip
+    out = run(KERNEL, "propose", "--box", box, "--file", sug).stdout
+    subj = out.split()[1]
+    assert run(KERNEL, "seal", "--box", box, subj).returncode == 0
+    return subj
+
+
+def test_receive_checks_the_package_and_whose_keys_signed_it(org):
+    tmp, reg = org["tmp"], org["tmp"] / "registry.jsonl"
+    assert run(HERE / "registry.py", "open", "--to", reg, "--id", tmp / "it",
+               "--org", "Test").returncode == 0  # fmt: skip
+    people = {}
+    for who in ("ines", "walt", "mallory"):
+        (tmp / f"{who}-kept").mkdir()
+        (tmp / f"{who}-kept" / "calls.md").write_text(
+            "# Calls\n\nDella Johnson reported the roof leak on 2026-03-06.\n"
+        )
+        got = run(HERE / "runtime.py", "start", "--box", tmp / who, "--key", tmp / f"{who}.key",
+                  "--policy", org["pol"], "--registrar", org["key"], "--registry", reg,
+                  "--pile", tmp / f"{who}-kept")  # fmt: skip
+        assert got.returncode == 0, got.stderr
+        people[who] = got.stdout.split("by your name:")[1].split()[0]
+    for who in ("ines", "walt"):
+        assert run(HERE / "registry.py", "add", "--reg", reg, "--id", tmp / "it", "--name",
+                   who.title(), "--key", people[who]).returncode == 0  # fmt: skip
+    q = "when did Della Johnson report the roof leak"
+    share = addons.WILLOW / "adapters" / "stdlib" / "share" / "share.py"
+    for who in ("ines", "mallory"):
+        subj = seal_an_answer(tmp / who, q, "On 2026-03-06.")
+        assert run(share, "send", "--box", tmp / who, "--id", tmp / f"{who}-id", "--answer",
+                   subj, "--for", people["walt"], "--to", tmp / f"{who}.pkg").returncode == 0  # fmt: skip
+    got = run(
+        HERE / "runtime.py",
+        "receive",
+        "--box",
+        tmp / "walt",
+        "--package",
+        tmp / "ines.pkg",
+    )
+    assert got.returncode == 0 and "good" in got.stdout and "Ines" in got.stdout, (
+        got.stdout
+    )
+    got = run(
+        HERE / "runtime.py",
+        "receive",
+        "--box",
+        tmp / "walt",
+        "--package",
+        tmp / "mallory.pkg",
+    )
+    assert got.returncode == 42 and "not registered" in got.stdout
+    assert run(HERE / "registry.py", "revoke", "--reg", reg, "--id", tmp / "it", "--name",
+               "Ines", "--why", "left the firm").returncode == 0  # fmt: skip
+    got = run(
+        HERE / "runtime.py",
+        "receive",
+        "--box",
+        tmp / "walt",
+        "--package",
+        tmp / "ines.pkg",
+    )
+    assert got.returncode == 42 and "revoked" in got.stdout
+    assert run(KERNEL, "verify", "--box", tmp / "walt").returncode == 0

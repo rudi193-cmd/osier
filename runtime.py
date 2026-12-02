@@ -2,6 +2,8 @@
 
     python runtime.py start --box BOX --policy FILE --registrar KEY --key FILE
                             [--pile FOLDER] [--from NAME=FOLDER|NAME=@LIST ...] [--words FILE]
+                            [--registry FILE]
+    python runtime.py receive --box BOX --package FILE [--registry FILE]
     python runtime.py bring --box BOX [--policy FILE --registrar KEY] --reader NAME
                             --as LABEL --from FOLDER [--from FOLDER ...]
     python runtime.py ask   --box BOX QUESTION...
@@ -14,12 +16,29 @@ runs, lays the box with the kernel's own `init` (which writes the person's
 seal key at `--key`; nothing here reads it), records the install beside the
 box, checks every add-on in the base holds, builds the index, and says what
 to do next. The pile, where `bring` writes its mirrors, is `--pile` or a new
-folder beside the box (`BOX-files`). Plain-text folders the person already
-keeps are pointed at where they are (`--from NAME=FOLDER`, or a list
-`gather --point` wrote), never copied. Without `--words`, when the base holds
+folder beside the box (`BOX-files`). A folder the person already keeps is
+read where it is, never copied, by naming it as the pile (`--pile ~/notes`).
+`--from` (several places, each read where it is kept) is refused for now:
+on such a box, Willow's `share` can't send and `digest`, `coming-up`,
+`pii-audit` and `stale-answers` stop, each asking `kernel.folder` for one
+folder (Willow at the pinned commit); it comes back when they can. Without `--words`, when the base holds
 `starter-words`, its first-day list is copied beside the box (`BOX-words.txt`,
 readable only by the person) to start from. A box that is there already is
 refused: a box is laid again beside, never over.
+
+`start` also makes the person's `share` identity beside the box
+(`BOX-id`; never the seal key), when the base holds `share`, and prints its
+key for the registrar to register by the person's name.
+
+**`receive`** takes in an answer a colleague sealed and sent, the Grove's
+homecoming rule: the carrier is the person's (a thumb drive, a file sent
+to oneself; nothing is fetched), and nothing is trusted until it is checked
+here. `share receive` checks every layer and the chain, and writes a
+`received` row whatever it found; then the registry (`--registry`, kept
+with the install after) says whose each layer's key is, by its signed
+rotations too, or that it is no one's the registrar named, or revoked. A
+received answer is never the person's approval. 0 when it held and every
+signer is registered; 42 when either is not; 2 refused.
 
 **`bring`** takes the install's policy and registrar from what `start`
 recorded, unless they are given (a box that isn't an install yet needs
@@ -255,6 +274,16 @@ def do_start(o: dict) -> int:
         return refuse(f"{box} is there already; a box is laid again beside, never over")
     if key.exists():
         return refuse(f"{key} is there already; a new box has a new key")
+    ident = box.with_name(box.name + "-id")
+    if ident.exists():
+        return refuse(f"{ident} is there already; a new install has a new identity")
+    if o.get("--registry") and not Path(o["--registry"]).is_file():
+        return refuse(f"{o['--registry']} is not a file")
+    if o["--from"]:
+        return refuse("--from is refused for now: share, digest, coming-up, pii-audit "
+                      "and stale-answers in the base can't read a box laid from "
+                      "several places yet; name your folder with --pile, read where "
+                      "it is")  # fmt: skip
     if not box.parent.is_dir():
         return refuse(f"{box.parent} is not a folder")
     pol, why = addons.read_policy(Path(o["--policy"]), o["--registrar"])
@@ -305,6 +334,14 @@ def do_start(o: dict) -> int:
     held, why = checked(box)
     if why:
         return refuse(why)
+    mine = ""
+    if "share" in held:  # the identity others send to; never the seal key
+        got = run(held["share"].folder / "share.py", "id", "--to", ident)
+        mine = got.stdout.split()[0] if got.returncode == ALIVE and got.stdout else ""
+        if mine:
+            remember(box, id=str(ident))
+    if o.get("--registry"):
+        remember(box, registry=str(Path(o["--registry"]).resolve()))
     said = keep_index(box)
     readers = addons.readers(held)
     print(f"{pol['org']}'s install at {box}")
@@ -321,6 +358,9 @@ def do_start(o: dict) -> int:
             f"  your words list is {words}{' (a first-day copy; edit it)' if made_words else ''}"
         )
     print(f"  index: {said}")
+    if mine:
+        print(f"  your share identity is {ident}: keep it. Give your registrar this "
+              f"key to register, by your name:\n    {mine}")  # fmt: skip
     print("\nNext:")
     me = Path(sys.argv[0]).name if sys.argv and sys.argv[0] else "runtime.py"
     for n in readers:
@@ -328,12 +368,53 @@ def do_start(o: dict) -> int:
         print(f"      {n}: {held[n].line}")
     print(f"  python {me} ask --box {box} your question")
     print(
+        f"  python {me} receive --box {box} --package FILE   # an answer a colleague sent"
+    )
+    print(
         f"  python addons.py list --box {box} --policy {o['--policy']} --registrar ..."
     )
     if "tip-pin" in held:
         print("  tip-pin: write where your record ends somewhere this machine's "
               "willow can't reach (its card says how)")  # fmt: skip
     return ALIVE
+
+
+# ── receive ──────────────────────────────────────────────────────────────────
+def do_receive(o: dict) -> int:
+    box, pkg = Path(o["--box"]).resolve(), Path(o["--package"]).resolve()
+    if not pkg.is_file():
+        return refuse(f"{pkg} is not a file")
+    held, why = checked(box)
+    if why:
+        return refuse(why)
+    if "share" not in held:
+        return refuse("share isn't in this install")
+    inst, _ = install(box)
+    if not inst.get("id"):
+        return refuse("this install has no share identity; start makes one")
+    if o.get("--registry"):
+        if not Path(o["--registry"]).is_file():
+            return refuse(f"{o['--registry']} is not a file")
+        remember(box, registry=str(Path(o["--registry"]).resolve()))
+        inst, _ = install(box)
+    if not inst.get("registry"):
+        return refuse("no registry to say whose a key is: name it with --registry")
+    # the check at home: every layer and the chain, by share; a row whatever it found
+    got = run(held["share"].folder / "share.py", "receive", "--box", box,
+              "--id", inst["id"], "--package", pkg)  # fmt: skip
+    sys.stdout.write(got.stdout)
+    sys.stderr.write(got.stderr)
+    if got.returncode == REFUSED:
+        return REFUSED
+    # and whose each key is, by the registry the registrar signs
+    who = run(HERE / "registry.py", "who", "--reg", inst["registry"],
+              "--registrar", inst["registrar"], "--package", pkg)  # fmt: skip
+    print("who signed it, by the registry:")
+    for line in (who.stdout + who.stderr).strip().splitlines():
+        print(f"  {line}")
+    if who.returncode == REFUSED:
+        return REFUSED
+    return ALIVE if got.returncode == ALIVE and who.returncode == ALIVE else ESCALATE
 
 
 # ── ask ──────────────────────────────────────────────────────────────────────
@@ -404,10 +485,17 @@ def install(box: Path, policy: Path | None = None, registrar: str | None = None)
             None,
             "this box's install has another registrar; a new one is a new install",
         )
-    now = {"policy": str(policy.resolve()), "registrar": registrar}
+    now = {**(was or {}), "policy": str(policy.resolve()), "registrar": registrar}
     if now != was:
         f.write_text(json.dumps(now, indent=1) + "\n")
     return now, None
+
+
+def remember(box: Path, **fields) -> None:
+    """Add to what the install keeps (its share identity, its registry)."""
+    f = beside(box) / "install.json"
+    was = json.loads(f.read_text(encoding="utf-8"))
+    f.write_text(json.dumps({**was, **fields}, indent=1) + "\n")
 
 
 def checked(box: Path):
@@ -533,9 +621,9 @@ def do_suggest(o: dict) -> int:
 
 
 def main(argv: list[str]) -> int:
-    if not argv or argv[0] not in ("start", "bring", "ask", "suggest"):
+    if not argv or argv[0] not in ("start", "bring", "ask", "suggest", "receive"):
         return refuse(
-            "usage: runtime.py start|bring|ask|suggest ... (see the docstring)"
+            "usage: runtime.py start|bring|ask|suggest|receive ... (see the docstring)"
         )
     off = willow_pin.problems(WILLOW)
     if off:
@@ -557,9 +645,11 @@ def main(argv: list[str]) -> int:
             return refuse(f"suggest needs {missing[0] if missing else 'a question'}")
         o["question"] = " ".join(rest[i:])
         return do_suggest(o)
-    if verb == "start":
+    if verb == "receive":
+        need, may = {"--box", "--package"}, {"--registry"}
+    elif verb == "start":
         need = {"--box", "--policy", "--registrar", "--key"}
-        may = {"--pile", "--from", "--words"}
+        may = {"--pile", "--from", "--words", "--registry"}
     else:
         need = {"--box", "--reader", "--as", "--from"}
         may = {"--policy", "--registrar"}
@@ -581,6 +671,8 @@ def main(argv: list[str]) -> int:
         return refuse(f"{verb} needs {missing[0]}")
     if verb == "start":
         return do_start(o)
+    if verb == "receive":
+        return do_receive(o)
     if ("--policy" in o) != ("--registrar" in o):
         return refuse("bring takes --policy and --registrar together, or neither")
     if "--policy" not in o:

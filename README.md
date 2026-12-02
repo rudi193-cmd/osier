@@ -99,11 +99,19 @@ is made in 0.12 s.
 
 - `start` makes the install the first time, from the organisation's
   policy: it lays the box with the kernel's own `init` (which writes the
-  person's seal key; nothing here reads it), makes a pile beside it for
-  what `bring` mirrors, points at the plain-text folders the person keeps
-  (`--from`, never copied), copies starter-words' list to edit, records the
-  install, checks the base, builds the index, and prints the next steps.
-  About 0.3 s. A box already there is refused: laid again beside, never over.
+  person's seal key; nothing here reads it), reads the person's folder
+  where it is (`--pile`, never copied) or makes one beside the box for
+  what `bring` mirrors, copies starter-words' list to edit, makes the
+  person's `share` identity and prints its key for the registrar, records
+  the install, checks the base, builds the index, and prints the next
+  steps. About 0.3 s. A box already there is refused: laid again beside,
+  never over.
+- `receive` takes in an answer a colleague sent, by the Grove's homecoming
+  rule (`docs/design/phone-homecoming.md` in willows-grove): the carrier
+  is the person's, a thumb drive or a file sent to oneself, nothing is
+  fetched, and nothing is trusted until it is checked here. `share` checks
+  every layer and the chain and puts a `received` row on the record; the
+  registry says whose each key is, or that it is no one's, or revoked.
 
 - `bring` runs a reader the install holds (the base, or one the person
   sealed, its files still the pinned ones) by the command its card gives,
@@ -163,9 +171,10 @@ names. What runs is a copy of that commit, held file by file
     python addons.py catalog --role reads   # every reader the pinned Willow has
     python addons.py policy --to policy.json --id it.id --org "Calder & Pike"
     python runtime.py start --box ~/willow --policy policy.json --registrar KEY \
-        --key ~/willow.key --from notes=~/notes
+        --key ~/willow.key --pile ~/notes --registry registry.jsonl
     python runtime.py bring --box ~/willow --reader mail --as inbox --from ~/mail-export
     python runtime.py ask --box ~/willow when is the training deadline
+    python runtime.py receive --box ~/willow --package ~/from-dana.pkg
     python -m pytest tests
 
 The scene opens Calder & Pike's registry, sends a package between two
