@@ -2,6 +2,38 @@
 
 ## Unreleased
 
+- **`read` on Willow's indexed-bite** (2026-12-02): main's `ask` moved to
+  the kept index through Willow's own `indexed-bite`; `read` (what bench.py
+  times and `interview` finds near passages by) now goes the same way, and
+  `ask` prints what `read` returns. Willow is pinned at the commit that holds
+  both indexed-bite and the add-ons the houses lean on (memoir,
+  persona-card, the model add-ons, backup, in-process).
+- **The house** (2026-12-02): a base file may say an organisation's own,
+  signed into the policy: the archive `start --archive` mirrors in by add-ons
+  of the base, the voice `suggest` and `interview` speak in, the interviewer's
+  job and the question list. A policy without one has `"house": {}`.
+- **`refresh`** (2026-12-02): the archive mirrored in again where `start`
+  put it, for one that keeps changing (a ledger, a recipe box). The new
+  mirror is made beside the box and swapped in only when every step held
+  and something was found; it says how many files came new, changed and
+  went (0), or that nothing moved (42). An archive's `needs` may name a
+  file as well as a folder. Only the files the box reads are counted; a
+  reader's own hidden files beside them (markdown's `.places/`) are
+  compared, not counted.
+- **A house part no install could use is refused** (2026-12-02): a voice
+  when `persona-card` is neither in the base nor allowed, an interviewer or
+  questions when `memoir` isn't. A house that takes no interviews (the
+  Intake Desk's, whose desk is the only way in) leaves all three out.
+- **house_check.py** (2026-12-02): the check a house folder kept elsewhere
+  is held to, by its `osier.pin.json`.
+- **From NASA's runtime, made general** (2026-12-02): `suggest` local first,
+  the cloud second (`--local`, `--cloud URL --model NAME`, `--voice`);
+  `interview` (memoir, with a drafted follow-up kept only by `keep`);
+  `backup`; `provider`, by provider.pin.json; Willow's scripts run with their
+  compiled code kept; and bench.py.
+- Willow pinned at `40edf73` (memoir's own pace), with backup, local-model,
+  memoir, openai-compatible, persona-card and in-process.
+
 The first cut, built 2026-12-01 and 2026-12-02 as a playground called
 org-willows, beside Willow at `d8e3bca`.
 

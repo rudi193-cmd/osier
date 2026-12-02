@@ -26,7 +26,10 @@ willow_pin.py                     the Willow this runs on, held to its pin; repi
 willow.pin.json                   the pin: Willow's commit and every file of what runs, by SHA-256
 registry.py                       the registrar's signed list of whose key is whose: open, bind, rotate, revoke, who
 addons.py                         the catalog read from Willow's cards, the signed policy, and a person adding an add-on by their seal
-runtime.py                        a person's install: start, bring, ask, run, suggest, receive
+runtime.py                        a person's install: start, bring, ask, run, suggest, interview, receive, backup, provider
+house_check.py                    the check a house folder is held to: osier at its pin, Willow, its policy, ruff, its tests
+bench.py                          times the runtime's ask as pyperformance times, and compares two timings
+provider.pin.json                 the Model-Context-Provider `provider` points at a box: its commit
 base.json                         the work base: what everyone runs and what a person may add, each with its reason
 scene.py                          the whole story with made-up people: a registry, packages sent, a key rotated and revoked
 forge_check.py                    asks Willow's forge each example's questions and says which reach their add-on
@@ -38,6 +41,10 @@ examples/questions.json           each example's questions, and the add-on each 
 tests/test_addons.py              the catalog, the policy, local first, and adding by seal
 tests/test_registry.py            the registry's rules
 tests/test_runtime.py             start, bring, ask, run, suggest, receive
+tests/conftest.py                 a made-up walking club's house and archive, an install of it, a stand-in model server
+tests/test_house.py               the house signed into the policy; the mirror, suggest, interview, backup, provider
+tests/test_house_check.py         house_check: the pin, the base, the house's own tests with OSIER set
+tests/test_bench.py               bench's t-test, its comparison, and a timed run
 tests/test_forge_check.py         forge_check reads a forge report, and every question names its example's add-ons
 tests/test_files.py               holds FILES.md to the folder
 examples/accounting.json          A bookkeeping or accounting practice

@@ -45,6 +45,22 @@ weights cards as Willow's weights-card writes them): each by its weights'
 SHA-256 and size, so a site's own model, trained for its work, is named by
 its bytes, and a runtime runs no other.
 
+**The house** is what a base file may say of the organisation's own, beside
+its add-ons, and the policy signs it with them (`"house": {...}`, each part
+the nearest file's that says it):
+
+- `mirror`: how `runtime.py start --archive DIR` turns the organisation's
+  own archive into passages in each install's pile: the folder it goes
+  `into`, the folders or files an archive `needs`, and its `steps`, each an add-on in
+  the base and the arguments its card's command takes, with `{archive}`,
+  `{work}` (a scratch folder) and `{to}` filled in. Only an add-on every
+  install holds is run, by its card's own command;
+- `voice`: a persona card beside the file (Willow's persona-card), its text
+  in the policy, that `suggest` and `interview` speak in;
+- `interviewer`: what that voice is told about an interview, after its card;
+- `questions`: a question list beside the file, its text in the policy,
+  that `interview` copies into a narrator's folder the first time.
+
 **Adding** is the person's. `add NAME` takes only an add-on the policy
 allows, whose files are still the ones the policy pinned, and proposes it
 at the kernel's door under its own question ("add add-on NAME"), citing
@@ -94,8 +110,8 @@ ALIVE, ESCALATE, REFUSED = registry.ALIVE, registry.ESCALATE, registry.REFUSED
 refuse = registry.refuse
 
 MARK = b"osier-policy/1\x1f"
-POLICY = {"policy", "org", "willow", "required", "allowed", "models", "let", "by", "ts",
-          "sig"}  # fmt: skip
+POLICY = {"policy", "org", "willow", "required", "allowed", "models", "let", "house",
+          "by", "ts", "sig"}  # fmt: skip
 MODEL = re.compile(r"<!-- willow-model\n(.*?)\n-->", re.S)
 HERE_ONLY = {"none", "loopback"}
 PATH = "addons/"  # where an addition is proposed, in the box's proposals
@@ -167,8 +183,25 @@ def card_of(root: Path, kind: str, folder: Path) -> Card | None:
                 mirror=run.group(1) if run else None, folder=folder, root=root)  # fmt: skip
 
 
-def catalog(root: Path = WILLOW) -> dict[str, Card]:
+def catalog(root: Path = WILLOW, only=None) -> dict[str, Card]:
+    """Every add-on's card, or with ONLY (names) just those and every add-on
+    they use, and they use: what an install's check needs, read in a few
+    milliseconds where the whole of Willow's cards takes tens."""
     out = {}
+    if only is not None:
+        todo = list(only)
+        while todo:
+            n = todo.pop()
+            if n in out:
+                continue
+            for kind in ("stdlib", "deps"):
+                folder = root / "adapters" / kind / n
+                card = card_of(root, kind, folder) if folder.is_dir() else None
+                if card is not None:
+                    out[n] = card
+                    todo.extend(card.uses)
+                    break
+        return out
     for kind in ("stdlib", "deps"):
         base = root / "adapters" / kind
         for folder in sorted(base.iterdir()) if base.is_dir() else []:
@@ -257,6 +290,82 @@ def read_base(
     return names_, allowed, None
 
 
+#: what a house's mirror step may name, filled in by the runtime's start
+SLOTS = re.compile(r"\{(\w+)\}")
+FILLS = {"archive", "work", "to"}
+HOUSE = {"mirror", "voice", "interviewer", "questions"}
+
+
+def read_house(path: Path, seen: tuple[Path, ...] = ()) -> tuple[dict, str | None]:
+    """A base file's own house, {mirror, voice, interviewer, questions}, each
+    part the nearest file's that says it (a file it extends gives the rest).
+    `voice` and `questions` name files beside the base file, whose text goes
+    in the policy, so an install needs nothing but the policy."""
+    path = path.resolve()
+    if path in seen:
+        return {}, None  # read_base says so
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        own = doc.get("house", {})
+    except (OSError, ValueError, AttributeError) as e:
+        return {}, f"could not read {path} as a base: {type(e).__name__}"
+    house = {}
+    if doc.get("extends"):
+        house, why = read_house(path.parent / doc["extends"], (*seen, path))
+        if why:
+            return {}, why
+    if not isinstance(own, dict) or set(own) - HOUSE:
+        return {}, f"{path.name}'s house says only {', '.join(sorted(HOUSE))}"
+    for part in ("voice", "questions"):
+        if part in own:
+            f = path.parent / str(own[part])
+            try:
+                house[part] = {"name": f.name, "text": f.read_text(encoding="utf-8")}
+            except (OSError, UnicodeDecodeError) as e:
+                return {}, f"{path.name}'s {part}, {f}: {type(e).__name__}"
+    if "interviewer" in own:
+        if not isinstance(own["interviewer"], str) or not own["interviewer"].strip():
+            return {}, f"{path.name}'s interviewer is a line of words"
+        house["interviewer"] = own["interviewer"]
+    if "mirror" in own:
+        house["mirror"], why = read_mirror(own["mirror"], path.name)
+        if why:
+            return {}, why
+    return house, None
+
+
+def read_mirror(m, where: str) -> tuple[dict, str | None]:
+    """{into, needs, steps}: the folder in the pile the archive is mirrored
+    into, the folders or files an archive must have, and each step an add-on's name
+    and the arguments its card's command takes, slots {archive} {work} {to}."""
+    try:
+        into, needs, steps = m["into"], m.get("needs", []), m["steps"]
+    except (KeyError, TypeError):
+        return {}, f"{where}'s mirror needs into and steps"
+    if not isinstance(into, str) or not into or "/" in into or into.startswith("."):
+        return {}, f"{where}'s mirror goes into one plain folder name"
+    if not isinstance(needs, list) or not all(
+        isinstance(n, str)
+        and n
+        and ".." not in Path(n).parts
+        and not Path(n).is_absolute()
+        for n in needs
+    ):
+        return {}, f"{where}'s mirror needs folders or files inside the archive"
+    if not isinstance(steps, list) or not steps:
+        return {}, f"{where}'s mirror has no steps"
+    for st in steps:
+        if not (isinstance(st, list) and st and all(isinstance(a, str) for a in st)):
+            return {}, f"{where}'s mirror step is an add-on and its arguments"
+        bad = {s for a in st[1:] for s in SLOTS.findall(a)} - FILLS
+        if bad:
+            return (
+                {},
+                f"{where}'s mirror names {{{sorted(bad)[0]}}}; only {{archive}} {{work}} {{to}}",
+            )
+    return {"into": into, "needs": needs, "steps": steps}, None
+
+
 def read_let(path: Path) -> tuple[dict, str | None]:
     """The admin's exceptions to local first: {name: why}, each with its reason."""
     try:
@@ -299,6 +408,9 @@ def do_policy(o: dict) -> int:
     base, offered, why = read_base(Path(o.get("--base") or BASE))
     if why:
         return refuse(why)
+    house, why = read_house(Path(o.get("--base") or BASE))
+    if why:
+        return refuse(why)
     req = list(dict.fromkeys(base + names(o.get("--require", ""))))
     allow = list(dict.fromkeys(offered + names(o.get("--allow", ""))))
     allow = [n for n in allow if n not in req or n not in offered]
@@ -331,6 +443,18 @@ def do_policy(o: dict) -> int:
     for n in let:
         if not (cards[n].leaves or cards[n].hands):
             return refuse(f"{n} stays on this machine; it needs no --let")
+    for st in house.get("mirror", {}).get("steps", []):
+        if st[0] not in req:
+            return refuse(f"the mirror runs {st[0]}, which isn't in the base; "
+                          "what start runs, every install has")  # fmt: skip
+    for parts, by in (
+        (("voice",), "persona-card"),
+        (("interviewer", "questions"), "memoir"),
+    ):
+        said = [x for x in parts if x in house]
+        if said and by not in req and by not in allow:  # a part no install could use
+            return refuse(f"the house says its {said[0]}, but {by}, which uses it, "
+                          "is neither in the base nor allowed")  # fmt: skip
     for n in req:
         if cards[n].needs:
             return refuse(f"{n} needs {cards[n].needs}; the base needs nothing "
@@ -347,7 +471,7 @@ def do_policy(o: dict) -> int:
     pol = {"policy": 1, "org": o["--org"], "willow": commit(),
            "required": {n: pin(cards, n) for n in req},
            "allowed": {n: pin(cards, n) for n in allow}, "models": models,
-           "let": let, "by": ed25519.public(seed).hex(), "ts": o.get("--now") or registry.now()}  # fmt: skip
+           "let": let, "house": house, "by": ed25519.public(seed).hex(), "ts": o.get("--now") or registry.now()}  # fmt: skip
     pol["sig"] = ed25519.sign(seed, policy_part(pol)).hex()
     to.write_text(json.dumps(pol, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(f"wrote {o['--org']}'s policy to {to}: {len(req)} in the base "
@@ -576,8 +700,8 @@ def holding(box: Path, pol: dict) -> tuple[dict[str, Card], str | None]:
     rows, why = rows_of(box)
     if why:
         return {}, why
-    cards = catalog()
     have = {n: a["files"] for n, a in added(box, rows).items() if n in pol["allowed"]}
+    cards = catalog(only=[*pol["required"], *have])
     return {
         n: cards[n]
         for n, files in sorted({**pol["required"], **have}.items())

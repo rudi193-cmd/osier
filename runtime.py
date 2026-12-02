@@ -1,6 +1,7 @@
 """runtime.py: an install's fast path, from what it is made of. Python 3.9+.
 
     python runtime.py start --box BOX --policy FILE --registrar KEY --key FILE
+                            [--archive FOLDER]
                             [--pile FOLDER] [--from NAME=FOLDER|NAME=@LIST ...] [--words FILE]
                             [--registry FILE]
     python runtime.py receive --box BOX --package FILE [--registry FILE]
@@ -9,8 +10,25 @@
                             [--option ARG ...]
     python runtime.py ask   --box BOX QUESTION...
     python runtime.py run   --box BOX NAME [ARGS...]
-    python runtime.py suggest --box BOX --policy FILE --registrar KEY --weights FILE
+    python runtime.py suggest --box BOX [--policy FILE --registrar KEY] [--weights FILE]
+                              [--local URL] [--cloud URL --model NAME] [--voice FILE]
                               QUESTION...
+    python runtime.py interview ask    --box BOX --to FOLDER [--questions FILE] [--every DAYS]
+    python runtime.py interview answer --box BOX --to FOLDER --text WORDS
+                              [--policy FILE --registrar KEY] [--weights FILE]
+                              [--local URL] [--cloud URL --model NAME] [--voice FILE]
+    python runtime.py interview skip   --box BOX --to FOLDER
+    python runtime.py interview keep   --box BOX --to FOLDER [--text WORDS]
+    python runtime.py interview drop   --box BOX --to FOLDER
+    python runtime.py refresh --box BOX
+    python runtime.py backup  --box BOX --to FOLDER
+    python runtime.py provider --box BOX
+
+**The house.** What an organisation keeps of its own comes in its policy,
+signed with the rest (addons.py's `house`): an archive every install
+mirrors, a voice, an interviewer's job, a question list. Nothing here names
+an organisation; a scooter club's archive and a family's tree
+are each a base file of their own, run by this same file.
 
 **`start`** makes a person's install, the first time, from the organisation's
 policy: it checks the policy is signed by the registrar for the Willow this
@@ -27,6 +45,25 @@ folder (Willow at the pinned commit); it comes back when they can. Without `--wo
 `starter-words`, its first-day list is copied beside the box (`BOX-words.txt`,
 readable only by the person) to start from. A box that is there already is
 refused: a box is laid again beside, never over.
+
+**The archive.** When the policy's house has a `mirror`, `start` also
+mirrors the organisation's archive (`--archive`, a folder only read, which
+must hold each folder or file the mirror `needs`) into the pile, in `PILE/INTO/`,
+by the mirror's steps: each an add-on of the base, run by its card's own
+command. A step that exits 42, a reader that found nothing to read (a
+family with no journal yet), is said and passed; any other refuses. A pile that holds that folder already, or lies in the archive, is
+refused; nothing of a mirror that failed is left behind.
+
+**`refresh`** mirrors the archive in again, for an archive that keeps
+changing (a ledger written in every day, a recipe box): the install
+checked first, as `ask` checks it, then the policy's steps run on the
+archive `start` was given, into a folder beside the box, and only when
+every step held, and something was found, is it swapped in for
+`PILE/INTO/`, the index brought current after. A refresh that fails, or
+whose steps all found nothing, leaves the mirror as it was. It says
+how many of the files the box reads came in new, changed and went (a
+reader's own hidden files beside them are compared, not counted); 0 when
+anything moved, 42 when the mirror is as it was, 2 refused.
 
 `start` also makes the person's `share` identity beside the box
 (`BOX-id`; never the seal key), when the base holds `share`, and prints its
@@ -103,16 +140,64 @@ looks at, and the kernel writes its own bite row. It prints what
 is asked can still be proposed and sealed. When the index can't be used it
 is the kernel's bite, which says why. No model and no assistant is in it.
 
-**`suggest`** has a model on this machine suggest an answer, which waits for
-the person's seal like any other: Willow's `in-process`, the weights loaded
-inside its own process (no server, no port), given only the passages the
-kernel served, its claim naming the weights by SHA-256. It runs only when
-the person's install holds `in-process`, and only on a weights file the
-policy pins (`addons.py policy --models`): its size first, then its
-SHA-256. That hash is kept beside the box with the file's details (size,
-times, inode), so a model of gigabytes is read again only when those
-moved, as index-cache keeps a folder's; a file seen changing within two
-seconds of its hashing is read again regardless.
+**`suggest`** has a model suggest an answer, in the policy's voice, which
+waits for the person's seal like any other: local first, the cloud second. Each tier is given only the passages the kernel served, under
+Willow's rule to answer only from them and cite each, and a reply that
+cites nothing is proposed to no one. In turn, stopping at the first that
+suggests:
+
+1. **In this process**, with `--weights`: Willow's `in-process`, the
+   weights loaded inside its own process (no server, no port), its claim
+   naming them by SHA-256. Only when the install holds `in-process`, and
+   only on a weights file the policy pins (`addons.py policy --models`):
+   its size first, then its SHA-256. That hash is kept beside the box with
+   the file's details (size, times, inode), so a model of gigabytes is read
+   again only when those moved; a file seen changing within two seconds of
+   its hashing is read again regardless.
+2. **A model server on this machine**: Willow's `local-model`, when the
+   install holds it: Ollama, LM Studio, llama.cpp's server and the rest,
+   found on their own ports (or `--local URL`, on this machine only). A URL
+   off this machine is refused before a word goes out.
+3. **The cloud**, only when the person names it for this question
+   (`--cloud URL --model NAME`, its key from `OPENAI_API_KEY`), and only
+   when the install holds `openai-compatible`: an add-on that leaves the
+   machine, which a policy takes only by the registrar's `--let`, its
+   reason signed in, and a person adds only by their own seal. What goes
+   is what the bite served, as the kernel served it: privacy's scrub
+   doesn't stand between them. Willow's `sent-log` says afterwards what
+   left, and to where.
+
+**The voice** is the persona card the policy's house holds (written beside
+the box, in `BOX.runtime/house/`, as the policy says it), or `--voice FILE`:
+compiled by Willow's `persona-card` the first time and whenever it changes,
+its SHA-256 on the person's record, and put
+before the rule (never in place of it), its hash in each suggestion's
+claim.
+
+**`interview`** is Willow's `memoir` with the voice as the interviewer: one
+narrator, their own folder (`--to`), a question at a time and their answers
+kept there in their own words, a file each. Their list is `questions.txt`
+in that folder, copied the first time from the policy's house or
+`--questions FILE`, and never written over. `ask` is memoir's, with the
+box: under a follow-up, their answer is quoted and the archive's lines near
+it shown, a prompt for the memory. The pace is the narrator's: a question
+a week, or what a line `every: DAYS` in their list sets (`every: 1` a
+day, `every: 0` whenever they ask), or `--every DAYS` for one ask. `skip`
+passes a question by.
+
+`answer` keeps their words by memoir, then the interviewer drafts one
+follow-up to what they said, by the same tiers as `suggest` (this process,
+a server on this machine, then the cloud only when named for this answer,
+which takes their words with it). It is shown the question, their answer
+and at most three of the box's passages near it, each as `ask` serves it,
+privacy's scrub and all, and told the house's `interviewer` job (or, with
+none, to ask about their own history), always to ask, never to tell. Its
+question waits in their folder (`.waiting.json`) and goes in their list
+only by the person's own `keep` (or `keep --text` in their own words), as a
+`then:` line under the question answered, marked with who asked it, so
+memoir asks it next with their answer quoted. `drop` lets it go. A question isn't a claim about the
+archive, so nothing here is proposed or sealed; the answers stay the
+narrator's, in their folder, until a box reads it like any other.
 
 The index is kept in `BOX.runtime/index`, mode 700: it holds the folder's
 text, so it is as private as the folder.
@@ -120,9 +205,29 @@ text, so it is as private as the folder.
 Exit codes, the kernel's: `bring` 0 something was mirrored, 42 nothing was
 or the policy doesn't check, 2 refused; `ask` the bite's own.
 
-**Never:** seals; reads a seal key; goes online; writes anything but the
-mirror, the index and `brought-in.json`, and, through the kernel's bite, the
-box's record.
+**`backup`** (Model-Context-Provider's): Willow's backup of the box, and
+beside it a zip of what this runtime keeps beside the box (`install.json`,
+`brought-in.json`, `weights.json`; never the index, which is made again,
+nor the share identity, a secret). Each copy is checked byte for byte
+before it is kept, and one that fails is deleted. A folder holding the seal
+key is refused, as Willow's backup refuses it.
+
+**`provider`** points Model-Context-Provider at the box: its doors (an AI
+assistant asks the box over MCP, never seals), its seal page (the person's
+own click carries out the kernel's seal) and its set-up. The provider is
+used as it is, by its pin (provider.pin.json: its commit, held to its git,
+as willow_pin holds Willow), from `PROVIDER` (else a sibling folder named
+Model-Context-Provider). This runs its `set_up.py --box BOX`, which only
+checks and prints, and prints the line that starts the seal page for the
+person to run. It never starts the seal page, writes a client's settings,
+or opens anything.
+
+**Never:** seals; reads a seal key; goes online, but for `--cloud` when the
+person names it and the install holds it; starts the seal page; writes
+anything but the archive's mirror, the house's files, the mirrors `bring` makes, the index,
+what is kept beside the box, a backup where it is told, a narrator's
+folder by memoir and the interviewer's waiting question, and, through the kernel's
+bite, the box's record.
 """
 
 from __future__ import annotations
@@ -133,9 +238,12 @@ import time
 import json
 import re
 import os
+import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
+import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -148,6 +256,22 @@ KERNEL = WILLOW / "kernel.py"
 INDEX_CACHE = WILLOW / "adapters" / "stdlib" / "index-cache" / "index_cache.py"
 PARALLEL = WILLOW / "adapters" / "stdlib" / "parallel-read" / "parallel_read.py"
 BROUGHT = "brought-in"
+PROVIDER_PIN = HERE / "provider.pin.json"
+
+#: `python SCRIPT ARGS`, but with the script's compiled code kept between
+#: runs (Model-Context-Provider's runtime.LAUNCH, unchanged): Python compiles
+#: a script it is handed from its source every time, and keeps a module's.
+#: This loads the script as `__main__` from its file, by the loader that
+#: reads and writes __pycache__, so the kernel isn't compiled on every run.
+LAUNCH = (
+    "import importlib.util as u,os,sys;"
+    "p=sys.argv[1];sys.argv=sys.argv[1:];"
+    "os.path.isfile(p) or (print(sys.executable+': can'+chr(39)+'t open file '+repr(p),"
+    "file=sys.stderr),sys.exit(2));"
+    "sys.path[0]=os.path.dirname(os.path.abspath(p));"
+    "s=u.spec_from_file_location('__main__',os.path.abspath(p));m=u.module_from_spec(s);"
+    "sys.modules['__main__']=m;s.loader.exec_module(m)"
+)
 
 
 def refuse(why: str) -> int:
@@ -155,10 +279,54 @@ def refuse(why: str) -> int:
     return REFUSED
 
 
-def run(script: Path, *argv) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(script), *map(str, argv)],
+def run(script: Path, *argv, cwd: Path | None = WILLOW) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, "-c", LAUNCH, str(script), *map(str, argv)],
                           capture_output=True, text=True, stdin=subprocess.DEVNULL,
-                          cwd=WILLOW, check=False)  # fmt: skip
+                          cwd=cwd, check=False)  # fmt: skip
+
+
+def script_of(name: str) -> Path | None:
+    """An add-on's script, as the first command line of its card names it."""
+    card = WILLOW / "adapters" / "stdlib" / name / "README.md"
+    try:
+        text = card.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    m = re.search(rf"python3? adapters/stdlib/{re.escape(name)}/(\S+\.py)", text)
+    return card.parent / m.group(1) if m else None
+
+
+def mirror_archive(mirror: dict, archive: Path, to: Path) -> str | None:
+    """Mirror the archive into TO by the policy's own steps, each an add-on
+    by its card's command; say what refused, or None."""
+    import addons
+
+    with tempfile.TemporaryDirectory() as tmp:
+        fill = {"archive": str(archive), "work": tmp, "to": str(to)}
+        for name, *args in mirror["steps"]:
+            script = script_of(name)
+            if script is None:
+                return f"{name}'s card gives no command to run it by"
+            argv = [addons.SLOTS.sub(lambda m: fill[m.group(1)], a) for a in args]
+            got = run(script, *argv)
+            if got.returncode == ESCALATE:  # a reader that found nothing to read
+                print(f"  the mirror: {name} found nothing ({' '.join(args)})")
+            elif got.returncode != ALIVE:
+                return f"{name} refused: {(got.stderr or got.stdout).strip()}"
+    return None
+
+
+def house_file(box: Path, pol: dict, part: str) -> Path | None:
+    """A file the policy's house holds (its voice, its questions), written
+    beside the box as the policy says it, the policy's text winning."""
+    h = pol.get("house", {}).get(part)
+    if not h:
+        return None
+    f = beside(box) / "house" / Path(h["name"]).name
+    if not f.is_file() or f.read_text(encoding="utf-8") != h["text"]:
+        f.parent.mkdir(exist_ok=True)
+        f.write_text(h["text"], encoding="utf-8")
+    return f
 
 
 def beside(box: Path) -> Path:
@@ -338,6 +506,24 @@ def do_start(o: dict) -> int:
     made_pile = not pile.exists()
     if not made_pile and not pile.is_dir():
         return refuse(f"{pile} is not a folder")
+    mirror = pol["house"].get("mirror")
+    archive = Path(o["--archive"]).resolve() if o.get("--archive") else None
+    if archive is None and mirror:
+        return refuse(f"{pol['org']}'s policy mirrors its archive into every install: "
+                      "name it with --archive")  # fmt: skip
+    if archive is not None:
+        if not mirror:
+            return refuse(f"{pol['org']}'s policy has no mirror: --archive has "
+                          "nothing to run")  # fmt: skip
+        lacks = [n for n in mirror["needs"] if not (archive / n).exists()]
+        if not archive.is_dir() or lacks:
+            return refuse(f"{archive} isn't {pol['org']}'s archive: "
+                          f"no {(lacks or ['folder'])[0]} in it")  # fmt: skip
+        if inside(pile, archive) or inside(box, archive):
+            return refuse(f"{pile} is inside the archive; the archive is only read")
+        if (pile / mirror["into"]).exists():
+            return refuse(f"{pile / mirror['into']} is there already; a pile takes "
+                          "the archive once")  # fmt: skip
     words = Path(o["--words"]).resolve() if o.get("--words") else None
     made_words = None
     if words is None and "starter-words" in pol["required"]:
@@ -350,21 +536,26 @@ def do_start(o: dict) -> int:
             return refuse(f"starter-words refused: {got.stderr.strip()}")
         made_words = words
     pile.mkdir(exist_ok=True)
+    said = mirror_archive(mirror, archive, pile / mirror["into"]) if archive else None
     argv = ["init", "--box", box, "--pile", pile, "--key", key]
     for f in o["--from"]:
         argv += ["--from", f]
     if words is not None:
         argv += ["--words", words]
-    got = run(KERNEL, *argv)
-    if got.returncode != ALIVE:  # nothing of this run is left behind
+    got = None if said else run(KERNEL, *argv)
+    if said or got.returncode != ALIVE:  # nothing of this run is left behind
+        if archive is not None:
+            shutil.rmtree(pile / mirror["into"], ignore_errors=True)
         if made_words is not None:
             made_words.unlink(missing_ok=True)
         if made_pile and not any(pile.iterdir()):
             pile.rmdir()
         if box.is_dir() and not (box / "record.jsonl").exists():
             shutil.rmtree(box, ignore_errors=True)
-        return refuse(f"the kernel refused the box: {got.stderr.strip()}")
+        return refuse(said or f"the kernel refused the box: {got.stderr.strip()}")
     install(box, Path(o["--policy"]), o["--registrar"])
+    if archive is not None:
+        remember(box, archive=str(archive))
     held, why = checked(box)
     if why:
         return refuse(why)
@@ -405,7 +596,7 @@ def do_start(o: dict) -> int:
     if runs:
         print(f"  python {me} run --box {box} NAME   # one of: {', '.join(runs)}")
     print(
-        f"  python {me} receive --box {box} --package FILE   # an answer a colleague sent"
+        f"  python {me} receive --box {box} --package FILE   # an answer someone sent"
     )
     print(
         f"  python addons.py list --box {box} --policy {o['--policy']} --registrar ..."
@@ -413,6 +604,68 @@ def do_start(o: dict) -> int:
     if "tip-pin" in held:
         print("  tip-pin: write where your record ends somewhere this machine's "
               "willow can't reach (its card says how)")  # fmt: skip
+    return ALIVE
+
+
+# ── refresh ──────────────────────────────────────────────────────────────────
+def files_of(d: Path) -> dict[str, bytes]:
+    return {p.relative_to(d).as_posix(): p.read_bytes()
+            for p in d.rglob("*") if p.is_file()}  # fmt: skip
+
+
+def do_refresh(box: Path) -> int:
+    """The archive mirrored in again where start put it, swapped in whole
+    only when every step held."""
+    import addons
+
+    held, why = checked(box)
+    if why:
+        return refuse(why)
+    inst, _ = install(box)
+    pol, _ = addons.read_policy(Path(inst["policy"]), inst["registrar"])
+    mirror = pol["house"].get("mirror")
+    if not mirror or "archive" not in inst:
+        return refuse("this install mirrors no archive: start took none")
+    archive, cfg = Path(inst["archive"]), config(box) or {}
+    lacks = [n for n in mirror["needs"] if not (archive / n).exists()]
+    if not archive.is_dir() or lacks:
+        return refuse(f"{archive} isn't {pol['org']}'s archive now: "
+                      f"no {(lacks or ['folder'])[0]} in it")  # fmt: skip
+    into = Path(cfg.get("pile", "")).resolve() / mirror["into"]
+    if "pile" not in cfg or not into.is_dir():
+        return refuse(f"{into} isn't there: start puts the archive's mirror in it")
+    new, old = beside(box) / "mirror-new", beside(box) / "mirror-old"
+    for d in (new, old):  # what a refresh cut short left behind
+        shutil.rmtree(d, ignore_errors=True)
+    said = mirror_archive(mirror, archive, new)
+    if said:
+        shutil.rmtree(new, ignore_errors=True)
+        return refuse(f"{said}; the mirror is as it was")
+    now = files_of(new) if new.is_dir() else {}
+    if not now:  # every step found nothing: an archive emptied, or not there
+        shutil.rmtree(new, ignore_errors=True)
+        return refuse("the mirror's steps found nothing in the archive; the "
+                      "mirror is as it was")  # fmt: skip
+    was = files_of(into)
+    if was == now:
+        shutil.rmtree(new)
+        print(f"{pol['org']}'s archive: nothing moved since the last mirror")
+        return ESCALATE
+    shutil.move(str(into), str(old))
+    try:
+        shutil.move(str(new), str(into))
+    except OSError as e:
+        shutil.rmtree(into, ignore_errors=True)
+        shutil.move(str(old), str(into))
+        return refuse(f"the new mirror couldn't go in ({e}); the mirror is as it was")
+    shutil.rmtree(old)
+    seen = [f for f in {*was, *now} if not any(x.startswith(".") for x in f.split("/"))]
+    fresh = sum(1 for f in seen if f not in was)  # a reader's own .places and
+    moved = sum(1 for f in seen if f in was and f in now and was[f] != now[f])
+    gone = sum(1 for f in seen if f not in now)  # such aren't counted, only compared
+    print(f"{pol['org']}'s archive mirrored again into {into}: "
+          f"{fresh} new, {moved} changed, {gone} gone")  # fmt: skip
+    print(f"  index: {keep_index(box)}")
     return ALIVE
 
 
@@ -556,8 +809,7 @@ def do_run(box: Path, name: str, args: list[str]) -> int:
     if takes_box:
         at = 1 if verb_first and args and not args[0].startswith("-") else 0
         args = [*args[:at], "--box", str(box), *args[at:]]
-    got = subprocess.run([sys.executable, str(script), *args], capture_output=True,
-                         text=True, stdin=subprocess.DEVNULL, check=False)  # fmt: skip
+    got = run(script, *args, cwd=None)  # its paths are the person's
     out, err = got.stdout, got.stderr
     if "privacy" in held:
         privacy = load(held["privacy"].folder / "privacy.py", "willow_privacy")
@@ -592,10 +844,13 @@ def lacking(box: Path, question: str, doc: dict) -> dict:
     return doc
 
 
-def do_ask(box: Path, question: str) -> int:
+def read(box: Path, question: str) -> dict:
+    """What `ask` prints, as a dict: the bite, `lacks` and privacy's scrub;
+    a refusal as {"state": "refused", "why": ..., "code": ...}. bench.py
+    times this, and interview's near() reads by it."""
     held, why = checked(box)
     if why:
-        return refuse(why)
+        return {"state": "refused", "why": f"refused: {why}\n", "code": REFUSED}
     # Willow's indexed-bite: the kernel's bite from the kept index, brought
     # current first (--keep), or the kernel reading the folder when it can't
     ib = load(INDEXED_BITE, "willow_indexed_bite")
@@ -606,10 +861,20 @@ def do_ask(box: Path, question: str) -> int:
     try:
         doc = json.loads(out)
     except ValueError:  # a refusal: the kernel's words, untouched
-        print(out, end="")
-        print(err, end="", file=sys.stderr)
+        return {"state": "refused", "why": err, "said": out, "code": code}
+    doc = withheld(lacking(box, question, doc), held)
+    doc["code"] = code
+    return doc
+
+
+def do_ask(box: Path, question: str) -> int:
+    doc = read(box, question)
+    code = doc.pop("code")
+    if doc["state"] == "refused":
+        print(doc.get("said", ""), end="")
+        print(doc["why"], end="", file=sys.stderr)
         return code
-    print(json.dumps(withheld(lacking(box, question, doc), held), ensure_ascii=False))
+    print(json.dumps(doc, ensure_ascii=False))
     return code
 
 
@@ -641,54 +906,462 @@ def weights_sha(box: Path, f: Path) -> str:
     return h.hexdigest()
 
 
-def do_suggest(o: dict) -> int:
-    import addons
+def voice_of(box: Path, held: dict, card: Path) -> tuple[Path | None, str]:
+    """The compiled prompt of a persona card, kept beside the box, with its
+    hash on the record by persona-card: compiled again only when the card
+    changed. (None, why) when there is no voice to give."""
+    if "persona-card" not in held:
+        return None, "persona-card isn't in this install: no voice"
+    script = held["persona-card"].folder / "persona_card.py"
+    if run(script, "check", "--box", box, "--from", card).returncode == ALIVE:
+        kept = beside(box) / f"{card.stem}.prompt"
+        if kept.is_file():
+            return kept, ""
+    got = run(script, "--box", box, "--from", card)
+    if got.returncode != ALIVE or "\n" not in got.stdout:
+        return None, (got.stderr or got.stdout).strip()
+    kept = beside(box) / f"{card.stem}.prompt"
+    kept.write_text(got.stdout.split("\n", 1)[1], encoding="utf-8")
+    return kept, ""
 
-    box, weights = Path(o["--box"]).resolve(), Path(o["--weights"]).resolve()
-    if not weights.is_file():
-        return refuse(f"{weights} is not a file")
-    pol, why = addons.read_policy(Path(o["--policy"]), o["--registrar"])
-    if why:
-        print(f"the policy doesn't check: {why}")
-        return ESCALATE
-    held, why = addons.holding(box, pol)
-    if why:
-        return refuse(why)
-    if "in-process" not in held:
-        return refuse(
-            "in-process isn't in this install; addons.py list says what it may add"
-        )
-    size = weights.stat().st_size
-    pinned = {sha: m for sha, m in pol["models"].items() if m["bytes"] == size}
-    sha = weights_sha(box, weights) if pinned else ""
-    if sha not in pinned:
-        return refuse(f"{weights.name} isn't a model the policy pins "
-                      f"({len(pol['models'])} pinned, by sha256 and size)")  # fmt: skip
-    script = held["in-process"].folder / "in_process.py"
-    got = run(script, "ask", "--box", box, "--model", weights, o["question"])
+
+def tier(name: str, got: subprocess.CompletedProcess) -> int:
+    """Say what a tier said; its exit code."""
+    print(f"## {name}")
     sys.stdout.write(got.stdout)
     sys.stderr.write(got.stderr)
     return got.returncode
 
 
-def main(argv: list[str]) -> int:
-    if not argv or argv[0] not in (
-        "start",
-        "bring",
-        "ask",
-        "suggest",
-        "receive",
-        "run",
-    ):
+def prepared(o: dict):
+    """What suggest and interview ask with, or why not: (box, held, voice,
+    weights), each checked as osier's runtime checks it; an int refuses."""
+    import addons
+
+    box = Path(o["--box"]).resolve()
+    if "--policy" in o:
+        pol, why = addons.read_policy(Path(o["--policy"]), o["--registrar"])
+        if why:
+            print(f"the policy doesn't check: {why}")
+            return ESCALATE
+        held, why = addons.holding(box, pol)
+    else:
+        held, why = checked(box)
+        pol = None
+        if not why:
+            inst, _ = install(box)
+            pol, why = addons.read_policy(Path(inst["policy"]), inst["registrar"])
+    if why:
+        return refuse(why)
+    card = (
+        Path(o["--voice"]).resolve()
+        if o.get("--voice")
+        else house_file(box, pol, "voice")
+    )
+    if card is not None and not card.is_file():
+        return refuse(f"{card} is not a file")
+    cloud = o.get("--cloud")
+    if cloud and "openai-compatible" not in held:
+        return refuse("the cloud isn't in this install: it comes in only by the "
+                      "registrar's --let, and your own seal (addons.py add "
+                      "openai-compatible)")  # fmt: skip
+    weights = Path(o["--weights"]).resolve() if o.get("--weights") else None
+    if weights is not None:
+        if not weights.is_file():
+            return refuse(f"{weights} is not a file")
+        if "in-process" not in held:
+            return refuse(
+                "in-process isn't in this install; addons.py list says what it may add"
+            )
+        size = weights.stat().st_size
+        pinned = {sha: m for sha, m in pol["models"].items() if m["bytes"] == size}
+        sha = weights_sha(box, weights) if pinned else ""
+        if sha not in pinned:
+            return refuse(f"{weights.name} isn't a model the policy pins "
+                          f"({len(pol['models'])} pinned, by sha256 and size)")  # fmt: skip
+    voice, why = voice_of(box, held, card) if card else (None, "the policy gives none")
+    if why:
+        print(f"(no voice: {why})")
+    return box, held, voice, weights
+
+
+def do_suggest(o: dict) -> int:
+    got = prepared(o)
+    if isinstance(got, int):
+        return got
+    box, held, voice, weights = got
+    cloud = o.get("--cloud")
+    system = ["--system", voice] if voice else []
+    q = o["question"]
+    if weights is not None:
+        script = held["in-process"].folder / "in_process.py"
+        code = tier("in this process",
+                    run(script, "ask", "--box", box, "--model", weights, *system, q))  # fmt: skip
+        if code != ESCALATE:
+            return code
+    if "local-model" in held:
+        script = held["local-model"].folder / "local_model.py"
+        local = ["--url", o["--local"]] if o.get("--local") else []
+        code = tier("a model server on this machine",
+                    run(script, "ask", "--box", box, *local, *system, q))  # fmt: skip
+        if code != ESCALATE:
+            return code
+    else:
+        print("## a model server on this machine\nlocal-model isn't in this install")
+    if not cloud:
+        print("## the cloud\nnot asked: name it for this question with "
+              "--cloud URL --model NAME")  # fmt: skip
+        return ESCALATE
+    script = held["openai-compatible"].folder / "openai_compatible.py"
+    return tier("the cloud", run(script, "ask", "--box", box, "--url", cloud,
+                                 "--model", o["--model"], *system, q))  # fmt: skip
+
+
+# ── interview ────────────────────────────────────────────────────────────────
+LIST = "questions.txt"  # the narrator's list, in their folder
+WAITING = ".waiting.json"  # the interviewer's question, waiting on the person
+#: what the interviewer is told about the job, after its card, when the
+#: policy's house says nothing of its own
+INTERVIEW = (
+    "You are interviewing someone for their own oral history. Ask one short "
+    "follow-up question about what they just said, in your own voice: one "
+    "line, ending with a question mark. Ask only about what they said or what "
+    "the archive's lines below hold; never tell them a fact, and say nothing "
+    "but the question."
+)
+PASSAGES = 3  # the archive's lines the interviewer is shown, at most
+LONGEST = 200  # characters in a question the interviewer drafts, at most
+
+
+def policy_of(box: Path) -> dict:
+    """The install's policy, which checked() has already held to its registrar."""
+    inst, _ = install(box)
+    return json.loads(Path(inst["policy"]).read_text(encoding="utf-8"))
+
+
+def who_asks(voice: Path | None) -> str:
+    """The interviewer's name, from its card's file: riggs.prompt is Riggs."""
+    return voice.stem.replace("-", " ").title() if voice else "The interviewer"
+
+
+def memoir_of(held: dict):
+    return load(held["memoir"].folder / "memoir.py", "willow_memoir")
+
+
+def their_list(folder: Path, given: str | None, house: Path | None) -> tuple[Path | None, str]:  # fmt: skip
+    """The narrator's questions, in their folder: copied the first time from
+    --questions or the policy's own; never written over by another list."""
+    mine = folder / LIST
+    if mine.is_file():
+        if given and Path(given).resolve() != mine.resolve():
+            return (
+                None,
+                f"{mine} is this narrator's list already; it is never written over",
+            )
+        return mine, ""
+    src = Path(given) if given else house
+    if src is None:
+        return None, "the policy gives no questions: name a list with --questions"
+    try:
+        text = src.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        return None, f"the questions could not be read: {type(e).__name__}"
+    mine.write_text(text, encoding="utf-8")
+    print(f"(their questions: {mine}, from {src.name})")
+    return mine, ""
+
+
+def near(box: Path, said: str) -> list[dict]:
+    """The archive's passages near what they said, a sentence at a time,
+    through privacy as `ask` serves them: what the interviewer is shown."""
+    out: list[dict] = []
+    for sentence in re.split(r"[.!?\n]+", said):
+        if len(out) == PASSAGES or not sentence.strip():
+            continue
+        doc = read(box, sentence)
+        for s in doc.get("served", []):
+            if s["where"] not in {x["where"] for x in out}:
+                out.append(s)
+                break
+    return out
+
+
+def drafted(reply: str) -> str:
+    """The question in a reply: its first sentence ending in a question
+    mark, or "" when it asks nothing (or rambles past LONGEST)."""
+    for m in re.finditer(r"[^.!?\n]*\?", reply):
+        q = m.group(0).strip().strip("\"'*-– ").strip()
+        if q.endswith("?") and len(q) > 1:
+            return q if len(q) <= LONGEST else ""
+    return ""
+
+
+def tiers(o: dict, held: dict, weights: Path | None):
+    """Each model the interviewer may ask, in order: (name, ask(chat) -> reply), or
+    (name, why not). This process first, then a server on this machine,
+    then the cloud, only when the person names it for this answer."""
+    if weights is not None:
+        ip = load(held["in-process"].folder / "in_process.py", "willow_in_process")
+        try:
+            model = ip.load(weights)
+            yield "in this process", lambda chat: ip.answer(model, chat)
+        except ImportError:
+            yield "in this process", "llama-cpp-python isn't installed here"
+    if "local-model" in held:
+        lm = load(held["local-model"].folder / "local_model.py", "willow_local_model")
+        urls = [o["--local"]] if o.get("--local") else []
+        for _, url in lm.known(urls):
+            offered = lm.models(url)
+            if offered:
+                yield (f"a model server on this machine ({url}, {offered[0]})",
+                       lambda chat, u=url, m=offered[0]: lm.oc.ask_model(u, m, chat))  # fmt: skip
+                break
+        else:
+            yield "a model server on this machine", "no local model server is running"
+    else:
+        yield "a model server on this machine", "local-model isn't in this install"
+    if o.get("--cloud"):
+        oc = load(held["openai-compatible"].folder / "openai_compatible.py",
+                  "willow_openai_compatible")  # fmt: skip
+        yield (f"the cloud ({o['--cloud']}, {o['--model']})",
+               lambda chat: oc.ask_model(o["--cloud"], o["--model"], chat))  # fmt: skip
+    else:
+        yield "the cloud", ("not asked: name it for this answer with --cloud URL "
+                            "--model NAME (your words go with it)")  # fmt: skip
+
+
+def follow_up(o: dict, box: Path, held: dict, voice, weights, asked: str,
+              said: str, folder: Path, job: str) -> int:  # fmt: skip
+    """One follow-up from the interviewer to what they said, kept in their
+    folder to wait on the person: never put in their list but by `keep`."""
+    shown = near(box, said)
+    lines = [f"[{n}] {s['where']}: {' '.join(s['text'].split())[:300]}"
+             for n, s in enumerate(shown, 1)]  # fmt: skip
+    system = (Path(voice).read_text(encoding="utf-8") + "\n\n" if voice else "") + job
+    user = (f"They were asked: {asked}\nThey said: {said}\n\n"
+            + ("The archive holds, near what they said:\n" + "\n".join(lines)
+               if lines else "The archive holds nothing near what they said."))  # fmt: skip
+    chat = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    for name, ask in tiers(o, held, weights):
+        print(f"## {name}")
+        if isinstance(ask, str):
+            print(ask)
+            continue
+        try:
+            reply = ask(chat)
+        except (OSError, ValueError, KeyError, IndexError, TypeError) as e:
+            print(f"didn't answer: {type(e).__name__}")
+            continue
+        q = drafted(reply or "")
+        if not q:
+            print(
+                f"{who_asks(voice)} asked nothing this time; memoir's own list goes on"
+            )
+            return ESCALATE
+        (folder / WAITING).write_text(json.dumps(
+            {"follows": asked, "asks": q, "by": name, "who": who_asks(voice)}, ensure_ascii=False, indent=1
+        ) + "\n", encoding="utf-8")  # fmt: skip
+        b, f = shlex.quote(str(o["--box"])), shlex.quote(str(folder))
+        print(f"{who_asks(voice)} would ask next: {q}")
+        print(f"keep it: runtime.py interview keep --box {b} --to {f} "
+              "[--text 'in your own words']")  # fmt: skip
+        print(f"or let it go: runtime.py interview drop --box {b} --to {f}")
+        return ALIVE
+    return ESCALATE
+
+
+def do_interview(act: str, o: dict) -> int:
+    """memoir's interview of one narrator, in their folder, with the policy's
+    voice: ask, answer (and it drafts one follow-up), skip, keep or drop it."""
+    if act in ("answer",):
+        got = prepared(o)
+        if isinstance(got, int):
+            return got
+        box, held, voice, weights = got
+    else:
+        box = Path(o["--box"]).resolve()
+        held, why = checked(box)
+        if why:
+            return refuse(why)
+    if "memoir" not in held:
+        return refuse("memoir isn't in this install")
+    folder = Path(o["--to"]).resolve()
+    if not folder.is_dir():
+        return refuse(f"{folder} is not a folder")
+    house = policy_of(box).get("house", {})
+    mine, why = their_list(
+        folder, o.get("--questions"), house_file(box, policy_of(box), "questions")
+    )
+    if why:
+        return refuse(why)
+    script = held["memoir"].folder / "memoir.py"
+    talk = ["--to", folder, "--questions", mine]
+    if act == "ask":
+        every = ["--every", o["--every"]] if "--every" in o else []
+        return tier("memoir", run(script, "ask", *talk, "--box", box, *every))
+    if act == "skip":
+        return tier("memoir", run(script, "skip", *talk))
+    memoir = memoir_of(held)
+    qs, why = memoir.questions(mine.read_text(encoding="utf-8"))
+    if why:
+        return refuse(f"{mine.name}: {why}")
+    if act == "answer":
+        i = memoir.next_one(qs, memoir.kept(folder))
+        code = tier("memoir", run(script, "answer", *talk, "--text", o["--text"]))
+        if code != ALIVE:
+            return code
+        return follow_up(o, box, held, voice, weights, qs[i][0], o["--text"].strip(),
+                         folder, house.get("interviewer", INTERVIEW))  # fmt: skip
+    waiting = folder / WAITING
+    if not waiting.is_file():
+        return refuse("no question waits for this narrator")
+    draft = json.loads(waiting.read_text(encoding="utf-8"))
+    if act == "drop":
+        waiting.unlink()
+        print(f"let go: {draft['asks']}")
+        return ALIVE
+    q = " ".join((o.get("--text") or draft["asks"]).split())
+    lines = mine.read_text(encoding="utf-8").splitlines()
+
+    def asks(line: str) -> str:
+        s = line.strip()
+        if not s or s.startswith("#"):
+            return ""
+        return s[len(memoir.THEN) :].strip() if s.lower().startswith(memoir.THEN) else s
+
+    at = next((n for n, ln in enumerate(lines) if asks(ln) == draft["follows"]), None)
+    if at is None:
+        return refuse(f"{mine.name} no longer holds: {draft['follows']}")
+    asker = draft.get("who", "The interviewer")
+    who = (
+        f"{asker} asked it"
+        if q == draft["asks"]
+        else f"{asker} asked it; you put it in your words"
+    )
+    new = [*lines[: at + 1], f"# {who}, kept {time.strftime('%Y-%m-%d')}",
+           f"{memoir.THEN} {q}", *lines[at + 1 :]]  # fmt: skip
+    _, why = memoir.questions("\n".join(new))
+    if why:
+        return refuse(why)
+    mine.write_text("\n".join(new) + "\n", encoding="utf-8")
+    waiting.unlink()
+    print(f"kept, to be asked next: {q}")
+    return ALIVE
+
+
+# ── backup ───────────────────────────────────────────────────────────────────
+#: what the runtime keeps beside the box that a backup takes: never the
+#: index (made again from the pile) and never a secret
+KEPT = ("install.json", "brought-in.json", "weights.json")
+
+
+def do_backup(box: Path, to: Path) -> int:
+    """Willow's backup of the box, and a zip of what is kept beside it, each
+    checked before it is kept (Model-Context-Provider's runtime.backup)."""
+    held, why = checked(box)
+    if why:
+        return refuse(why)
+    if not to.is_dir():
+        return refuse(f"{to} is not a folder")
+    inst, _ = install(box)
+    if inst.get("id") and to.resolve() == Path(inst["id"]).parent:
         return refuse(
-            "usage: runtime.py start|bring|ask|run|suggest|receive ... (see the docstring)"
+            f"{to} is where your share identity is; keep the backup elsewhere"
         )
+    if "backup" not in held:
+        return refuse("backup isn't in this install")
+    got = run(held["backup"].folder / "backup.py", "--box", box, "--to", to.resolve())
+    if got.returncode != ALIVE:
+        return refuse((got.stderr or got.stdout).strip())
+    made = re.search(r"willow-backup-\S+\.zip", got.stdout)
+    zip_to = to / time.strftime("osier-runtime-%Y%m%d-%H%M%S.zip", time.gmtime())
+    if zip_to.exists():
+        return refuse(f"{zip_to} is there already; never written over")
+    files = [beside(box) / n for n in KEPT if (beside(box) / n).is_file()]
+    with zipfile.ZipFile(zip_to, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in files:
+            z.write(f, f.name)
+    with zipfile.ZipFile(zip_to) as z:
+        same = sorted(z.namelist()) == sorted(f.name for f in files) and all(
+            z.read(f.name) == f.read_bytes() for f in files
+        )
+    if not same:
+        zip_to.unlink()
+        return refuse("the runtime's copy didn't check out; deleted")
+    print(f"the box: {made.group(0) if made else got.stdout.strip()}")
+    print(f"beside it: {zip_to.name} ({', '.join(f.name for f in files)})")
+    print("neither holds your seal key or your share identity: keep those apart")
+    return ALIVE
+
+
+# ── provider ─────────────────────────────────────────────────────────────────
+def provider_root() -> Path:
+    """Where Model-Context-Provider's git is: PROVIDER, else a sibling."""
+    return Path(os.environ.get("PROVIDER", HERE.parent / "Model-Context-Provider"))
+
+
+def provider_problem(root: Path) -> str | None:
+    """Why the provider at ROOT isn't the pinned one, or None: its git must
+    have the pinned commit, and its tracked files be that commit's."""
+    try:
+        commit = json.loads(PROVIDER_PIN.read_text(encoding="utf-8"))["commit"]
+    except (OSError, ValueError, KeyError):
+        return f"no provider pin at {PROVIDER_PIN}"
+    if not (root / "runtime.py").is_file():
+        return f"{root} isn't Model-Context-Provider: set PROVIDER to its git"
+    for args in (
+        ["cat-file", "-e", f"{commit}^{{commit}}"],
+        ["diff", "--quiet", commit, "--"],
+    ):
+        got = subprocess.run(["git", "-C", str(root), *args], capture_output=True,
+                             text=True, check=False)  # fmt: skip
+        if got.returncode != 0:
+            return f"{root} isn't the provider at its pin, {commit[:12]}"
+    return None
+
+
+def do_provider(box: Path) -> int:
+    held, why = checked(box)
+    if why:
+        return refuse(why)
+    root = provider_root()
+    why = provider_problem(root)
+    if why:
+        return refuse(why)
+    env = {**os.environ, "WILLOW": str(willow_pin.source())}
+    got = subprocess.run([sys.executable, str(root / "set_up.py"), "--box", str(box)],
+                         capture_output=True, text=True, stdin=subprocess.DEVNULL,
+                         cwd=root, env=env, check=False)  # fmt: skip
+    sys.stdout.write(got.stdout)
+    sys.stderr.write(got.stderr)
+    print(f"\nYour seal page, started by you, never by an assistant:\n"
+          f"    WILLOW={env['WILLOW']} {sys.executable} {root / 'seal_page.py'} --box {box}")  # fmt: skip
+    return got.returncode
+
+
+def main(argv: list[str]) -> int:
+    verbs = ("start", "bring", "ask", "suggest", "interview", "receive", "run",
+             "backup", "provider", "refresh")  # fmt: skip
+    if not argv or argv[0] not in verbs:
+        return refuse(f"usage: runtime.py {'|'.join(verbs)} ... (see the docstring)")
     off = willow_pin.problems(WILLOW)
     if off:
         return refuse(
             f"Willow isn't the pinned one ({off[0]}); python willow_pin.py check"
         )
     verb, rest = argv[0], argv[1:]
+    if verb == "backup":
+        if len(rest) != 4 or rest[0] != "--box" or rest[2] != "--to":
+            return refuse("usage: runtime.py backup --box BOX --to FOLDER")
+        return do_backup(Path(rest[1]).resolve(), Path(rest[3]))
+    if verb == "refresh":
+        if len(rest) != 2 or rest[0] != "--box":
+            return refuse("usage: runtime.py refresh --box BOX")
+        return do_refresh(Path(rest[1]).resolve())
+    if verb == "provider":
+        if len(rest) != 2 or rest[0] != "--box":
+            return refuse("usage: runtime.py provider --box BOX")
+        return do_provider(Path(rest[1]).resolve())
     if verb == "ask":
         if len(rest) < 3 or rest[0] != "--box":
             return refuse("usage: runtime.py ask --box BOX QUESTION...")
@@ -698,20 +1371,51 @@ def main(argv: list[str]) -> int:
             return refuse("usage: runtime.py run --box BOX NAME [ARGS...]")
         return do_run(Path(rest[1]).resolve(), rest[2], rest[3:])
     if verb == "suggest":
-        need = {"--box", "--policy", "--registrar", "--weights"}
+        flags = {"--box", "--policy", "--registrar", "--weights", "--local",
+                 "--cloud", "--model", "--voice"}  # fmt: skip
         o, i = {}, 0
-        while i + 1 < len(rest) and rest[i] in need:
+        while i + 1 < len(rest) and rest[i] in flags and rest[i] not in o:
             o[rest[i]], i = rest[i + 1], i + 2
-        missing = sorted(need - o.keys())
-        if missing or i >= len(rest):
-            return refuse(f"suggest needs {missing[0] if missing else 'a question'}")
+        if "--box" not in o or i >= len(rest):
+            return refuse(f"suggest needs {'a question' if '--box' in o else '--box'}")
+        if ("--policy" in o) != ("--registrar" in o):
+            return refuse("suggest takes --policy and --registrar together, or neither")
+        if ("--cloud" in o) != ("--model" in o):
+            return refuse("--cloud names its --model, and --model its --cloud")
         o["question"] = " ".join(rest[i:])
         return do_suggest(o)
+    if verb == "interview":
+        acts = {"ask": {"--questions", "--every"}, "skip": {"--questions"},
+                "answer": {"--text", "--questions", "--policy", "--registrar",
+                           "--weights", "--local", "--cloud", "--model", "--voice"},
+                "keep": {"--text"}, "drop": set()}  # fmt: skip
+        act = rest[0] if rest else ""
+        if act not in acts:
+            return refuse(f"usage: runtime.py interview {'|'.join(acts)} --box BOX "
+                          "--to FOLDER ... (see the docstring)")  # fmt: skip
+        o, i = {}, 1
+        while i < len(rest):
+            if rest[i] not in acts[act] | {"--box", "--to"} or rest[i] in o:
+                return refuse(f"interview {act} takes no {rest[i]}")
+            if i + 1 >= len(rest):
+                return refuse(f"{rest[i]} needs a value")
+            o[rest[i]], i = rest[i + 1], i + 2
+        need = {"--box", "--to"} | ({"--text"} if act == "answer" else set())
+        missing = sorted(need - set(o))
+        if missing:
+            return refuse(f"interview {act} needs {missing[0]}")
+        if ("--policy" in o) != ("--registrar" in o):
+            return refuse(
+                "interview takes --policy and --registrar together, or neither"
+            )
+        if ("--cloud" in o) != ("--model" in o):
+            return refuse("--cloud names its --model, and --model its --cloud")
+        return do_interview(act, o)
     if verb == "receive":
         need, may = {"--box", "--package"}, {"--registry"}
     elif verb == "start":
         need = {"--box", "--policy", "--registrar", "--key"}
-        may = {"--pile", "--from", "--words", "--registry"}
+        may = {"--pile", "--from", "--words", "--registry", "--archive"}
     else:
         need = {"--box", "--reader", "--as", "--from"}
         may = {"--policy", "--registrar", "--option"}
