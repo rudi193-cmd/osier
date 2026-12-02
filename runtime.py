@@ -61,8 +61,9 @@ archive `start` was given, into a folder beside the box, and only when
 every step held, and something was found, is it swapped in for
 `PILE/INTO/`, the index brought current after. A refresh that fails, or
 whose steps all found nothing, leaves the mirror as it was. It says
-how many files came in new, changed and went; 0 when any did, 42 when the
-mirror is as it was, 2 refused.
+how many of the files the box reads came in new, changed and went (a
+reader's own hidden files beside them are compared, not counted); 0 when
+anything moved, 42 when the mirror is as it was, 2 refused.
 
 `start` also makes the person's `share` identity beside the box
 (`BOX-id`; never the seal key), when the base holds `share`, and prints its
@@ -662,9 +663,10 @@ def do_refresh(box: Path) -> int:
         shutil.move(str(old), str(into))
         return refuse(f"the new mirror couldn't go in ({e}); the mirror is as it was")
     shutil.rmtree(old)
-    fresh = sum(1 for f in now if f not in was)
-    moved = sum(1 for f in now if f in was and was[f] != now[f])
-    gone = sum(1 for f in was if f not in now)
+    seen = [f for f in {*was, *now} if not any(x.startswith(".") for x in f.split("/"))]
+    fresh = sum(1 for f in seen if f not in was)  # a reader's own .places and
+    moved = sum(1 for f in seen if f in was and f in now and was[f] != now[f])
+    gone = sum(1 for f in seen if f not in now)  # such aren't counted, only compared
     print(f"{pol['org']}'s archive mirrored again into {into}: "
           f"{fresh} new, {moved} changed, {gone} gone")  # fmt: skip
     print(f"  index: {keep_index(box)}")

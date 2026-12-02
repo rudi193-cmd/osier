@@ -447,6 +447,14 @@ def do_policy(o: dict) -> int:
         if st[0] not in req:
             return refuse(f"the mirror runs {st[0]}, which isn't in the base; "
                           "what start runs, every install has")  # fmt: skip
+    for parts, by in (
+        (("voice",), "persona-card"),
+        (("interviewer", "questions"), "memoir"),
+    ):
+        said = [x for x in parts if x in house]
+        if said and by not in req and by not in allow:  # a part no install could use
+            return refuse(f"the house says its {said[0]}, but {by}, which uses it, "
+                          "is neither in the base nor allowed")  # fmt: skip
     for n in req:
         if cards[n].needs:
             return refuse(f"{n} needs {cards[n].needs}; the base needs nothing "

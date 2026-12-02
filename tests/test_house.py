@@ -94,10 +94,14 @@ def test_a_house_is_refused_for_what_it_may_not_say(tmp_path):
         ({"mirror": {**mirror, "needs": ["/etc"]}}, "files inside the archive"),
         ({"mirror": {**mirror, "steps": [["gather", "{home}/x"]]}}, "names {home}"),
         ({"mirror": {**mirror, "steps": [["web-pages", "mirror"]]}}, "isn't in the base"),
+        ({"base": "memoir"}, "its interviewer, but memoir"),
+        ({"base": "persona-card"}, "its voice, but persona-card"),
     ):  # fmt: skip
         d = tmp_path / str(len(list(tmp_path.iterdir())))
         base = make_house(d)
         doc = json.loads(base.read_text())
+        if "base" in change:  # the add-on that uses a part, taken out of the base
+            doc["base"].pop(change.pop("base"))
         doc["house"] = {**doc["house"], **change}
         base.write_text(json.dumps(doc))
         got = policy(tmp_path, base)

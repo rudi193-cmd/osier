@@ -11,7 +11,13 @@
   mirror is made beside the box and swapped in only when every step held
   and something was found; it says how many files came new, changed and
   went (0), or that nothing moved (42). An archive's `needs` may name a
-  file as well as a folder.
+  file as well as a folder. Only the files the box reads are counted; a
+  reader's own hidden files beside them (markdown's `.places/`) are
+  compared, not counted.
+- **A house part no install could use is refused** (2026-12-02): a voice
+  when `persona-card` is neither in the base nor allowed, an interviewer or
+  questions when `memoir` isn't. A house that takes no interviews (the
+  Intake Desk's, whose desk is the only way in) leaves all three out.
 - **house_check.py** (2026-12-02): the check a house folder kept elsewhere
   is held to, by its `osier.pin.json`.
 - **From NASA's runtime, made general** (2026-12-02): `suggest` local first,
