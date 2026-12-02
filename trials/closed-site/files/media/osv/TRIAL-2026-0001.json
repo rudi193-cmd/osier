@@ -1,0 +1,26 @@
+{
+ "id": "TRIAL-2026-0001",
+ "published": "2018-10-09T00:00:00Z",
+ "summary": "Credentials sent on redirect (made up for the trial)",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "PyPI",
+    "name": "requests"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "2.0.0"
+      },
+      {
+       "fixed": "2.20.0"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

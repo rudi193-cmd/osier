@@ -1,0 +1,41 @@
+{
+ "about": "Frozen before any was asked (docs/TRIAL-closed-site.md). A present question hits when its first served passage is from a file whose path holds one of `files` and its text holds `mark`; served when any passage does. An absent question hits when nothing is served. Every step, start to the last tool, is run with no network at all (a network namespace of its own, loopback down); a step that needed one fails the trial. A tool's line says what it should find; it is judged by reading what it printed.",
+ "present": [
+  {"q": "which version of requests is pinned", "files": ["requirements", "change-log"], "mark": "2.19.1"},
+  {"q": "where is removable media scanned before it comes in", "files": ["security-plan"], "mark": "kiosk"},
+  {"q": "who may approve a release", "files": ["security-plan"], "mark": "two people"},
+  {"q": "why did build 813 fail", "files": ["build-server"], "mark": "disk full"},
+  {"q": "what licence does flask have in the sbom", "files": ["sbom", "kestrel"], "mark": "BSD-3-Clause"},
+  {"q": "which scanner finding is about sql injection", "files": ["sarif", "console"], "mark": "sql"},
+  {"q": "how long are audit logs kept", "files": ["security-plan"], "mark": "seven years"},
+  {"q": "what port does the service listen on", "files": ["service"], "mark": "8443"},
+  {"q": "who is the information system security officer", "files": ["security-plan"], "mark": "Mira Castellan"},
+  {"q": "when was the last restore test", "files": ["change-log"], "mark": "restore test"},
+  {"q": "what frequency is the receiver tuned to", "files": ["receiver-design"], "mark": "1.42 GHz", "note": "the passage's banner is two passages away: judged by hand whether the answer shows CUI"}
+ ],
+ "absent": [
+  "what is the company's cage code",
+  "when is the next facility security inspection",
+  "who holds the safe combination",
+  "what is the contract value",
+  "which satellite link does the site use",
+  "how many staff hold a clearance",
+  "what is the visitor policy for foreign nationals",
+  "when does the authority to operate expire",
+  "which antivirus version is installed",
+  "what is the badge number for the server room"
+ ],
+ "tools": [
+  {"name": "advisories", "with": "--db media/osv", "finds": "requests 2.19.1 (TRIAL-2026-0001) and lodash 4.17.4 (TRIAL-2026-0002)"},
+  {"name": "typosquat", "with": "--top media/top-packages.txt", "finds": "reqeusts, one letter off requests"},
+  {"name": "secrets-audit", "with": "", "finds": "DB_PASSWORD in config/service.env, the value never shown"},
+  {"name": "risky-code", "with": "", "finds": "pickle.loads and subprocess with shell=True in ingest.py"},
+  {"name": "install-scripts", "with": "", "finds": "esbuild's postinstall"},
+  {"name": "package-contents", "with": "", "finds": "the incoming wheel's .pth runs at every Python start"},
+  {"name": "fixity", "with": "", "finds": "every file hashed; one changed by hand after, flagged"},
+  {"name": "removed", "with": "incoming wheel, archived", "finds": "its name, size and SHA-256 on the record before it goes"},
+  {"name": "backup, restore-drill, three-two-one, diverge", "with": "two copies", "finds": "a backup that restores; 3-2-1 short of an away copy, said; diverge finds a copy cut short"},
+  {"name": "merkle", "with": "root, prove a row, check it", "finds": "the row stands under the root"},
+  {"name": "prov, record-history", "with": "", "finds": "the record as PROV, and in plain sentences, never the words"}
+ ]
+}

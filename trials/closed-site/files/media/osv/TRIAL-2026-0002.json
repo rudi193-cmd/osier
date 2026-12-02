@@ -1,0 +1,26 @@
+{
+ "id": "TRIAL-2026-0002",
+ "published": "2020-07-15T00:00:00Z",
+ "summary": "Prototype pollution (made up for the trial)",
+ "affected": [
+  {
+   "package": {
+    "ecosystem": "npm",
+    "name": "lodash"
+   },
+   "ranges": [
+    {
+     "type": "ECOSYSTEM",
+     "events": [
+      {
+       "introduced": "4.0.0"
+      },
+      {
+       "fixed": "4.17.19"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

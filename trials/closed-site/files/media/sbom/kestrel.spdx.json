@@ -1,0 +1,26 @@
+{
+ "spdxVersion": "SPDX-2.3",
+ "dataLicense": "CC0-1.0",
+ "SPDXID": "SPDXRef-DOCUMENT",
+ "name": "kestrel-console",
+ "packages": [
+  {
+   "SPDXID": "SPDXRef-flask",
+   "name": "flask",
+   "versionInfo": "2.0.1",
+   "licenseConcluded": "BSD-3-Clause"
+  },
+  {
+   "SPDXID": "SPDXRef-requests",
+   "name": "requests",
+   "versionInfo": "2.19.1",
+   "licenseConcluded": "Apache-2.0"
+  },
+  {
+   "SPDXID": "SPDXRef-lodash",
+   "name": "lodash",
+   "versionInfo": "4.17.4",
+   "licenseConcluded": "MIT"
+  }
+ ]
+}

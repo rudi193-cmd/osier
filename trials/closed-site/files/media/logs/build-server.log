@@ -1,0 +1,6 @@
+2026-02-26T08:00:01Z INFO build 812 started
+2026-02-26T08:04:37Z INFO build 812 passed
+2026-02-27T08:00:02Z INFO build 813 started
+2026-02-27T08:03:10Z ERROR build 813 failed: disk full on /var/build
+2026-02-28T08:00:01Z INFO build 814 started
+2026-02-28T08:05:02Z INFO build 814 passed

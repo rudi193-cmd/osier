@@ -59,6 +59,23 @@ trials/medical-practice/files/policies/chaperone-policy.md made up: a file of Fe
 trials/medical-practice/files/policies/infection-control.md made up: a file of Fernhill Family Practice's, for the medical practice trial
 trials/medical-practice/files/rota/march-rota.csv made up: a file of Fernhill Family Practice's, for the medical practice trial
 trials/medical-practice/files/staff/registrations.csv made up: a file of Fernhill Family Practice's, for the medical practice trial
+trials/closed-site/questions.json       the closed site trial's questions, hit rule, no-network rule and tools, frozen before any was asked
+trials/closed-site/files/drive/config/service.env made up: Kestrel Systems' drive, for the closed site trial
+trials/closed-site/files/drive/docs/change-log.md made up: Kestrel Systems' drive, for the closed site trial
+trials/closed-site/files/drive/docs/receiver-design.md made up: Kestrel Systems' drive, for the closed site trial
+trials/closed-site/files/drive/docs/security-plan.md made up: Kestrel Systems' drive, for the closed site trial
+trials/closed-site/files/drive/incoming/telemetry_helpers-0.3-py3-none-any.whl made up: Kestrel Systems' drive, for the closed site trial
+trials/closed-site/files/drive/project/requirements.txt made up: Kestrel Systems' drive, for the closed site trial
+trials/closed-site/files/drive/project/web/node_modules/esbuild/package.json made up: Kestrel Systems' drive, for the closed site trial
+trials/closed-site/files/drive/project/web/node_modules/lodash/package.json made up: Kestrel Systems' drive, for the closed site trial
+trials/closed-site/files/drive/project/web/package-lock.json made up: Kestrel Systems' drive, for the closed site trial
+trials/closed-site/files/drive/src/telemetry/ingest.py made up: Kestrel Systems' drive, for the closed site trial
+trials/closed-site/files/media/logs/build-server.log made up: Kestrel Systems' carried-in media, for the closed site trial
+trials/closed-site/files/media/osv/TRIAL-2026-0001.json made up: Kestrel Systems' carried-in media, for the closed site trial
+trials/closed-site/files/media/osv/TRIAL-2026-0002.json made up: Kestrel Systems' carried-in media, for the closed site trial
+trials/closed-site/files/media/sbom/kestrel.spdx.json made up: Kestrel Systems' carried-in media, for the closed site trial
+trials/closed-site/files/media/scans/console.sarif made up: Kestrel Systems' carried-in media, for the closed site trial
+trials/closed-site/files/media/top-packages.txt made up: Kestrel Systems' carried-in media, for the closed site trial
 docs/OPEN.md                      what isn't done, and what waits on Willow
 docs/TRIAL-software-company.md    the software company example run end to end on Willow's own repo
 docs/TRIAL-law-firm.md            the law firm example run on a made-up firm's files, its questions frozen first

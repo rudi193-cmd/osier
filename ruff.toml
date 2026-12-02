@@ -2,6 +2,9 @@
 # here is linted for 3.9, under the same rules as Willow's own ruff.toml.
 target-version = "py39"
 line-length = 88
+# A trial's files are its evidence, frozen as written before any question
+# was asked (the closed site's holds risky code on purpose): never rewritten.
+extend-exclude = ["trials/*/files"]
 
 [lint]
 # FA102: an `int | None` annotation 3.9 reads only after

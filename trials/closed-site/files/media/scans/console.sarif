@@ -1,0 +1,41 @@
+{
+ "version": "2.1.0",
+ "runs": [
+  {
+   "tool": {
+    "driver": {
+     "name": "trial-scanner",
+     "rules": [
+      {
+       "id": "py.sql-injection",
+       "shortDescription": {
+        "text": "SQL built from user input"
+       }
+      }
+     ]
+    }
+   },
+   "results": [
+    {
+     "ruleId": "py.sql-injection",
+     "level": "error",
+     "message": {
+      "text": "SQL query built by string concatenation from a request parameter"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/console/search.py"
+        },
+        "region": {
+         "startLine": 41
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+PyPI requests
+PyPI flask
+npm lodash
+npm esbuild
