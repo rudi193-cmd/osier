@@ -18,14 +18,17 @@ installing it is the admin's job.
 | Example | For | Base adds | A person may add |
 |---|---|---|---|
 | [accounting](accounting.json) | A bookkeeping or accounting practice | bank, amounts, invoices, budget, subscriptions, contradictions, pair-drift, csv-rows, hours, renewals | sheets, orders, mileage |
-| [broker-dealer](broker-dealer.json) | A broker-dealer or investment adviser under SEC and FINRA rules | clauses, amounts, contradictions, who-said, fixity, removed, backup, restore-drill, three-two-one, export-answers, record-history, csv-rows | chats, sms, linkedin, pair-drift, noised-count |
+| [broker-dealer](broker-dealer.json) | A broker-dealer or investment adviser under SEC and FINRA rules | clauses, amounts, contradictions, who-said, fixity, removed, backup, restore-drill, three-two-one, export-answers, record-history, csv-rows | chats, sms, linkedin, pair-drift, noised-count, market-calls |
 | [closed-site](closed-site.json) | A defence contractor or any air-gapped site | fixity, removed, backup, restore-drill, three-two-one, diverge, merkle, prov, record-history, logs, lockfiles, sbom, advisories, licenses, secrets-audit, sarif, risky-code, typosquat, package-contents, install-scripts | outdated, unpinned, manifests, wasm, format-rot |
 | [construction](construction.json) | A builder or trades contractor | clauses, amounts, invoices, hours, mileage, renewals, warranties, timeline, who-said, csv-rows | chats, sms, places, photos, sheets, ocr |
+| [game-store](game-store.json) | A game store, club or convention running organised play | rules, lines-veils, game-master, dice-tower, play-dice5e, play-odds, carry-sheet, game-canon, story-ideas | discord, table, exhaustion, play-dice |
+| [game-studio](game-studio.json) | A game studio or tabletop publisher | rules, play-odds, game-canon, screenplay, subtitles, reading-level, a11y-check, git-history, build-logs, jira, quotes | play-dice5e, oracle-text, table, discord, musicxml |
 | [law-firm](law-firm.json) | A law firm or legal department | clauses, timeline, quotes, quote-check, misquote, claim-check, who-said, contradictions, first-mention, duplicates, scrub, removed | rtf, web-pages, warc, chats, sms, ocr, photos |
 | [medical-practice](medical-practice.json) | A small medical, dental or therapy practice | renewals, timeline, csv-rows, removed, fixity, backup, restore-drill, scrub | symptoms, pdf, ocr, translate |
-| [research-lab](research-lab.json) | A research group | zotero, bibtex, ris, latex, equations, jupyter, thesis, quotes, claim-check, fixity, ro-crate | notation, pdf, world-ids, fuzzy-dates, csv-rows |
+| [prize-draws](prize-draws.json) | A business running promotions, raffles or prize draws | rules, play-odds, dice-tower, removed, fixity, export-answers, record-history, csv-rows | forecasts, backup, restore-drill |
+| [research-lab](research-lab.json) | A research group | zotero, bibtex, ris, latex, equations, jupyter, thesis, quotes, claim-check, fixity, ro-crate | notation, pdf, world-ids, fuzzy-dates, csv-rows, forecasts |
 | [software-company](software-company.json) | A software company | jira, git-history, code-comments, markdown, build-logs, logs, lockfiles, sbom, sarif, licenses, advisories, secrets-audit, risky-code | gh-json, rst, asciidoc, jupyter, agent-transcript, agents-md-check, typosquat, outdated |
-| [training-provider](training-provider.json) | A school, a training provider, or a firm's own compliance training | syllabus, attendance, gradebook, lesson-time, reading-level, a11y-check, flashcards, play-quiz, print, renewals | subtitles, braille, translate, words-es, words-fr |
+| [training-provider](training-provider.json) | A school, a training provider, or a firm's own compliance training | syllabus, attendance, gradebook, lesson-time, reading-level, a11y-check, flashcards, play-quiz, print, renewals | subtitles, braille, translate, words-es, words-fr, daily-word |
 
 ## What to know before using one
 
@@ -36,6 +39,19 @@ installing it is the admin's job.
   for review. They read exports the firm already collected, and fetch nothing.
 - **closed-site**: advisories, typosquat and outdated match against
   databases carried in. Nothing is fetched.
+- **Game add-ons at work.** Most of them keep something honest on the
+  record. rules gives a sealed section back word for word. play-odds gives
+  exact chances. dice-tower is a roll nobody could foresee or redo.
+  game-master seals a ruling, and lines-veils keeps a table's limits.
+  game-studio, game-store and prize-draws are built on them. market-calls,
+  forecasts and daily-word also appear in broker-dealer, research-lab and
+  training-provider.
+- **prize-draws**: a die holds at most 1000 sides, so a draw from more
+  entries takes more than one die, and that scheme has to be written into the
+  official rules first. Whoever holds the die file can look inside before it
+  is out. It proves the draw wasn't seen or steered by anyone reading the
+  record, not by the person running it. This is not a gaming regulator's RNG
+  certification.
 - **software-company**: jira moves from the allowed list into the base. A
   name in an example's base leaves the allowed list.
 

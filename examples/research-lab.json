@@ -19,6 +19,7 @@
   "pdf": "Text out of PDFs; needs pypdf installed.",
   "world-ids": "Each file and passage given its Software Heritage ID and IPFS CID.",
   "fuzzy-dates": "Dates that admit doubt kept with their doubt, in EDTF.",
-  "csv-rows": "Data tables kept as CSV, a row at a time."
+  "csv-rows": "Data tables kept as CSV, a row at a time.",
+  "forecasts": "Predictions written before the result and settled by seal, with a Brier score: how well calibrated the group's expectations are."
  }
 }

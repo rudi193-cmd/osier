@@ -20,6 +20,7 @@
   "sms": "A phone's text-message backup, one dated line per message, for the same review.",
   "linkedin": "LinkedIn's export: messages and posts as dated lines, for social-media supervision.",
   "pair-drift": "Figures a summary says that its full text doesn't: a marketing piece against its source document.",
-  "noised-count": "A count noised before it is sealed and sent, so one person's number doesn't say what their folder holds; needs OpenDP."
+  "noised-count": "A count noised before it is sealed and sent, so one person's number doesn't say what their folder holds; needs OpenDP.",
+  "market-calls": "Research calls kept as wagers on the record ('SPY closes up on Friday'), settled later by seal, with the losers kept: an analyst's record, not just their wins."
  }
 }

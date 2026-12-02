@@ -1,0 +1,19 @@
+{
+ "about": "A business running promotions, raffles or prize draws: official rules that say the same thing to everyone, the odds stated exactly, and a draw nobody could see or steer before it happened.",
+ "extends": "../base.json",
+ "base": {
+  "rules": "The official rules sealed one section at a time, so what the rules say about eligibility or a prize is given back word for word.",
+  "play-odds": "The odds of winning stated as exact fractions, not rounded, for the rules to print.",
+  "dice-tower": "A draw committed by its hash before it is out, then revealed and checked: nobody can foresee, steer or redo it, and a draw dropped and never taken out is named by check.",
+  "removed": "An entry file deleted or archived written on the record first, its name, size and SHA-256, never its words.",
+  "fixity": "The entry files hashed again now and then, and one changed with no edit flagged: the entries drawn from are the entries received.",
+  "export-answers": "Approved answers and the question log as counts, as Markdown or CSV, for a regulator, an auditor or a complaint.",
+  "record-history": "The record in plain sentences: what was drawn when, and what was sealed.",
+  "csv-rows": "Entry lists kept as CSV, searchable a row at a time with the header kept."
+ },
+ "allow": {
+  "forecasts": "A prediction written before an outcome and settled by seal, for a contest decided by a call made in advance.",
+  "backup": "The record in one zip, checked before it is kept, never beside the key.",
+  "restore-drill": "A backup restored into scratch and verified there."
+ }
+}

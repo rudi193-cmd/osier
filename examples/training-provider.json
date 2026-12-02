@@ -18,6 +18,7 @@
   "braille": "Answers as braille-ready files for a display or embosser.",
   "translate": "An answer translated by a model on this machine, the original beside it, held until sealed.",
   "words-es": "Spanish common words, for Spanish-language materials.",
-  "words-fr": "French common words, for French-language materials."
+  "words-fr": "French common words, for French-language materials.",
+  "daily-word": "A five-letter word game drawn from the course's own words, a new one each day, the same for every learner."
  }
 }

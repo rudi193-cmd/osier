@@ -1,0 +1,24 @@
+{
+ "about": "A game studio or tabletop publisher: rules text, a world's canon, scripts and the odds under the design, kept so a player's question gets the exact rule and a designer's change meets what is already true.",
+ "extends": "../base.json",
+ "base": {
+  "rules": "The rulebook sealed one section at a time, so a support question about a rule gets back that exact section, word for word, and nothing else.",
+  "play-odds": "Exact odds, as fractions, for the game's dice and tables: what each outcome's chance really is, for balancing and for the numbers a rulebook prints.",
+  "game-canon": "What the world holds true, and a heads-up when a new line of lore meets it, with the lead's choice kept: replace it, keep both, take a yes back.",
+  "screenplay": "Cutscene and dialogue scripts in Fountain or Final Draft, searchable by scene, character and line.",
+  "subtitles": "Recorded playtests and voice sessions with transcripts (.vtt, .srt), each line cited by the moment to scrub to.",
+  "reading-level": "How hard a rules passage reads, so a rulebook can be pitched at its players.",
+  "a11y-check": "Rulebooks and manuals checked for screen-reader problems: images without descriptions, headings out of order.",
+  "git-history": "Commit messages and diffs as a dated pile: when did the jump height change.",
+  "build-logs": "Downloaded CI logs, each failing step a passage.",
+  "jira": "Jira's issue export, each bug, comment and status change as dated passages.",
+  "quotes": "Every quote in marketing or a manual checked against the design documents."
+ },
+ "allow": {
+  "play-dice5e": "Full tabletop dice notation rolled on the record, for playtests whose rolls are checked afterwards.",
+  "oracle-text": "Text written by a Tracery grammar, every branch picked by a seeded stream, so a generated line in QA can be made again exactly.",
+  "table": "One way to sit at any game on the record, so a designer, a bot or a tester plays the same seats.",
+  "discord": "The community's Discord data package as dated lines, by server and channel: what players reported, and when.",
+  "musicxml": "Scores as passages: titles, lyrics, tempo and markings."
+ }
+}
