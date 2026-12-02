@@ -144,3 +144,33 @@ Found reading Willow's cards on 2026-12-01; none built here.
   5 MB a member.
 - `privacy` and `pii-audit` miss names, addresses and diagnoses.
 - `kart` needs bubblewrap, which Ubuntu 24.04 holds behind AppArmor.
+
+## The forge and the examples' questions
+
+Found 2026-12-02 by `forge_check.py` over `examples/questions.json`. Waiting
+on the forge work in progress elsewhere, not built here. At Willow `main`,
+18 of the 56 questions reach their add-on. With the 45 words lines on
+Willow's `ccr-6c0068f2-8upbin` branch, 41 do. That branch is pushed, with no
+pull request yet.
+
+- **A card whose name has a hyphen** can't be named on the right of a words
+  line: the kernel splits a hyphen into two words, and a line it refuses
+  drops the whole list. The forge reached play-odds, lines-veils,
+  carry-sheet, quote-check and ci-why from no word, only as close guesses.
+  The forge read a list the kernel refused without saying so; that silence
+  is the forge's to look at too.
+- **Phrases a word can't carry:** "in date order" (timeline), "bill of
+  materials" (sbom), "screen reader" (a11y-check), "how sure we are"
+  (forecasts). These belong in the forge's phrase table (`NAMES` in
+  `adapters/deps/forge/suggest.py`).
+- **Words already taken:** "missed" means a search that found nothing, so
+  "who missed two sessions" never reaches attendance. "promised" names todo,
+  so a broker's promise to a client becomes a to-do list. "books and
+  records" reaches `books` (Kindle highlights). "against" in "statements
+  against the budget" reaches the pull-request card `against`.
+- **Questions that name nothing:** "draw a winner" (dice-tower), "when did we
+  change the retry limit" (git-history), "which files changed when nobody
+  edited them" (fixity).
+
+When the forge work lands, rerun `python forge_check.py --willow CHECKOUT`
+against it and fold these in.
