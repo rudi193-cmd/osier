@@ -1,7 +1,7 @@
 {
   "_what": "The Willow this was built on: its commit, and every file of what runs, by SHA-256. willow_pin.py refuses a checkout whose files differ; repin is the one way to move it.",
   "willow": "https://github.com/willow-memory/Willow",
-  "commit": "647d29323b1478469e90df935718c1fd6447373c",
+  "commit": "33ef12b6620f63398daba7c93bcc092806c48f9b",
   "add_ons": [
     "batch-ask",
     "index-cache",
@@ -13,9 +13,9 @@
   "deps": [],
   "files": {
     "kernel.py": "340bd0456ac2d9e76fec4f9a52d1968f0a2876a676b2f95cc4dea4a5344826db",
-    "adapters/stdlib/share/README.md": "f89c46927753b89e19c205fdad8c5bc80c96d080ef8b787136cb9f0eef94f625",
+    "adapters/stdlib/share/README.md": "210c7dc62152a5f757cf53dfb172b588238240ec27f69ac4833025d11069c22f",
     "adapters/stdlib/share/ed25519.py": "ca54a7ae5f6b7b003d6333b62db4e83704fb09088c93cab63739884212d4487e",
-    "adapters/stdlib/share/share.py": "08134908e7e6ce83e6c173a5fbe109032385398ad0d820e7e1ee8ada6c28208b",
+    "adapters/stdlib/share/share.py": "53da87c31b457d7d2b7929f36c5da37556eb12cb5e9d23bb81c1848263082a0a",
     "adapters/stdlib/batch-ask/README.md": "78f1b939dbc19be106a4203d9db5019e746b386a253a0a62a511b0b0858e0f6e",
     "adapters/stdlib/batch-ask/scan.py": "13c48568011c7792fb9502b31333d32b43913d781a4cae20d41c5bc13ec0a176",
     "adapters/stdlib/index-cache/README.md": "6673d802ceccc814d2f73a866057587d829d50bde9d08c0ce0055b8bce8ce599",
