@@ -428,3 +428,33 @@ def test_each_passage_says_the_question_words_it_lacks(org):
         run(KERNEL, "bite", "--box", org["box"], "does Harlow ship brass").stdout
     )
     assert [s["id"] for s in doc["served"]] == [s["id"] for s in slow["served"]]
+
+
+def test_a_document_run_makes_goes_through_privacy_too(tmp_path):
+    key = run(SHARE, "id", "--to", tmp_path / "it").stdout.split()[0]
+    pol = tmp_path / "policy.json"
+    run(HERE / "addons.py", "policy", "--to", pol, "--id", tmp_path / "it",
+        "--org", "Test", "--require", "timeline", "--now", TS)  # fmt: skip
+    (tmp_path / "files").mkdir()
+    (tmp_path / "files" / "2026-01-20-call.md").write_text(
+        "Henley rang from 555-201-3344 about the easement.\n"
+    )
+    box = tmp_path / "box"
+    got = run(HERE / "runtime.py", "start", "--box", box, "--policy", pol,
+              "--registrar", key, "--key", tmp_path / "key", "--pile", tmp_path / "files")  # fmt: skip
+    assert got.returncode == 0, got.stderr
+    assert "timeline" in got.stdout.split("one of:")[1]
+    made = tmp_path / "henley.md"
+    got = run(
+        HERE / "runtime.py", "run", "--box", box, "timeline", "--to", made, "Henley"
+    )
+    assert got.returncode == 0, got.stderr
+    text = made.read_text()
+    assert "Henley rang from [withheld: phone]" in text and "555-201-3344" not in text
+    assert f"withheld by privacy in {made}: 1 phone" in got.stderr
+    # what isn't a document is left as made, and said
+    other = tmp_path / "henley.json"
+    got = run(
+        HERE / "runtime.py", "run", "--box", box, "timeline", "--to", other, "Henley"
+    )
+    assert "isn't a document; left as made" in got.stderr

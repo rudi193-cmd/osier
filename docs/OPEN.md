@@ -184,6 +184,31 @@ See [TRIAL-software-company.md](TRIAL-software-company.md).
 - A question about something the files don't hold can still get passages
   that share half its words; see "The half rule", below.
 
+## The law firm trial
+
+Found 2026-12-02 (docs/TRIAL-law-firm.md); none built here.
+
+- **A matter is only its folder's name.** Every answer that rested on
+  "henley" or "okafor" did so through the passage's path. One box held all
+  three matters, and nothing keeps an Okafor question from a Henley
+  passage. This is the trial's evidence for the first item above.
+- **`bring` can't read a matter's own folder**, since that folder is inside
+  what the box reads; a Word file moved out to be brought lost its matter
+  from its path, and with it the conflicting fee. Labelling the bringing by
+  the matter (`--as henley`) brings it back. Whether `bring` should mirror
+  from inside the pile, for readers whose originals the kernel can't read
+  (a .docx), is a decision.
+- **Saved emails and calendar files are read raw** when they sit in the
+  pile, headers and `BEGIN:VEVENT` lines in the passages, for the same
+  reason `mail` and `calendar` can't be brought there.
+- **A draft and the evidence it quotes are one box.** quote-check and
+  misquote found the brief's quotes in the brief.
+- **"will" is a small word to the kernel**, so "when was the will signed"
+  asks only "signed". The kernel's list, and Willow's to weigh.
+- Willow's add-ons, each with its case in the trial: quotes across a line
+  break; contradictions missing the completion date and the fee; duplicates
+  between two drafts; coming-up missing a date written in prose.
+
 ## The half rule
 
 Measured 2026-12-02 on the software company trial box (17,443 passages):
@@ -251,7 +276,11 @@ words, with what each would touch:
   lacks field. Law firm, medical practice and closed site are where the
   caveats already sit (privacy missing names and diagnoses; no markings;
   FIPS). Each needs a pile that looks like its work and is made up, since
-  real case files and patient notes can't be used.
+  real case files and patient notes can't be used. *The law firm is done*
+  (2026-12-02, docs/TRIAL-law-firm.md): 11 of 11 answerable questions right
+  first, 5 of 10 unanswerable served something, and a made timeline that
+  skipped privacy, fixed. What it showed about matters is under "The law
+  firm trial" below. Medical practice and closed site are next.
 
 None is built here. The review's own word was that Osier points the right
 way but isn't yet what Willow makes possible for an organisation; these are

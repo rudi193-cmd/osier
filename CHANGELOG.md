@@ -24,6 +24,12 @@ org-willows, beside Willow at `d8e3bca`.
 - **Registry bindings for a time**: `add --until`, `renew`, and `who` and
   `list` saying *expired*, at the reader's time (`--now`), never the time a
   package claims.
+- **A trial on made-up files: the law firm** (docs/TRIAL-law-firm.md), its
+  questions frozen first (`trials/law-firm/`, scored by `tools/trial.py`).
+- **A document `run` makes goes through privacy**, rewritten where it lies
+  (a timeline is what gets sent on); a package, an index or a .docx is left
+  as made, and said. `start` lists the add-ons that make files as ones to
+  `run`.
 - **OPEN: four next moves from an outside read**: multi-party seals and
   matters, Model-Context-Provider as a governed door, registry claims that
   end and say what for, and trials of the law, medical and closed-site

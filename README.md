@@ -134,7 +134,8 @@ is made in 0.12 s.
   20,111 passages. No model is in it.
 - `run` runs any other add-on the install holds (todo, digest,
   secrets-audit, licenses, decisions…) by its card's command, checked as
-  `ask` is, with `--box` the install's and what it prints through privacy.
+  `ask` is, with `--box` the install's and what it prints through privacy;
+  a document it makes (a timeline, `--to`) goes through privacy too.
 - Each passage `ask` prints says what it `lacks`: the question's words it
   doesn't hold. The kernel serves a passage holding half the words, which
   on a broad folder is often the ordinary half; `lacks` says so, and

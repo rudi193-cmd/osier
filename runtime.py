@@ -85,7 +85,11 @@ first its card gives, from the pinned Willow; the person's ARGS follow it,
 and `--box` is the install's, put after the card's verb when it has one
 (`run --box BOX decisions chose ...`). A `--box` of the person's is
 refused. What it prints goes through privacy's scrub when the install holds
-privacy, the counts said after; its exit code is the add-on's.
+privacy, the counts said after; its exit code is the add-on's. So does a
+document it was told to make (`--to`, on a card that `writes: to`; a .md,
+.txt, .csv, .tsv or .html), rewritten where it lies: a timeline is what gets
+sent on. Anything else it makes (a signed package, an index, a .docx) would
+break if rewritten, so it is left as made and said so.
 
 Each passage `ask` prints carries **`lacks`**: the question's content words
 it doesn't hold, by the kernel's own matching and the box's words list. The
@@ -405,7 +409,7 @@ def do_start(o: dict) -> int:
         print(f"  python {me} bring --box {box} --reader {n} --as NAME --from FOLDER")
         print(f"      {n}: {held[n].line}")
     print(f"  python {me} ask --box {box} your question")
-    runs = sorted(n for n, c in held.items() if c.role in ("page", "tools"))
+    runs = sorted(n for n, c in held.items() if c.role in ("page", "tools", "makes"))
     if runs:
         print(f"  python {me} run --box {box} NAME   # one of: {', '.join(runs)}")
     print(
@@ -609,9 +613,43 @@ def do_run(box: Path, name: str, args: list[str]) -> int:
         if found:
             err += "withheld by privacy: " + ", ".join(
                 f"{n} {k}" for k, n in sorted(found.items())) + "\n"  # fmt: skip
+        for made in made_files(card, args):
+            err += scrubbed(privacy, made)
     sys.stdout.write(out)
     sys.stderr.write(err)
     return got.returncode
+
+
+def made_files(card, args: list[str]) -> list[Path]:
+    """The files an add-on whose card `writes: to` was told to write."""
+    if "to" not in [w.strip() for w in card.writes.split(",")]:
+        return []
+    return [Path(args[i + 1]) for i, a in enumerate(args[:-1]) if a == "--to"]
+
+
+DOCUMENTS = {".md", ".txt", ".csv", ".tsv", ".html", ".htm"}
+
+
+def scrubbed(privacy, made: Path) -> str:
+    """A document an add-on made, put through privacy where it lies, as what
+    prints is: a timeline or a digest is what gets sent on. Anything else it
+    wrote (share's signed package, an index, scrub's .docx) is left as made,
+    and said: scrubbing it would break it."""
+    if not made.is_file():
+        return ""
+    if made.suffix.lower() not in DOCUMENTS:
+        return f"privacy: {made} isn't a document; left as made, unread\n"
+    try:
+        text = made.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return f"privacy: {made} isn't UTF-8 text; left as made, unread\n"
+    found: dict = {}
+    clean = privacy.scrub(text, found)
+    if not found:
+        return ""
+    made.write_text(clean, encoding="utf-8")
+    return f"withheld by privacy in {made}: " + ", ".join(
+        f"{n} {k}" for k, n in sorted(found.items())) + "\n"  # fmt: skip
 
 
 def lacking(box: Path, question: str, doc: dict) -> dict:

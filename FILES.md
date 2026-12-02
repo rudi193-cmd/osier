@@ -48,6 +48,7 @@ trials/law-firm/files/okafor/deadlines.ics made up: a file of Harrow & Vale's, f
 trials/law-firm/files/okafor/deposition-of-Gareth-Pell.txt made up: a file of Harrow & Vale's, for the law firm trial
 docs/OPEN.md                      what isn't done, and what waits on Willow
 docs/TRIAL-software-company.md    the software company example run end to end on Willow's own repo
+docs/TRIAL-law-firm.md            the law firm example run on a made-up firm's files, its questions frozen first
 examples/README.md                the examples by kind of business, and what to know before using one
 examples/questions.json           each example's questions, and the add-on each should reach
 tests/test_addons.py              the catalog, the policy, local first, and adding by seal
