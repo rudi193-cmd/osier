@@ -200,3 +200,28 @@ def test_nothing_that_hands_words_to_a_model_and_a_base_that_installs_nothing(tm
         HERE / "addons.py", *base, "--to", tmp_path / "rg.json", "--allow", "ripgrep"
     )
     assert got.returncode == 0
+
+
+def test_local_first_is_the_default_and_the_admin_lets_one_through_with_a_reason(org):
+    tmp, why = org["tmp"], "our assistant runs on the site's own model server"
+    let = tmp / "let.json"
+    let.write_text(json.dumps({"let": {"claude-code": why}}))
+    argv = ["policy", "--id", org["idf"], "--org", "Test", "--now", TS, "--let", let]
+    got = run(HERE / "addons.py", *argv, "--to", tmp / "p1.json", "--allow", "mail")
+    assert got.returncode == 2 and "not allowed" in got.stderr  # let, but not allowed
+    got = run(
+        HERE / "addons.py", *argv, "--to", tmp / "p2.json", "--allow", "claude-code"
+    )
+    assert got.returncode == 0, got.stderr
+    let.write_text(json.dumps({"let": {"mail": why}}))
+    got = run(HERE / "addons.py", *argv, "--to", tmp / "p3.json", "--allow", "mail")
+    assert got.returncode == 2 and "needs no --let" in got.stderr
+    let.write_text(json.dumps({"let": {"claude-code": " "}}))
+    got = run(
+        HERE / "addons.py", *argv, "--to", tmp / "p4.json", "--allow", "claude-code"
+    )
+    assert got.returncode == 2 and "needs its reason" in got.stderr
+    listed = ask(org, "list", pol=tmp / "p2.json").stdout
+    assert f"let through by Test: {why}" in listed
+    got = ask(org, "add", "claude-code", pol=tmp / "p2.json")
+    assert got.returncode == 42 and "Not local" in got.stdout and why in got.stdout

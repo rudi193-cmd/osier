@@ -99,7 +99,8 @@ only the add-ons a policy names, and what they load.
 
 Decided 2026-12-01: think of a firm under SEC rules, or a closed site with
 no way out; and 2026-12-02: those places can use a local model, or their
-own small model trained for the task. So:
+own small model trained for the task, and whether an assistant or anything
+off the machine is used is the admin's call, local first by default. So:
 
 - **A model on this machine, never one elsewhere.** Willow's own rule
   holds: a model only suggests, its suggestion waits on the person's seal,
@@ -108,11 +109,13 @@ own small model trained for the task. So:
   weights card each), which is where a site's own small model, trained for
   its work, goes; `runtime.py suggest` runs no other. Searching stays the
   kernel's: a passage is served only when it holds the question's words.
-- **Nothing leaves the machine.** A card's `network` is `none` or
-  `loopback`; one that reaches an endpoint is refused.
-- **No assistant hooks.** A hook or MCP server (`hands:` on its card) hands
-  passages to whatever model its assistant is set to, which the hook can't
-  see; nothing could hold it to a pinned model, so it is refused.
+- **Local first, the admin decides.** By default a card's `network` is
+  `none` or `loopback`, and nothing that hands passages to an assistant (a
+  hook or MCP server, `hands:` on its card) is taken: the hook can't see
+  which model its assistant sends to. The admin may let one through by
+  name with the reason (`--let`); the reason is signed into the policy,
+  shown in every install's list, and written into the proposal the person
+  seals. The base is always local.
 - **Nothing to install.** The base needs Python and nothing else; an add-on
   that needs a program or package (`ripgrep`, `pdf`, `ocr`) can be allowed,
   for IT to install, never required.

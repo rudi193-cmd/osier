@@ -1,7 +1,7 @@
 """addons.py: what an install is made of, and what a person may add to it. Python 3.9+.
 
     python addons.py policy   --to FILE --id IDFILE --org NAME --allow C,D,... [--require A,B,...]
-                              [--base FILE] [--models CARD,CARD] [--now TS]
+                              [--base FILE] [--models CARD,CARD] [--let FILE] [--now TS]
     python addons.py catalog  [--role ROLE]
     python addons.py list     --box BOX --policy FILE --registrar KEY [--json]
     python addons.py add      NAME --box BOX --policy FILE --registrar KEY [--now TS]
@@ -22,13 +22,19 @@ reads come sooner, each with its reason (`--base FILE` names another), and
 `--require` adds to it. Each is pinned by its files' SHA-256, and those of
 every add-on it uses (it loads their code), at the Willow commit the
 install runs, and the whole signed by the registrar's `share` identity (the
-same one that signs the registry; never a seal key). Nothing that leaves
-this machine is taken: a card's `network` must be `none` or `loopback`
-(a model on this machine), never an endpoint. Nothing that hands a passage
-to an assistant is taken (a card with `hands:`: every assistant hook and
-MCP server), since the hook can't see which model its assistant sends to.
-The base needs nothing running and nothing installed beyond Python. Each is
-refused by name. What an add-on does when run is its own card's to say, not
+same one that signs the registry; never a seal key).
+
+Local first: by default nothing that leaves this machine is taken (a card's
+`network` must be `none` or `loopback`, a model on this machine, never an
+endpoint), and nothing that hands a passage to an assistant (a card with
+`hands:`: every assistant hook and MCP server, since the hook can't see
+which model its assistant sends to). That is the default, not the law: the
+organisation's admin may let one through by name, with the reason, in a
+file (`--let FILE`, `{"let": {NAME: WHY}}`), and the reason is signed into
+the policy, so every install's list says what was let through and why. Only
+an add-on a person may add can be let through; the base is always local,
+needs nothing running and nothing installed beyond Python. Each is refused
+by name. What an add-on does when run is its own card's to say, not
 that of an add-on it loads code from (local-model loads openai-compatible's
 and is held to this machine); the pin still holds every file it loads.
 
@@ -86,7 +92,8 @@ ALIVE, ESCALATE, REFUSED = registry.ALIVE, registry.ESCALATE, registry.REFUSED
 refuse = registry.refuse
 
 MARK = b"org-willows-policy/1\x1f"
-POLICY = {"policy", "org", "willow", "required", "allowed", "models", "by", "ts", "sig"}
+POLICY = {"policy", "org", "willow", "required", "allowed", "models", "let", "by", "ts",
+          "sig"}  # fmt: skip
 MODEL = re.compile(r"<!-- willow-model\n(.*?)\n-->", re.S)
 HERE_ONLY = {"none", "loopback"}
 PATH = "addons/"  # where an addition is proposed, in the box's proposals
@@ -226,6 +233,19 @@ def read_base(path: Path) -> tuple[list[str], str | None]:
     return list(base), None
 
 
+def read_let(path: Path) -> tuple[dict, str | None]:
+    """The admin's exceptions to local first: {name: why}, each with its reason."""
+    try:
+        let = json.loads(path.read_text(encoding="utf-8"))["let"]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return {}, f"could not read {path} as exceptions: {type(e).__name__}"
+    if not isinstance(let, dict) or not all(
+        isinstance(v, str) and v.strip() for v in let.values()
+    ):
+        return {}, f"every add-on let through in {path} needs its reason"
+    return let, None
+
+
 def model_of(card: Path) -> tuple[dict, str | None]:
     """A model the policy pins, from its weights card: {sha256, bytes, name}.
     A model with no weights file to hash (a hosted one) can't be pinned."""
@@ -257,6 +277,13 @@ def do_policy(o: dict) -> int:
         return refuse(why)
     req = list(dict.fromkeys(base + names(o.get("--require", ""))))
     allow = names(o["--allow"])
+    let, why = read_let(Path(o["--let"])) if o.get("--let") else ({}, None)
+    if why:
+        return refuse(why)
+    for n in let:
+        if n not in allow:
+            return refuse(f"{n} is let through but not allowed; only an add-on a "
+                          "person may add can be, never one in the base")  # fmt: skip
     both = sorted(set(req) & set(allow))
     if both:
         return refuse(
@@ -270,12 +297,15 @@ def do_policy(o: dict) -> int:
         # what it does when run is its own card's to say (Willow's guard holds
         # its tests to it), not what it loads: local-model loads
         # openai-compatible's code and refuses a URL off this machine
-        if cards[n].leaves:
-            return refuse(f"{n} leaves this machine ({cards[n].network}); "
-                          "only none or loopback is taken")  # fmt: skip
-        if cards[n].hands:
-            return refuse(f"{n} hands your files' words to an assistant "
-                          f"({cards[n].hands}); nothing that does is taken")  # fmt: skip
+        if cards[n].leaves and n not in let:
+            return refuse(f"{n} leaves this machine ({cards[n].network}); local "
+                          "first takes only none or loopback, unless --let says why")  # fmt: skip
+        if cards[n].hands and n not in let:
+            return refuse(f"{n} hands your files' words to an assistant ({cards[n].hands}); "
+                          "local first takes none, unless --let says why")  # fmt: skip
+    for n in let:
+        if not (cards[n].leaves or cards[n].hands):
+            return refuse(f"{n} stays on this machine; it needs no --let")
     for n in req:
         if cards[n].needs:
             return refuse(f"{n} needs {cards[n].needs}; the base needs nothing "
@@ -292,7 +322,7 @@ def do_policy(o: dict) -> int:
     pol = {"policy": 1, "org": o["--org"], "willow": commit(),
            "required": {n: pin(cards, n) for n in req},
            "allowed": {n: pin(cards, n) for n in allow}, "models": models,
-           "by": ed25519.public(seed).hex(), "ts": o.get("--now") or registry.now()}  # fmt: skip
+           "let": let, "by": ed25519.public(seed).hex(), "ts": o.get("--now") or registry.now()}  # fmt: skip
     pol["sig"] = ed25519.sign(seed, policy_part(pol)).hex()
     to.write_text(json.dumps(pol, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(f"wrote {o['--org']}'s policy to {to}: {len(req)} in the base "
@@ -405,6 +435,7 @@ def state(box: Path, pol: dict) -> tuple[dict, str | None]:
                             "line": cards[n].line if n in cards else ""})  # fmt: skip
     for n, a in sorted(have.items()):
         out["added"].append({"name": n, "row": a["row"], "allowed": n in pol["allowed"],
+                             "let": pol["let"].get(n, ""),
                              "holds": holds(cards, n, a["files"]),
                              "line": cards[n].line if n in cards else ""})  # fmt: skip
     for n, subj in sorted(wait.items()):
@@ -414,6 +445,7 @@ def state(box: Path, pol: dict) -> tuple[dict, str | None]:
         if n not in have and n not in wait and n in cards:
             c = cards[n]
             out["may_add"].append({"name": n, "role": c.role, "line": c.line,
+                                   "let": pol["let"].get(n, ""),
                                    "needs": c.needs})  # fmt: skip
     return out, None
 
@@ -448,6 +480,8 @@ def do_list(o: dict) -> int:
             note = "" if a["holds"] else "CHANGED since you sealed it; "
             note += "" if a["allowed"] else "no longer allowed by the policy; "
             print(f"  {a['name']:16} row {a['row']}: {note}{a['line']}")
+            if a["let"]:
+                print(f"  {'':16} not local; let through by {st['org']}: {a['let']}")
         if st["waiting"]:
             print("## waiting on your seal")
             for w in st["waiting"]:
@@ -456,6 +490,8 @@ def do_list(o: dict) -> int:
         for m in st["may_add"] or [{"name": "(nothing more)", "role": "", "line": ""}]:
             needs = f" (needs {m['needs']})" if m.get("needs") else ""
             print(f"  {m['name']:16} {m['role']:6} {m['line']}{needs}")
+            if m.get("let"):
+                print(f"  {'':16} not local; let through by {st['org']}: {m['let']}")
     bad = (
         st["waiting"]
         or not all(b["holds"] for b in st["base"])
@@ -491,14 +527,19 @@ def do_add(name: str, o: dict) -> int:
         return refuse("the kernel refused the question")
     data = {"add": name, "files": files, "policy": policy_id(pol),
             "willow": pol["willow"]}  # fmt: skip
+    why = pol["let"].get(name)
+    claim = f"add {name}: {card.line}"
+    if why:  # the person seals knowing it isn't local, and the admin's reason
+        claim += (f" Not local ({card.hands or card.network}); "
+                  f"{pol['org']} let it through: {why}")  # fmt: skip
     prop = {"path": f"{PATH}{name}.json", "data": kernel.canon(data), "cites": [],
-            "claim": f"add {name}: {card.line}"}  # fmt: skip
+            "claim": claim}  # fmt: skip
     with contextlib.redirect_stdout(io.StringIO()):
         kernel.propose(box, [kernel.canon(prop)], ts)
     subj = kernel.subject_of(prop)
     if name not in waiting(box, kernel.read(box / "record.jsonl")[0]):
         return refuse(f"the kernel didn't take the proposal for {name}")
-    print(f"{name} waits on your seal: {card.line}\n"
+    print(f"{name} waits on your seal: {claim[len('add ' + name + ': '):]}\n"
           f"    python kernel.py seal --box {box} {subj}")  # fmt: skip
     return ESCALATE
 
@@ -553,7 +594,7 @@ def do_catalog(o: dict) -> int:
 
 FLAGS = {
     "policy": ({"--to", "--id", "--org", "--allow"},
-               {"--require", "--base", "--models", "--now"}),
+               {"--require", "--base", "--models", "--let", "--now"}),
     "catalog": (set(), {"--role"}),
     "list": ({"--box", "--policy", "--registrar"}, {"--json"}),
     "add": ({"--box", "--policy", "--registrar"}, {"--now"}),

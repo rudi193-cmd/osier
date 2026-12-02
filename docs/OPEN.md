@@ -50,8 +50,8 @@ here. Each is a question for the owner before it is built.
   can be in a policy, but `readers` won't run them by a guess.
 - **Add-ons that need a package** (`pdf`, `ocr`, `sheets`) are listed with
   what they need; installing it is not this list's job.
-- **Online add-ons** (a live Gmail or Drive, not an export) are refused
-  until it is decided how a card that names where it goes is allowed.
+- **Online add-ons** (a live Gmail or Drive, not an export) are refused by
+  default; the admin's `--let` takes one, with its reason.
 
 ## Speed
 
@@ -105,10 +105,9 @@ Questions for whoever runs one, none answered here:
   allowed, but what weights the server loaded can't be seen from here;
   `weights-pin` before the server starts is the operator's step. Only
   `suggest`, through `in-process`, is held to the policy's pin.
-- **An assistant pointed at a local model** (opencode, say, on a local
-  server) would make its hooks safe to allow, but its card can't show
-  where its assistant sends; allowing one is the owner's decision, with
-  the reason in the policy.
+- **What is let through isn't checked at run time.** `--let` records the
+  admin's reason (an assistant pointed at the site's own model server, say);
+  nothing here can see where that assistant actually sends.
 - **Training.** The sealed answers on people's records are what a site's
   model would be trained and examined on; taking them out for that is a
   question of whose they are, not built here.
