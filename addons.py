@@ -1,6 +1,7 @@
 """addons.py: what an install is made of, and what a person may add to it. Python 3.9+.
 
-    python addons.py policy   --to FILE --id IDFILE --org NAME --allow C,D,... [--require A,B,...] [--base FILE] [--now TS]
+    python addons.py policy   --to FILE --id IDFILE --org NAME --allow C,D,... [--require A,B,...]
+                              [--base FILE] [--models CARD,CARD] [--now TS]
     python addons.py catalog  [--role ROLE]
     python addons.py list     --box BOX --policy FILE --registrar KEY [--json]
     python addons.py add      NAME --box BOX --policy FILE --registrar KEY [--now TS]
@@ -21,12 +22,20 @@ reads come sooner, each with its reason (`--base FILE` names another), and
 `--require` adds to it. Each is pinned by its files' SHA-256, and those of
 every add-on it uses (it loads their code), at the Willow commit the
 install runs, and the whole signed by the registrar's `share` identity (the
-same one that signs the registry; never a seal key). Nothing that goes
-online is taken (a card that says anything but `network: none`, loopback
-included), nothing that hands a passage to a model or another program (a
-card with `hands:`: every assistant hook and MCP server), and nothing in
-the base that needs a program or package installed beyond Python. Each is
-refused by name, and so is an add-on that uses one.
+same one that signs the registry; never a seal key). Nothing that leaves
+this machine is taken: a card's `network` must be `none` or `loopback`
+(a model on this machine), never an endpoint. Nothing that hands a passage
+to an assistant is taken (a card with `hands:`: every assistant hook and
+MCP server), since the hook can't see which model its assistant sends to.
+The base needs nothing running and nothing installed beyond Python. Each is
+refused by name. What an add-on does when run is its own card's to say, not
+that of an add-on it loads code from (local-model loads openai-compatible's
+and is held to this machine); the pin still holds every file it loads.
+
+**The models** the organisation trusts are in the policy too (`--models`,
+weights cards as Willow's weights-card writes them): each by its weights'
+SHA-256 and size, so a site's own model, trained for its work, is named by
+its bytes, and a runtime runs no other.
 
 **Adding** is the person's. `add NAME` takes only an add-on the policy
 allows, whose files are still the ones the policy pinned, and proposes it
@@ -77,7 +86,9 @@ ALIVE, ESCALATE, REFUSED = registry.ALIVE, registry.ESCALATE, registry.REFUSED
 refuse = registry.refuse
 
 MARK = b"org-willows-policy/1\x1f"
-POLICY = {"policy", "org", "willow", "required", "allowed", "by", "ts", "sig"}
+POLICY = {"policy", "org", "willow", "required", "allowed", "models", "by", "ts", "sig"}
+MODEL = re.compile(r"<!-- willow-model\n(.*?)\n-->", re.S)
+HERE_ONLY = {"none", "loopback"}
 PATH = "addons/"  # where an addition is proposed, in the box's proposals
 HEAD = re.compile(r"<!-- willow-addon\n(.*?)\n-->", re.S)
 
@@ -102,6 +113,11 @@ class Card:
     @property
     def online(self) -> bool:
         return self.network != "none"
+
+    @property
+    def leaves(self) -> bool:
+        """It reaches past this machine (an endpoint, a service), by its card."""
+        return self.network not in HERE_ONLY
 
     @property
     def files(self) -> dict[str, str]:
@@ -210,6 +226,24 @@ def read_base(path: Path) -> tuple[list[str], str | None]:
     return list(base), None
 
 
+def model_of(card: Path) -> tuple[dict, str | None]:
+    """A model the policy pins, from its weights card: {sha256, bytes, name}.
+    A model with no weights file to hash (a hosted one) can't be pinned."""
+    try:
+        m = MODEL.search(card.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError) as e:
+        return {}, f"could not read {card}: {type(e).__name__}"
+    if not m:
+        return {}, f"{card} is not a model card (no willow-model header)"
+    head = dict(line.split(": ", 1) for line in m.group(1).splitlines() if ": " in line)
+    sha, size = head.get("sha256", ""), head.get("bytes", "")
+    if not share.is_hex(sha, 64) or not size.isdigit():
+        return {}, (f"{card} names no weights file by sha256 and bytes; only a "
+                    "model on this machine, by its bytes, is pinned")  # fmt: skip
+    name = head.get("name") or head.get("file") or sha[:12]
+    return {"sha256": sha, "bytes": int(size), "name": name}, None
+
+
 def do_policy(o: dict) -> int:
     to = Path(o["--to"])
     if to.exists() or not to.parent.is_dir():
@@ -233,27 +267,38 @@ def do_policy(o: dict) -> int:
             return refuse(f"no add-on {n} in Willow {commit()[:12]}")
         if pin(cards, n) is None:
             return refuse(f"{n} uses an add-on that isn't in Willow {commit()[:12]}")
-        for u in {n, *closure(cards, n)}:
-            if cards[u].online:
-                return refuse(
-                    f"{n} goes online ({u}: {cards[u].network}); none is taken for now"
-                )
-            if cards[u].hands:
-                return refuse(f"{n} hands your files' words on ({u}: {cards[u].hands}); "
-                              "nothing that does is taken")  # fmt: skip
+        # what it does when run is its own card's to say (Willow's guard holds
+        # its tests to it), not what it loads: local-model loads
+        # openai-compatible's code and refuses a URL off this machine
+        if cards[n].leaves:
+            return refuse(f"{n} leaves this machine ({cards[n].network}); "
+                          "only none or loopback is taken")  # fmt: skip
+        if cards[n].hands:
+            return refuse(f"{n} hands your files' words to an assistant "
+                          f"({cards[n].hands}); nothing that does is taken")  # fmt: skip
     for n in req:
         if cards[n].needs:
             return refuse(f"{n} needs {cards[n].needs}; the base needs nothing "
                           "installed beyond Python, so allow it instead")  # fmt: skip
+        if cards[n].online:
+            return refuse(f"{n} needs something listening ({cards[n].network}); "
+                          "the base needs nothing running, so allow it instead")  # fmt: skip
+    models = {}
+    for card in names(o.get("--models", "")):
+        m, why = model_of(Path(card))
+        if why:
+            return refuse(why)
+        models[m.pop("sha256")] = m
     pol = {"policy": 1, "org": o["--org"], "willow": commit(),
            "required": {n: pin(cards, n) for n in req},
-           "allowed": {n: pin(cards, n) for n in allow},
+           "allowed": {n: pin(cards, n) for n in allow}, "models": models,
            "by": ed25519.public(seed).hex(), "ts": o.get("--now") or registry.now()}  # fmt: skip
     pol["sig"] = ed25519.sign(seed, policy_part(pol)).hex()
     to.write_text(json.dumps(pol, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     print(f"wrote {o['--org']}'s policy to {to}: {len(req)} in the base "
           f"({len(base)} from {Path(o.get('--base') or BASE).name}), "
-          f"{len(allow)} a person may add, at Willow {commit()[:12]}")  # fmt: skip
+          f"{len(allow)} a person may add, {len(models)} model"
+          f"{'' if len(models) == 1 else 's'}, at Willow {commit()[:12]}")  # fmt: skip
     return ALIVE
 
 
@@ -496,14 +541,19 @@ def do_readers(o: dict) -> int:
 def do_catalog(o: dict) -> int:
     for c in catalog().values():
         if o.get("--role") in (None, c.role):
-            net = "" if not c.online else f"  [online: {c.network}]"
+            net = (
+                ""
+                if not c.online
+                else f"  [{'leaves: ' if c.leaves else ''}{c.network}]"
+            )
             run = "" if c.role != "reads" or c.mirror else "  [no mirror line]"
             print(f"{c.name:20} {c.role:6} {c.line}{net}{run}")
     return ALIVE
 
 
 FLAGS = {
-    "policy": ({"--to", "--id", "--org", "--allow"}, {"--require", "--base", "--now"}),
+    "policy": ({"--to", "--id", "--org", "--allow"},
+               {"--require", "--base", "--models", "--now"}),
     "catalog": (set(), {"--role"}),
     "list": ({"--box", "--policy", "--registrar"}, {"--json"}),
     "add": ({"--box", "--policy", "--registrar"}, {"--now"}),

@@ -94,6 +94,26 @@ Questions for whoever runs one, none answered here:
 - **The index holds the folder's text** (`BOX.runtime/index`, mode 700):
   it is classified as the folder is, and wiped with it.
 
+## A model of the site's own
+
+- **Examining it before it is trusted.** Willow's `model-exam` marks a model
+  against the answers the person sealed, the right test for a model
+  trained for the work; its card says it reaches "the endpoint you
+  configure", so a policy refuses it. A mode held to this machine (as
+  `local-model` holds its URL), or through `in-process`, is Willow's to add.
+- **A model behind a local server** (`local-model`, Ollama or llama.cpp) is
+  allowed, but what weights the server loaded can't be seen from here;
+  `weights-pin` before the server starts is the operator's step. Only
+  `suggest`, through `in-process`, is held to the policy's pin.
+- **An assistant pointed at a local model** (opencode, say, on a local
+  server) would make its hooks safe to allow, but its card can't show
+  where its assistant sends; allowing one is the owner's decision, with
+  the reason in the policy.
+- **Training.** The sealed answers on people's records are what a site's
+  model would be trained and examined on; taking them out for that is a
+  question of whose they are, not built here.
+- `in-process` needs llama-cpp-python, so it is allowed, never in the base.
+
 ## The rest of an organisation
 
 Found reading Willow's cards on 2026-12-01; none built here.

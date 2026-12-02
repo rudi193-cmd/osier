@@ -115,3 +115,80 @@ def test_only_a_reader_the_install_holds_is_run(org):
 def test_a_folder_the_box_reads_already_is_refused(org):
     got = bring(org, "notes", "self", "files")
     assert got.returncode == 2 and "in what the box reads already" in got.stderr
+
+
+def card(path: Path, weights: Path | None, name="Site model") -> Path:
+    import hashlib
+
+    head = f"name: {name}\n"
+    if weights is not None:
+        data = weights.read_bytes()
+        head += f"sha256: {hashlib.sha256(data).hexdigest()}\nbytes: {len(data)}\n"
+    else:
+        head += "model version: hosted-2026-11\n"
+    path.write_text(f"<!-- willow-model\n{head}-->\n# {name}\n")
+    return path
+
+
+@pytest.fixture
+def site(tmp_path):
+    """A policy pinning one model and allowing in-process; a box."""
+    key = run(SHARE, "id", "--to", tmp_path / "it").stdout.split()[0]
+    weights = tmp_path / "site-model.gguf"
+    weights.write_bytes(b"GGUF" + bytes(range(256)) * 64)
+    pol = tmp_path / "policy.json"
+    got = run(HERE / "addons.py", "policy", "--to", pol, "--id", tmp_path / "it",
+              "--org", "Site", "--allow", "in-process,local-model",
+              "--models", card(tmp_path / "site.md", weights), "--now", TS)  # fmt: skip
+    assert got.returncode == 0 and "1 model," in got.stdout, got.stderr
+    (tmp_path / "files").mkdir()
+    (tmp_path / "files" / "a.md").write_text(
+        "# Gate\n\nThe east gate sticks in the cold.\n"
+    )
+    box = tmp_path / "box"
+    run(
+        KERNEL,
+        "init",
+        "--box",
+        box,
+        "--pile",
+        tmp_path / "files",
+        "--key",
+        tmp_path / "key",
+    )
+    return {"tmp": tmp_path, "box": box, "pol": pol, "key": key, "weights": weights}
+
+
+def suggest(site, weights, q="why does the east gate stick"):
+    return run(HERE / "runtime.py", "suggest", "--box", site["box"], "--policy", site["pol"],
+               "--registrar", site["key"], "--weights", weights, q)  # fmt: skip
+
+
+def test_a_model_runs_only_when_added_and_only_on_pinned_weights(site):
+    got = suggest(site, site["weights"])
+    assert got.returncode == 2 and "in-process isn't in this install" in got.stderr
+    run(HERE / "addons.py", "add", "in-process", "--box", site["box"], "--policy",
+        site["pol"], "--registrar", site["key"])  # fmt: skip
+    subj = next(w for w in run(KERNEL, "out", "--box", site["box"]).stdout.split()
+                if w.startswith("proposal:"))  # fmt: skip
+    assert run(KERNEL, "seal", "--box", site["box"], subj).returncode == 0
+    other = site["tmp"] / "other.gguf"
+    other.write_bytes(b"GGUF" + bytes(255 - i for i in range(256)) * 64)  # same size
+    got = suggest(site, other)
+    assert got.returncode == 2 and "isn't a model the policy pins" in got.stderr
+    got = suggest(site, site["weights"])  # past the gate: in-process itself answers
+    assert "isn't a model the policy pins" not in got.stderr
+    assert "llama" in got.stderr or got.returncode in (0, 42), got.stderr
+    kept = json.loads((site["box"].parent / "box.runtime" / "weights.json").read_text())
+    assert str(site["weights"].resolve()) in kept
+    # the same bytes' size, other bytes in them: seen, though its size didn't move
+    site["weights"].write_bytes(other.read_bytes())
+    got = suggest(site, site["weights"])
+    assert got.returncode == 2 and "isn't a model the policy pins" in got.stderr
+
+
+def test_a_model_with_no_weights_to_hash_is_not_pinned(tmp_path):
+    run(SHARE, "id", "--to", tmp_path / "it")
+    got = run(HERE / "addons.py", "policy", "--to", tmp_path / "p.json", "--id", tmp_path / "it",
+              "--org", "X", "--allow", "mail", "--models", card(tmp_path / "h.md", None))  # fmt: skip
+    assert got.returncode == 2 and "names no weights file" in got.stderr

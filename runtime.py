@@ -3,6 +3,8 @@
     python runtime.py bring --box BOX --policy FILE --registrar KEY --reader NAME
                             --as LABEL --from FOLDER [--from FOLDER ...]
     python runtime.py ask   --box BOX QUESTION...
+    python runtime.py suggest --box BOX --policy FILE --registrar KEY --weights FILE
+                              QUESTION...
 
 **`bring`** turns the person's own files (a mail export, a Slack export, a
 folder of office documents) into a text mirror the box reads. Only a reader
@@ -34,6 +36,17 @@ bite, which says why. No model, no assistant and no network is involved:
 the same bite Willow's claude-code and browse add-ons make from an index,
 with neither of them.
 
+**`suggest`** has a model on this machine suggest an answer, which waits for
+the person's seal like any other: Willow's `in-process`, the weights loaded
+inside its own process (no server, no port), given only the passages the
+kernel served, its claim naming the weights by SHA-256. It runs only when
+the person's install holds `in-process`, and only on a weights file the
+policy pins (`addons.py policy --models`): its size first, then its
+SHA-256. That hash is kept beside the box with the file's details (size,
+times, inode), so a model of gigabytes is read again only when those
+moved, as index-cache keeps a folder's; a file seen changing within two
+seconds of its hashing is read again regardless.
+
 The index is kept in `BOX.runtime/index`, mode 700: it holds the folder's
 text, so it is as private as the folder.
 
@@ -48,7 +61,9 @@ box's record.
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import importlib.util
+import time
 import io
 import json
 import os
@@ -273,9 +288,67 @@ def do_ask(box: Path, question: str) -> int:
     return ALIVE if served else ESCALATE
 
 
+# ── suggest ──────────────────────────────────────────────────────────────────
+def details(st: os.stat_result) -> list[int]:
+    return [st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_ino]
+
+
+def weights_sha(box: Path, f: Path) -> str:
+    """The weights file's SHA-256, read again only when its details moved."""
+    kept_at = beside(box) / "weights.json"
+    try:
+        kept = json.loads(kept_at.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        kept = {}
+    st = f.stat()
+    was = kept.get(str(f)) if isinstance(kept, dict) else None
+    racy = was and st.st_mtime_ns >= was.get("at", 0) - 2_000_000_000
+    if was and was.get("details") == details(st) and not racy:
+        return was["sha256"]
+    at = time.time_ns()
+    h = hashlib.sha256()
+    with f.open("rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    kept = kept if isinstance(kept, dict) else {}
+    kept[str(f)] = {"details": details(st), "sha256": h.hexdigest(), "at": at}
+    kept_at.write_text(json.dumps(kept, indent=1) + "\n")
+    return h.hexdigest()
+
+
+def do_suggest(o: dict) -> int:
+    import addons
+
+    box, weights = Path(o["--box"]).resolve(), Path(o["--weights"]).resolve()
+    if not weights.is_file():
+        return refuse(f"{weights} is not a file")
+    pol, why = addons.read_policy(Path(o["--policy"]), o["--registrar"])
+    if why:
+        print(f"the policy doesn't check: {why}")
+        return ESCALATE
+    held, why = addons.holding(box, pol)
+    if why:
+        return refuse(why)
+    if "in-process" not in held:
+        return refuse(
+            "in-process isn't in this install; addons.py list says what it may add"
+        )
+    size = weights.stat().st_size
+    pinned = {sha: m for sha, m in pol["models"].items() if m["bytes"] == size}
+    sha = weights_sha(box, weights) if pinned else ""
+    if sha not in pinned:
+        return refuse(f"{weights.name} isn't a model the policy pins "
+                      f"({len(pol['models'])} pinned, by sha256 and size)")  # fmt: skip
+    script = held["in-process"].folder / "in_process.py"
+    got = run(script, "ask", "--box", box, "--model", weights, o["question"])
+    sys.stdout.write(got.stdout)
+    sys.stderr.write(got.stderr)
+    return got.returncode
+
+
 def main(argv: list[str]) -> int:
-    if not argv or argv[0] not in ("bring", "ask"):
-        return refuse("usage: runtime.py bring|ask ... (see the docstring)")
+    if not argv or argv[0] not in ("bring", "ask", "suggest"):
+        return refuse("usage: runtime.py bring|ask|suggest ... (see the docstring)")
     off = willow_pin.problems(WILLOW)
     if off:
         return refuse(
@@ -286,6 +359,16 @@ def main(argv: list[str]) -> int:
         if len(rest) < 3 or rest[0] != "--box":
             return refuse("usage: runtime.py ask --box BOX QUESTION...")
         return do_ask(Path(rest[1]).resolve(), " ".join(rest[2:]))
+    if verb == "suggest":
+        need = {"--box", "--policy", "--registrar", "--weights"}
+        o, i = {}, 0
+        while i + 1 < len(rest) and rest[i] in need:
+            o[rest[i]], i = rest[i + 1], i + 2
+        missing = sorted(need - o.keys())
+        if missing or i >= len(rest):
+            return refuse(f"suggest needs {missing[0] if missing else 'a question'}")
+        o["question"] = " ".join(rest[i:])
+        return do_suggest(o)
     need = {"--box", "--policy", "--registrar", "--reader", "--as", "--from"}
     o: dict = {"--from": []}
     i = 0

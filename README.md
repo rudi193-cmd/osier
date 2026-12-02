@@ -90,18 +90,29 @@ only the add-ons a policy names, and what they load.
 - `ask` is the kernel's own bite answered from that index, in one
   program: the same passages, exit code and record row, so an answer can
   still be proposed and sealed. About 0.1 s on a small box, 0.2 s on
-  20,111 passages. No model and no assistant is in it.
+  20,111 passages. No model is in it.
+- `suggest` has a model on this machine suggest an answer, which waits for
+  the person's seal: Willow's `in-process`, the weights loaded in its own
+  process, no server and no port, and only weights the policy pins.
 
 ## Where it has to run
 
 Decided 2026-12-01: think of a firm under SEC rules, or a closed site with
-no way out. So:
+no way out; and 2026-12-02: those places can use a local model, or their
+own small model trained for the task. So:
 
-- **No model, no assistant.** A policy refuses any add-on whose card says
-  it `hands:` anything on (every assistant hook and MCP server), and any
-  add-on that uses one. Searching is the kernel's: a passage is served only
-  when it holds the question's words, so nothing is made up.
-- **No network.** Only `network: none`; loopback is refused too.
+- **A model on this machine, never one elsewhere.** Willow's own rule
+  holds: a model only suggests, its suggestion waits on the person's seal,
+  and its claim names the weights by SHA-256. The organisation pins the
+  models it trusts in the signed policy, by their weights (`--models`, a
+  weights card each), which is where a site's own small model, trained for
+  its work, goes; `runtime.py suggest` runs no other. Searching stays the
+  kernel's: a passage is served only when it holds the question's words.
+- **Nothing leaves the machine.** A card's `network` is `none` or
+  `loopback`; one that reaches an endpoint is refused.
+- **No assistant hooks.** A hook or MCP server (`hands:` on its card) hands
+  passages to whatever model its assistant is set to, which the hook can't
+  see; nothing could hold it to a pinned model, so it is refused.
 - **Nothing to install.** The base needs Python and nothing else; an add-on
   that needs a program or package (`ripgrep`, `pdf`, `ocr`) can be allowed,
   for IT to install, never required.

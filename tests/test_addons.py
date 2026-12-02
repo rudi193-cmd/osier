@@ -79,7 +79,8 @@ def test_a_policy_takes_nothing_online_or_unknown_or_twice(tmp_path):
     idf = tmp_path / "it"
     run(SHARE, "id", "--to", idf)
     base = ["policy", "--id", idf, "--org", "X", "--now", TS]
-    for req, allow, why in (("privacy", "snapshot", "goes online"),
+    for req, allow, why in (("privacy", "openai-compatible", "leaves this machine"),
+                            ("privacy", "model-exam", "leaves this machine"),
                             ("privacy", "no-such-add-on", "no add-on no-such-add-on"),
                             ("mail", "mail", "one or the other")):  # fmt: skip
         got = run(HERE / "addons.py", *base, "--to", tmp_path / f"{why[:4]}.json",
@@ -186,8 +187,9 @@ def test_nothing_that_hands_words_to_a_model_and_a_base_that_installs_nothing(tm
     idf = tmp_path / "it"
     run(SHARE, "id", "--to", idf)
     base = ["policy", "--id", idf, "--org", "X", "--now", TS]
-    for flag, name, why in (("--allow", "claude-code", "hands your files' words on"),
-                            ("--allow", "mcp-lite", "hands your files' words on"),
+    for flag, name, why in (("--allow", "claude-code", "to an assistant"),
+                            ("--allow", "mcp-lite", "to an assistant"),
+                            ("--require", "local-model", "needs something listening"),
                             ("--require", "ripgrep", "needs nothing installed")):  # fmt: skip
         argv = [*base, "--to", tmp_path / f"{name}.json", flag, name]
         if flag == "--require":
