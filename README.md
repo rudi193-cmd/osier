@@ -168,16 +168,20 @@ it and nothing here names an organisation:
 - `interviewer`: what that voice is told an interview is for;
 - `questions`: the list `interview` starts each narrator with.
 
-Five houses in the
-[SAFE App Store](https://github.com/rudi193-cmd/safe-app-store), each one
-base file of this shape, each a different thing people do: a scooter club's
-archive and its oral history (NASA's); a family's tree and an elder's
-memories (the Squirrel's); one person's calibration ledger and a weekly look
-back at their own calls, with nothing that leaves the machine (Oakenscroll's
-Office); a family's recipes, with a cook's hands put into words
-(kitchen-pudding); and testimony read only as far as each narrator let it
-out, with no interview at all, since the desk is the only way in (the
-Intake Desk).
+Eight houses in the
+[SAFE App Store](https://github.com/rudi193-cmd/safe-app-store), each a
+base file of this shape and each a different thing people do:
+
+| House | What people do there | What its shape adds |
+|---|---|---|
+| NASA's archive | remember a scene | an organisation's archive, an oral history |
+| The Squirrel | keep a family | an export of a tree, an elder's memories |
+| Oakenscroll's Office | judge | the person's own ledger, refreshed daily; a weekly review; nothing leaves |
+| kitchen-pudding | make | recipes read as kept; a cook's hands put into words |
+| The Intake Desk | listen | only what consent let out; withdrawal reaches the box; no interview |
+| The Nightstand | rest | nothing brought in: the box is the nightstand, worked by `run` |
+| Field Notes | notice | a notebook as plain text; a small question a day |
+| Private Ledger | mind money | statements in Willow's bank and budget shapes; a monthly look |
 
 A house is kept where it lives, beside its archive, with no runtime code of
 its own: its base file and what that names, `osier.pin.json` (this osier's
