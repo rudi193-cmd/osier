@@ -1,0 +1,21 @@
+{
+ "about": "A forecasting, risk or planning team (FP&A, an insurer's actuaries, a strategy or intelligence desk): calls written down before the outcome, scored when it comes, the losers kept, and every figure marked as measured, fitted or assumed.",
+ "extends": "../base.json",
+ "base": {
+  "forecasts": "A prediction written before the outcome with how sure it is, settled by seal, and scored: a Brier score and how right each level of confidence turned out to be.",
+  "oakenscroll": "An Oakenscroll's Office calibration ledger as passages: what was believed, how sure, every revision, and how it resolved.",
+  "weakest-link": "Each approved answer worth the weakest input it cites, marked measured, fitted or assumed: the assumption to check first, never an average.",
+  "readings": "Beside an answer, a number in a dated table that moved most lately, and a date in a log that passed with nothing written since.",
+  "forecast-ask": "What a question will come to, written on the record before it is asked and graded after: how well the team knows its own files.",
+  "contradictions": "Two passages that disagree about the same figure or date, side by side.",
+  "pair-drift": "Figures a summary says that its full text doesn't: a board deck against its model's notes.",
+  "csv-rows": "Model outputs and actuals kept as CSV, searchable a row at a time.",
+  "export-answers": "Approved answers and the question log as counts, as Markdown or CSV, for a review."
+ },
+ "allow": {
+  "market-calls": "Calls on a traded market kept as wagers, one per question so no one holds both sides, settled by the close.",
+  "play-odds": "Exact odds, as fractions, for a model built from dice-like tables.",
+  "sheets": "Workbooks with formulas kept; needs openpyxl installed.",
+  "same-way": "A local model asked each question three times, and how often its answer flips, before its forecast is trusted."
+ }
+}

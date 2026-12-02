@@ -1,0 +1,368 @@
+{
+ "about": "Questions each kind of business would really ask, and the add-on each should reach through the forge (a step, or an option of a fork on a word it said). forge_check.py asks them.",
+ "questions": {
+  "broker-dealer": [
+   {
+    "q": "find every email where a broker promised a client a return, and when",
+    "want": [
+     "mail"
+    ]
+   },
+   {
+    "q": "which of our written procedures changed since last year's exam, clause by clause",
+    "want": [
+     "clauses"
+    ]
+   },
+   {
+    "q": "did anyone talk business with clients on WhatsApp or text",
+    "want": [
+     "chats"
+    ]
+   },
+   {
+    "q": "prove our books and records haven't been altered since we filed them",
+    "want": [
+     "fixity"
+    ]
+   },
+   {
+    "q": "keep a record of each analyst's market calls, including the wrong ones",
+    "want": [
+     "market-calls"
+    ]
+   }
+  ],
+  "law-firm": [
+   {
+    "q": "is this quote from the deposition really in the transcript",
+    "want": [
+     "quote-check"
+    ]
+   },
+   {
+    "q": "put everything about the Henley matter in date order",
+    "want": [
+     "timeline"
+    ]
+   },
+   {
+    "q": "which documents contradict each other about the closing date",
+    "want": [
+     "contradictions"
+    ]
+   },
+   {
+    "q": "strip the author and edit history from this file before we send it to opposing counsel",
+    "want": [
+     "scrub"
+    ]
+   },
+   {
+    "q": "when did the other side first mention the easement",
+    "want": [
+     "first-mention"
+    ]
+   }
+  ],
+  "medical-practice": [
+   {
+    "q": "which staff licences and certifications expire in the next three months",
+    "want": [
+     "renewals"
+    ]
+   },
+   {
+    "q": "what personal data is sitting in our shared folder",
+    "want": [
+     "pii-audit"
+    ]
+   },
+   {
+    "q": "make sure we can actually restore last month's backup",
+    "want": [
+     "restore-drill"
+    ]
+   },
+   {
+    "q": "everything we have on the complaint from March, in order",
+    "want": [
+     "timeline"
+    ]
+   }
+  ],
+  "closed-site": [
+   {
+    "q": "which of our dependencies have known vulnerabilities, without going online",
+    "want": [
+     "advisories"
+    ]
+   },
+   {
+    "q": "are there any passwords or keys sitting in plain files",
+    "want": [
+     "secrets-audit"
+    ]
+   },
+   {
+    "q": "which files changed when nobody edited them",
+    "want": [
+     "fixity"
+    ]
+   },
+   {
+    "q": "what install scripts would these packages run",
+    "want": [
+     "install-scripts"
+    ]
+   },
+   {
+    "q": "export the software bill of materials with each licence",
+    "want": [
+     "sbom"
+    ]
+   }
+  ],
+  "construction": [
+   {
+    "q": "which invoices are overdue",
+    "want": [
+     "invoices"
+    ]
+   },
+   {
+    "q": "how many hours did the crew spend on the Main Street job",
+    "want": [
+     "hours"
+    ]
+   },
+   {
+    "q": "when does our liability insurance renew",
+    "want": [
+     "renewals"
+    ]
+   },
+   {
+    "q": "what did the client agree to in the WhatsApp group about the change order",
+    "want": [
+     "chats"
+    ]
+   },
+   {
+    "q": "total miles driven for work this tax year",
+    "want": [
+     "mileage"
+    ]
+   }
+  ],
+  "accounting": [
+   {
+    "q": "spending by month from the bank statements against the budget",
+    "want": [
+     "bank",
+     "budget"
+    ]
+   },
+   {
+    "q": "which subscriptions renew this quarter",
+    "want": [
+     "subscriptions"
+    ]
+   },
+   {
+    "q": "match payments to invoices",
+    "want": [
+     "invoices"
+    ]
+   },
+   {
+    "q": "where does the summary disagree with the workpapers",
+    "want": [
+     "pair-drift"
+    ]
+   }
+  ],
+  "training-provider": [
+   {
+    "q": "who missed more than two sessions this term",
+    "want": [
+     "attendance"
+    ]
+   },
+   {
+    "q": "which learners are falling behind on their marks",
+    "want": [
+     "gradebook"
+    ]
+   },
+   {
+    "q": "turn the approved answers into flashcards",
+    "want": [
+     "flashcards"
+    ]
+   },
+   {
+    "q": "check our course documents work with a screen reader",
+    "want": [
+     "a11y-check"
+    ]
+   },
+   {
+    "q": "which compliance certifications are due for renewal",
+    "want": [
+     "renewals"
+    ]
+   }
+  ],
+  "software-company": [
+   {
+    "q": "when did we change the retry limit",
+    "want": [
+     "git-history"
+    ]
+   },
+   {
+    "q": "why did CI go red last night",
+    "want": [
+     "ci-why"
+    ]
+   },
+   {
+    "q": "which dependencies have a licence we can't ship",
+    "want": [
+     "licenses"
+    ]
+   },
+   {
+    "q": "find every TODO in the code",
+    "want": [
+     "todo"
+    ]
+   }
+  ],
+  "research-lab": [
+   {
+    "q": "is every claim in my thesis backed by a source",
+    "want": [
+     "thesis"
+    ]
+   },
+   {
+    "q": "search my Zotero library and its annotations",
+    "want": [
+     "zotero"
+    ]
+   },
+   {
+    "q": "find the equation where eta is the packing fraction",
+    "want": [
+     "notation"
+    ]
+   },
+   {
+    "q": "write down predictions before the experiment and score them after",
+    "want": [
+     "forecasts"
+    ]
+   }
+  ],
+  "game-studio": [
+   {
+    "q": "what exactly does the rulebook say about flanking",
+    "want": [
+     "rules"
+    ]
+   },
+   {
+    "q": "what are the real odds of rolling 15 or more on 1d20+3",
+    "want": [
+     "play-odds"
+    ]
+   },
+   {
+    "q": "does this new lore contradict what the world already says",
+    "want": [
+     "game-canon"
+    ]
+   },
+   {
+    "q": "search the cutscene scripts for every line the captain says",
+    "want": [
+     "screenplay"
+    ]
+   }
+  ],
+  "game-store": [
+   {
+    "q": "what are our table's lines and veils",
+    "want": [
+     "lines-veils"
+    ]
+   },
+   {
+    "q": "settle a disputed roll so nobody can say it was picked",
+    "want": [
+     "dice-tower"
+    ]
+   },
+   {
+    "q": "what does each character carry from last session",
+    "want": [
+     "carry-sheet"
+    ]
+   },
+   {
+    "q": "keep the game master's rulings on the record",
+    "want": [
+     "game-master"
+    ]
+   }
+  ],
+  "prize-draws": [
+   {
+    "q": "draw a winner so nobody could know or change it in advance",
+    "want": [
+     "dice-tower"
+    ]
+   },
+   {
+    "q": "what are the exact odds of winning",
+    "want": [
+     "play-odds"
+    ]
+   },
+   {
+    "q": "what do the official rules say about eligibility",
+    "want": [
+     "rules"
+    ]
+   }
+  ],
+  "forecasting": [
+   {
+    "q": "write down how sure we are before the outcome and score it after",
+    "want": [
+     "forecasts"
+    ]
+   },
+   {
+    "q": "which of our figures are assumptions, not measured",
+    "want": [
+     "weakest-link"
+    ]
+   },
+   {
+    "q": "which numbers moved the most last week",
+    "want": [
+     "readings"
+    ]
+   },
+   {
+    "q": "how calibrated have our predictions been",
+    "want": [
+     "forecasts"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,19 @@
+[project]
+name = "osier-willow"
+version = "0.1.0"
+description = "Willow for work: one willow per person, sealed answers between people, a signed policy of add-ons, and a runtime that answers on this machine."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+# No dependencies: the standard library, and Willow beside it (WILLOW), at
+# the commit willow.pin.json names.
+
+[project.urls]
+Willow = "https://github.com/willow-memory/Willow"
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff==0.16.7"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

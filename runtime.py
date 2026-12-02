@@ -6,7 +6,9 @@
     python runtime.py receive --box BOX --package FILE [--registry FILE]
     python runtime.py bring --box BOX [--policy FILE --registrar KEY] --reader NAME
                             --as LABEL --from FOLDER [--from FOLDER ...]
+                            [--option ARG ...]
     python runtime.py ask   --box BOX QUESTION...
+    python runtime.py run   --box BOX NAME [ARGS...]
     python runtime.py suggest --box BOX --policy FILE --registrar KEY --weights FILE
                               QUESTION...
 
@@ -48,6 +50,14 @@ the install holds is run: one in the policy's base, or one the person added
 by their seal, whose files are still the pinned ones (`addons.py readers`),
 by the command its card gives. Nothing is chosen from a table in this code.
 
+`--option` hands the reader one more argument of its own, as its card
+gives it (`--option --messages` for git-history: commit messages without
+their diffs). A flag the reader's card doesn't name is refused, and so are
+`--from`, `--to` and `--box`, which bring decides. The options are part of
+the bringing: the same folders with other options are another bringing.
+With options, folders are read one at a time, since parallel-read takes
+none.
+
 Each folder is mirrored whole into `PILE/brought-in/NAME-LABEL/FOLDERNAME/`,
 by the reader itself. More than one folder goes through `parallel-read`, one
 worker a core, when the install holds it (it is in the base): the same bytes
@@ -67,6 +77,22 @@ and every add-on in its base must still be the files it pinned; otherwise
 nothing is answered. When the install holds `privacy`, what prints goes
 through privacy's own `scrub`: the same passages, with phone numbers,
 emails, account, card and ID numbers and keys withheld, and counted.
+
+**`run`** runs one add-on the install holds that isn't a reader (todo,
+digest, secrets-audit, licenses, decisions…), checked the way `ask` checks:
+the policy, and the add-on's files still the pinned ones. The command is the
+first its card gives, from the pinned Willow; the person's ARGS follow it,
+and `--box` is the install's, put after the card's verb when it has one
+(`run --box BOX decisions chose ...`). A `--box` of the person's is
+refused. What it prints goes through privacy's scrub when the install holds
+privacy, the counts said after; its exit code is the add-on's.
+
+Each passage `ask` prints carries **`lacks`**: the question's content words
+it doesn't hold, by the kernel's own matching and the box's words list. The
+kernel serves a passage holding half the words, and on a broad folder that
+half is often the ordinary ones ("new", "get"): "which laptop does a new
+hire get" served a commit line about a new game, `lacks: hire, laptop`.
+Nothing served changes; the miss is said.
 
 **`ask`** is the kernel's own bite, answered from the kept index, by Willow's
 `indexed-bite` (writes the record, reaches no network, hands nothing to a
@@ -105,6 +131,7 @@ import hashlib
 import importlib.util
 import time
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -224,14 +251,25 @@ def do_bring(o: dict) -> int:
             return refuse(f"{f} is in what the box reads already")
         if inside(f, mirror) or inside(mirror, f):
             return refuse(f"{f} and the mirror hold one another")
+    opts = o.get("--option") or []
+    card = (script.parent / "README.md").read_text(encoding="utf-8")
+    for a in opts:
+        if a in ("--from", "--to", "--box"):
+            return refuse(f"--option {a}: bring says where a reader reads and writes")
+        if a.startswith("-") and not re.search(
+            rf"(?<![\w-]){re.escape(a)}(?![\w-])", card
+        ):
+            return refuse(f"--option {a}: {name}'s card names no such option")
     this = {"reader": name, "as": label, "from": sorted(map(str, froms))}
+    if opts:
+        this["options"] = opts
     rows = brought(box)
     if mirror.exists() and this not in rows:
         return refuse(f"{mirror} is there already, from another bringing")
 
     made = not mirror.exists()
     mirror.mkdir(parents=True, exist_ok=True)
-    if len(froms) > 1 and "parallel-read" in held:
+    if len(froms) > 1 and "parallel-read" in held and not opts:
         got = run(PARALLEL, "--reader", name, *[a for f in froms for a in ("--from", f)],
                   "--to", mirror)  # fmt: skip
         codes, how = [got.returncode], "through parallel-read"
@@ -239,7 +277,7 @@ def do_bring(o: dict) -> int:
     else:
         codes, said = [], []
         for f in froms:
-            got = run(script, "mirror", "--from", f, "--to", mirror / f.name)
+            got = run(script, "mirror", "--from", f, "--to", mirror / f.name, *opts)
             codes.append(got.returncode)
             if got.returncode == REFUSED:
                 said.append(got.stderr.strip())
@@ -363,6 +401,9 @@ def do_start(o: dict) -> int:
         print(f"  python {me} bring --box {box} --reader {n} --as NAME --from FOLDER")
         print(f"      {n}: {held[n].line}")
     print(f"  python {me} ask --box {box} your question")
+    runs = sorted(n for n, c in held.items() if c.role in ("page", "tools"))
+    if runs:
+        print(f"  python {me} run --box {box} NAME   # one of: {', '.join(runs)}")
     print(
         f"  python {me} receive --box {box} --package FILE   # an answer a colleague sent"
     )
@@ -492,6 +533,65 @@ def withheld(doc: dict, held: dict) -> dict:
     return doc
 
 
+def do_run(box: Path, name: str, args: list[str]) -> int:
+    """One add-on the install holds, by the command its card gives, on this
+    box; what it prints through privacy when the install holds it."""
+    import addons
+
+    held, why = checked(box)
+    if why:
+        return refuse(why)
+    card = held.get(name)
+    if card is None:
+        return refuse(f"{name} isn't an add-on this install holds; "
+                      "addons.py list says what it may add")  # fmt: skip
+    if card.role == "reads" and card.mirror:
+        return refuse(f"{name} reads files in: runtime.py bring --reader {name}")
+    how = addons.command(card)
+    if how is None:
+        return refuse(f"{name}'s card shows no command to run")
+    script, verb_first, takes_box = how
+    if any(a == "--box" or a.startswith("--box=") for a in args):
+        return refuse("run says which box: the install's own")
+    if takes_box:
+        at = 1 if verb_first and args and not args[0].startswith("-") else 0
+        args = [*args[:at], "--box", str(box), *args[at:]]
+    got = subprocess.run([sys.executable, str(script), *args], capture_output=True,
+                         text=True, stdin=subprocess.DEVNULL, check=False)  # fmt: skip
+    out, err = got.stdout, got.stderr
+    if "privacy" in held:
+        privacy = load(held["privacy"].folder / "privacy.py", "willow_privacy")
+        found: dict = {}
+        out, err = privacy.scrub(out, found), privacy.scrub(err, found)
+        if found:
+            err += "withheld by privacy: " + ", ".join(
+                f"{n} {k}" for k, n in sorted(found.items())) + "\n"  # fmt: skip
+    sys.stdout.write(out)
+    sys.stderr.write(err)
+    return got.returncode
+
+
+def lacking(box: Path, question: str, doc: dict) -> dict:
+    """Beside each passage served, the question's content words it doesn't
+    hold, by the kernel's own matching (`held_by`, with the words list the
+    bite was asked with). What is served, and its order, are the kernel's;
+    this only says what each passage is missing, so one that holds half the
+    words, and not the one that matters, shows as that."""
+    sys.path.insert(0, str(WILLOW))
+    import kernel
+
+    want = sorted(set(kernel.words(question)) - kernel.FUNCTION)
+    cfg = config(box) or {}
+    alias: dict = {}
+    if "words" in cfg:
+        got, _, why = kernel.read_words(Path(cfg["words"]), box)
+        alias = got if not why and got else {}
+    for s in doc.get("served", []):
+        c = {"text": s["text"], "path": s["where"].rsplit(":", 1)[0]}
+        s["lacks"] = [w for w in want if not kernel.held_by(w, kernel.toks(c), alias)]
+    return doc
+
+
 def do_ask(box: Path, question: str) -> int:
     held, why = checked(box)
     if why:
@@ -509,7 +609,7 @@ def do_ask(box: Path, question: str) -> int:
         print(out, end="")
         print(err, end="", file=sys.stderr)
         return code
-    print(json.dumps(withheld(doc, held), ensure_ascii=False))
+    print(json.dumps(withheld(lacking(box, question, doc), held), ensure_ascii=False))
     return code
 
 
@@ -572,9 +672,16 @@ def do_suggest(o: dict) -> int:
 
 
 def main(argv: list[str]) -> int:
-    if not argv or argv[0] not in ("start", "bring", "ask", "suggest", "receive"):
+    if not argv or argv[0] not in (
+        "start",
+        "bring",
+        "ask",
+        "suggest",
+        "receive",
+        "run",
+    ):
         return refuse(
-            "usage: runtime.py start|bring|ask|suggest|receive ... (see the docstring)"
+            "usage: runtime.py start|bring|ask|run|suggest|receive ... (see the docstring)"
         )
     off = willow_pin.problems(WILLOW)
     if off:
@@ -586,6 +693,10 @@ def main(argv: list[str]) -> int:
         if len(rest) < 3 or rest[0] != "--box":
             return refuse("usage: runtime.py ask --box BOX QUESTION...")
         return do_ask(Path(rest[1]).resolve(), " ".join(rest[2:]))
+    if verb == "run":
+        if len(rest) < 3 or rest[0] != "--box":
+            return refuse("usage: runtime.py run --box BOX NAME [ARGS...]")
+        return do_run(Path(rest[1]).resolve(), rest[2], rest[3:])
     if verb == "suggest":
         need = {"--box", "--policy", "--registrar", "--weights"}
         o, i = {}, 0
@@ -603,8 +714,8 @@ def main(argv: list[str]) -> int:
         may = {"--pile", "--from", "--words", "--registry"}
     else:
         need = {"--box", "--reader", "--as", "--from"}
-        may = {"--policy", "--registrar"}
-    o: dict = {"--from": []}
+        may = {"--policy", "--registrar", "--option"}
+    o: dict = {"--from": [], "--option": []}
     i = 0
     while i < len(rest):
         flag = rest[i]
@@ -612,8 +723,8 @@ def main(argv: list[str]) -> int:
             return refuse(f"{verb} takes no {flag}")
         if i + 1 >= len(rest):
             return refuse(f"{flag} needs a value")
-        if flag == "--from":
-            o["--from"].append(rest[i + 1])
+        if flag in ("--from", "--option"):
+            o[flag].append(rest[i + 1])
         else:
             o[flag] = rest[i + 1]
         i += 2

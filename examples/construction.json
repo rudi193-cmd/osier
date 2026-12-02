@@ -1,0 +1,24 @@
+{
+ "about": "A builder or trades contractor: jobs, crews, contracts, invoices and the licences and insurance that have to stay current.",
+ "extends": "../base.json",
+ "base": {
+  "clauses": "Contracts and subcontracts one sentence a passage, and what changed between two versions.",
+  "amounts": "Every sum of money in the files with its date and line: quotes, change orders, payments.",
+  "invoices": "Invoices sent, paid and overdue, matched to payments by the invoice number pattern given, never guessed.",
+  "hours": "Hours worked per client or job, added up from the notes.",
+  "mileage": "Miles driven for work, totalled for a tax year.",
+  "renewals": "Licences, insurance and registrations by their expiry, soonest first.",
+  "warranties": "Receipts and warranties: when each cover ends, and where its receipt is.",
+  "timeline": "One job or dispute as a dated, cited list of every line about it.",
+  "who-said": "What was promised and by whom, as a dated timeline of quoted lines.",
+  "csv-rows": "Job logs and material lists kept as CSV, a row at a time."
+ },
+ "allow": {
+  "chats": "Crew WhatsApp groups as dated lines: what was agreed on site.",
+  "sms": "Text messages with clients and suppliers as dated lines.",
+  "places": "Job sites from KML or GeoJSON: each place's name, note and coordinates.",
+  "photos": "When and where each site photo was taken; needs a package installed.",
+  "sheets": "Estimating spreadsheets with formulas kept; needs openpyxl installed.",
+  "ocr": "Text out of photographed receipts and delivery notes; needs the OCR program installed."
+ }
+}

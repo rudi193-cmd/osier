@@ -1,0 +1,26 @@
+{
+ "about": "A research group: papers, references, notebooks and claims tied to their sources.",
+ "extends": "../base.json",
+ "base": {
+  "zotero": "The Zotero library from a copy of its database: items, notes and PDF annotations, each with its citation.",
+  "bibtex": "Each reference in .bib files as a passage, with its key.",
+  "ris": "RIS citation exports, each reference a passage opening with its citation.",
+  "latex": "LaTeX sources as plain prose, cited by the .tex file's own lines.",
+  "equations": "Each displayed equation as a passage with the sentences around it and its label.",
+  "jupyter": "Notebooks: Markdown, code and outputs as passages, cited by cell.",
+  "thesis": "A thesis's claims, each tied to the source that backs it, and the ones with none.",
+  "quotes": "Every quote in a draft checked against the sources.",
+  "claim-check": "A claim checked part by part against the sources.",
+  "fixity": "Data files hashed again now and then, a change with no edit flagged.",
+  "ro-crate": "The willow as an RO-Crate research object archives can read."
+ },
+ "allow": {
+  "notation": "Each equation with the words its paper gives its symbols, so words find the equation.",
+  "pdf": "Text out of PDFs; needs pypdf installed.",
+  "world-ids": "Each file and passage given its Software Heritage ID and IPFS CID.",
+  "fuzzy-dates": "Dates that admit doubt kept with their doubt, in EDTF.",
+  "csv-rows": "Data tables kept as CSV, a row at a time.",
+  "forecasts": "Predictions written before the result and settled by seal, with a Brier score: how well calibrated the group's expectations are.",
+  "oakenscroll": "An Oakenscroll's Office calibration ledger as passages: what the group believed, how sure, and how it resolved."
+ }
+}

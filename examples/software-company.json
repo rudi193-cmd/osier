@@ -1,0 +1,30 @@
+{
+ "about": "A software company: code, its history, its dependencies and the tickets around it. Assistants that hand passages to a model stay out unless the admin lets one in with its reason.",
+ "extends": "../base.json",
+ "base": {
+  "jira": "Jira's issue export: each issue, comment and status change as dated passages.",
+  "git-history": "Commit messages and diffs as a dated pile: when did we change the retry limit.",
+  "code-comments": "Comments and docstrings as passages, cited by file and line.",
+  "markdown": "Any Markdown file as the text it shows, line for line.",
+  "build-logs": "Downloaded CI logs: each failing step as a passage.",
+  "logs": "System and application logs, each line dated.",
+  "lockfiles": "Each package and its locked version, from the lockfiles.",
+  "sbom": "SBOMs: each component, its version and licence.",
+  "sarif": "Code scanners' SARIF reports, each finding a passage.",
+  "licenses": "The licence of every installed dependency, from its own metadata.",
+  "advisories": "Security advisories from a downloaded database, matched to the lockfiles.",
+  "secrets-audit": "Keys and passwords sitting in plain files, by file and line, never the value.",
+  "risky-code": "Lines matching a known-dangerous pattern, as leads."
+ },
+ "allow": {
+  "gh-json": "What gh prints with --json, saved to a file and read as dated passages.",
+  "rst": "reStructuredText docs as plain prose.",
+  "asciidoc": "AsciiDoc docs as the text they show.",
+  "jupyter": "Notebooks: Markdown, code and text outputs as passages, cited by cell.",
+  "agent-transcript": "Coding agents' session files as plain text, each turn numbered: what an agent was told.",
+  "agents-md-check": "Commands and paths an AGENTS.md or CLAUDE.md names that no longer exist.",
+  "typosquat": "Dependency names a letter off a popular one.",
+  "outdated": "How old each locked dependency is, from a registry index downloaded.",
+  "ci-why": "Why CI went red: the failing block pulled out of a downloaded job log, plain."
+ }
+}

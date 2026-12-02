@@ -1,0 +1,23 @@
+# Changelog
+
+## Unreleased
+
+The first cut, built 2026-12-01 and 2026-12-02 as a playground called
+org-willows, beside Willow at `d8e3bca`.
+
+- **A registry of whose key is whose**, signed by the registrar, with
+  rotation, revocation and `who` for a received package.
+- **A signed policy**: the base everyone runs and the add-ons a person may
+  add by their own seal, each pinned by hash with what it loads; local first,
+  with the admin's `--let` and its reason for anything else; models pinned by
+  their weights.
+- **The work base** (`base.json`): twenty add-ons everyone uses, twenty a
+  person may add, each with its reason. A base file may `extend` another.
+- **The runtime**: `start`, `bring` (with `--option` for a reader's own
+  options), `ask` (from the kept index, through privacy, each passage saying
+  what it `lacks`), `run`, `suggest` and `receive`.
+- **Thirteen examples by kind of business**, with each one's own questions,
+  and `forge_check.py` to ask Willow's forge whether they reach their
+  add-ons.
+- **A trial on real files**: the software company example over Willow's own
+  repository (docs/TRIAL-software-company.md).

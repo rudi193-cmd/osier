@@ -346,3 +346,85 @@ def test_receive_checks_the_package_and_whose_keys_signed_it(org):
     )
     assert got.returncode == 42 and "revoked" in got.stdout
     assert run(KERNEL, "verify", "--box", tmp / "walt").returncode == 0
+
+
+def test_a_reader_takes_only_the_options_its_card_names(org):
+    for bad, why in (
+        ("--nonsense", "names no such option"),
+        ("--to", "bring says where"),
+    ):
+        argv = ["bring", "--box", org["box"], "--policy", org["pol"], "--registrar", org["key"],
+                "--reader", "notes", "--as", "y", "--from", org["tmp"] / "vault-b", "--option", bad]  # fmt: skip
+        got = run(HERE / "runtime.py", *argv)
+        assert got.returncode == 2 and why in got.stderr, got.stderr
+    t = org["tmp"]
+    pol = t / "git-policy.json"
+    run(HERE / "addons.py", "policy", "--to", pol, "--id", t / "it", "--org", "Git",
+        "--require", "git-history", "--now", TS)  # fmt: skip
+    repo = t / "repo"
+    repo.mkdir()
+    (repo / "limit.txt").write_text("retries 3\n")
+    for argv in (["init", "-q"], ["add", "."],
+                 ["-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-qm",
+                  "raise the retry limit"]):  # fmt: skip
+        subprocess.run(["git", "-C", repo, *argv], check=True)
+    (t / "gfiles").mkdir()
+    run(
+        KERNEL, "init", "--box", t / "gbox", "--pile", t / "gfiles", "--key", t / "gkey"
+    )
+    got = run(HERE / "runtime.py", "bring", "--box", t / "gbox", "--policy", pol,
+              "--registrar", org["key"], "--reader", "git-history", "--as", "log",
+              "--from", repo, "--option", "--messages")  # fmt: skip
+    assert got.returncode == 0, got.stderr
+    (made,) = (t / "gfiles" / "brought-in" / "git-history-log" / "repo").iterdir()
+    text = made.read_text()
+    assert "raise the retry limit" in text and "diff --git" not in text
+    rows = json.loads((t / "gbox.runtime" / "brought-in.json").read_text())
+    assert rows[-1]["options"] == ["--messages"]
+
+
+def test_run_runs_what_the_install_holds_through_privacy(org):
+    box = org["box"]
+    got = run(HERE / "runtime.py", "run", "--box", box, "todo")
+    assert got.returncode == 2 and "isn't an install yet" in got.stderr
+    (org["tmp"] / "vault-a" / "call.md").write_text(
+        "# Call\n\nTODO ring the Harlow supplier on 555-201-3344 about the fittings.\n"
+    )
+    assert bring(org, "notes", "vaults", "vault-a").returncode == 0
+    got = run(HERE / "runtime.py", "run", "--box", box, "todo")
+    assert got.returncode == 0 and "ring the Harlow supplier" in got.stdout, got.stderr
+    assert "555-201-3344" not in got.stdout + got.stderr
+    assert (
+        "[withheld: phone]" in got.stdout
+        and "withheld by privacy: 1 phone" in got.stderr
+    )
+    # a verb first: --box goes after it, and the add-on writes its own row
+    got = run(HERE / "runtime.py", "run", "--box", box, "decisions", "chose",
+              "--question", "Which supplier for fittings?", "--answer", "Harlow",
+              "--reason", "ships in March")  # fmt: skip
+    assert got.returncode in (0, 42), got.stderr
+    assert run(KERNEL, "verify", "--box", box).returncode == 0
+    for argv, why in ((["notes"], "reads files in"), (["slack"], "isn't an add-on this install holds"),
+                      (["todo", "--box", org["tmp"]], "the install's own")):  # fmt: skip
+        got = run(HERE / "runtime.py", "run", "--box", box, *argv)
+        assert got.returncode == 2 and why in got.stderr, got.stderr
+
+
+def test_each_passage_says_the_question_words_it_lacks(org):
+    assert bring(org, "notes", "vaults", "vault-a", "vault-b").returncode == 0
+
+    def ask(q):
+        return json.loads(
+            run(HERE / "runtime.py", "ask", "--box", org["box"], q).stdout
+        )
+
+    doc = ask("when does the Harlow supplier ship the copper fittings")
+    assert doc["served"][0]["lacks"] == []
+    # two of three content words held: served, as the kernel serves it, and the miss said
+    doc = ask("does Harlow ship brass")
+    assert doc["state"] == "populated"
+    assert all(s["lacks"] == ["brass"] for s in doc["served"]), doc["served"]
+    slow = json.loads(
+        run(KERNEL, "bite", "--box", org["box"], "does Harlow ship brass").stdout
+    )
+    assert [s["id"] for s in doc["served"]] == [s["id"] for s in slow["served"]]

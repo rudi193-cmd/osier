@@ -235,3 +235,32 @@ def test_local_first_is_the_default_and_the_admin_lets_one_through_with_a_reason
     assert f"let through by Test: {why}" in listed
     got = ask(org, "add", "claude-code", pol=tmp / "p2.json")
     assert got.returncode == 42 and "Not local" in got.stdout and why in got.stdout
+
+
+EXAMPLES = sorted(
+    p for p in (HERE / "examples").glob("*.json") if p.stem != "questions"
+)
+
+
+@pytest.mark.parametrize("ex", EXAMPLES, ids=lambda p: p.stem)
+def test_each_business_example_builds_a_local_policy(org, tmp_path, ex):
+    pol = tmp_path / "p.json"
+    got = run(HERE / "addons.py", "policy", "--to", pol, "--id", org["idf"],
+              "--org", ex.stem, "--base", ex, "--now", TS)  # fmt: skip
+    assert got.returncode == 0, got.stderr
+    doc, work = json.loads(ex.read_text()), json.loads((HERE / "base.json").read_text())
+    made = json.loads(pol.read_text())
+    assert set(work["base"]) | set(doc["base"]) == set(made["required"])
+    # what an example moves into its base leaves the allowed list
+    offered = set(work["allow"]) | set(doc["allow"])
+    assert set(made["allowed"]) == offered - set(doc["base"])
+    assert not made["let"] and not made["models"]
+
+
+def test_an_example_that_extends_itself_is_refused(org, tmp_path):
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    a.write_text(json.dumps({"extends": "b.json", "base": {"bank": "statements"}}))
+    b.write_text(json.dumps({"extends": "a.json", "base": {"hours": "time"}}))
+    got = run(HERE / "addons.py", "policy", "--to", tmp_path / "p.json", "--id", org["idf"],
+              "--org", "X", "--base", a, "--now", TS)  # fmt: skip
+    assert got.returncode == 2 and "a.json" in got.stderr

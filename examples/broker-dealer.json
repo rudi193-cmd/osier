@@ -1,0 +1,27 @@
+{
+ "about": "A broker-dealer or investment adviser under SEC and FINRA rules: books and records kept, supervision reviewed, off-channel messages reviewed, annual compliance training tracked.",
+ "extends": "../base.json",
+ "base": {
+  "clauses": "Policies, procedures and client agreements one sentence a passage, so an answer lands on the clause; and what changed between two versions of a written supervisory procedure, by sentence.",
+  "amounts": "Every sum of money in the files with its date and line: fees, commissions, reimbursements in correspondence.",
+  "contradictions": "Two passages that disagree about the same date or amount, side by side: a trade date or a fee said two ways.",
+  "who-said": "Every quoted line as a dated timeline of who said what: what a representative told a client, by file and line.",
+  "fixity": "The files hashed again now and then and a change with no edit flagged as rot: books and records that changed when no one edited them.",
+  "removed": "A file deleted or archived written on the record first (its name, size and SHA-256, never its words), so a retention gap is a known hole, not a silent one.",
+  "backup": "The record in one zip, the chain checked before it is kept, never beside the key.",
+  "restore-drill": "A backup restored into scratch and verified, so a records request is never the first restore.",
+  "three-two-one": "How many verified copies of the record exist and where: three, on two kinds of storage, one away.",
+  "export-answers": "Approved answers, and the question log as counts only, as Markdown or CSV, for a supervisor or an examiner.",
+  "record-history": "The record in plain sentences: what was asked when, what found nothing, what was approved; places and counts, never the words.",
+  "csv-rows": "Blotters, trade logs and CE trackers kept as CSV, searchable a row at a time with the header kept."
+ },
+ "allow": {
+  "chats": "WhatsApp and Telegram exports, one dated line per message: business said off-channel, brought in for review.",
+  "sms": "A phone's text-message backup, one dated line per message, for the same review.",
+  "linkedin": "LinkedIn's export: messages and posts as dated lines, for social-media supervision.",
+  "pair-drift": "Figures a summary says that its full text doesn't: a marketing piece against its source document.",
+  "noised-count": "A count noised before it is sealed and sent, so one person's number doesn't say what their folder holds; needs OpenDP.",
+  "market-calls": "Research calls kept as wagers on the record ('SPY closes up on Friday'), settled later by seal, with the losers kept: an analyst's record, not just their wins.",
+  "forecasts": "Any prediction written before the outcome with its probability, settled by seal and scored, beside market-calls for the ones that aren't about a price."
+ }
+}

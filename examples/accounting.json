@@ -1,0 +1,22 @@
+{
+ "about": "A bookkeeping or accounting practice: statements, invoices, budgets and figures that must agree.",
+ "extends": "../base.json",
+ "base": {
+  "bank": "Bank CSV and OFX statements as dated lines, with spending by month.",
+  "amounts": "Every sum of money in the files with its date and line.",
+  "invoices": "Invoices and payments matched by the invoice number pattern given, never guessed.",
+  "budget": "Spending against the budget written down, month by month, from the statements.",
+  "subscriptions": "What is paid every month, found in statements and emails, and when each renews.",
+  "contradictions": "Two passages that disagree about the same amount or date, side by side.",
+  "pair-drift": "Figures a summary says that its full text doesn't: a summary that drifted from its workpapers.",
+  "csv-rows": "Ledgers and trial balances kept as CSV, a row at a time.",
+  "hours": "Hours worked per client, from the notes, for billing.",
+  "renewals": "Filing deadlines, registrations and engagement letters by their expiry, soonest first."
+ },
+ "allow": {
+  "sheets": "Workbooks with formulas kept; needs openpyxl installed.",
+  "orders": "Shops' order exports: what was bought, when and for how much.",
+  "mileage": "Miles driven for work, for a client's tax year.",
+  "weakest-link": "Each approved figure worth the weakest input it cites, measured, fitted or assumed: an estimate shows as one."
+ }
+}

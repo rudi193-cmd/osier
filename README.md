@@ -1,13 +1,16 @@
-# org-willows
+# Osier
 
-A working name. Willow for an organisation, built the way Willow already
-works: each person keeps their own willow (their files, their record, their
-key) on their own machine, and what passes between people is sealed answers,
-never files. This folder is where the pieces an organisation needs on top of
-that are played with before any of them becomes a product.
+Willow for work. An osier is the willow grown to be cut and woven: this is
+[Willow](https://github.com/willow-memory/Willow) as an organisation uses
+it. Each person keeps their own willow (their files, their record, their
+key) on their own machine, and what passes between people is sealed
+answers, never files. An organisation adds what it needs on top: a
+registrar who says whose key is whose, a signed policy of which add-ons
+everyone runs and which a person may add, and a runtime that answers fast
+from what the install holds, on this machine, with no model required.
 
-It is a playground, not an extraction: nothing has been lifted out of
-Willow, and nothing here is promoted.
+Built in the open, early: `0.1.0`, not yet released. What isn't done is in
+[docs/OPEN.md](docs/OPEN.md). Every file is in [FILES.md](FILES.md).
 
 ## The lines
 
@@ -126,6 +129,13 @@ is made in 0.12 s.
   program: the same passages, exit code and record row, so an answer can
   still be proposed and sealed. About 0.1 s on a small box, 0.2 s on
   20,111 passages. No model is in it.
+- `run` runs any other add-on the install holds (todo, digest,
+  secrets-audit, licenses, decisions…) by its card's command, checked as
+  `ask` is, with `--box` the install's and what it prints through privacy.
+- Each passage `ask` prints says what it `lacks`: the question's words it
+  doesn't hold. The kernel serves a passage holding half the words, which
+  on a broad folder is often the ordinary half; `lacks` says so, and
+  changes nothing served.
 - `suggest` has a model on this machine suggest an answer, which waits for
   the person's seal: Willow's `in-process`, the weights loaded in its own
   process, no server and no port, and only weights the policy pins.
@@ -160,6 +170,17 @@ off the machine is used is the admin's call, local first by default. So:
 - **Every question and every yes is on the person's record**, a hash chain
   `kernel.py verify` checks.
 
+## Examples by kind of business
+
+[examples/](examples/) holds thirteen starting stacks on the work base, each
+add-on with its reason from its card: a broker-dealer, a law firm, a medical
+practice, a closed site, construction, accounting, a training provider, a
+software company, a research lab, a game studio, a game store, prize draws
+and a forecasting desk. Each has the questions that business would ask, and
+[forge_check.py](forge_check.py) asks Willow's forge whether they reach the
+add-ons they should. [docs/TRIAL-software-company.md](docs/TRIAL-software-company.md)
+is one run end to end on real files.
+
 ## Try it
 
 You need Python 3.9+ and a Willow git checkout beside this folder (or
@@ -174,8 +195,9 @@ names. What runs is a copy of that commit, held file by file
         --key ~/willow.key --pile ~/notes --registry registry.jsonl
     python runtime.py bring --box ~/willow --reader mail --as inbox --from ~/mail-export
     python runtime.py ask --box ~/willow when is the training deadline
+    python runtime.py run --box ~/willow digest
     python runtime.py receive --box ~/willow --package ~/from-dana.pkg
-    python -m pytest tests
+    python check.py                         # the pin, the lint and the tests
 
 The scene opens Calder & Pike's registry, sends a package between two
 people, has an outsider send one, refuses a quiet rebinding, follows a
@@ -184,6 +206,8 @@ registry. Everyone in it is made up.
 
 ## Where it came from
 
+- It began on 2026-12-01 as a playground called org-willows, beside
+  Willow and Model-Context-Provider.
 - [willow_pin.py](willow_pin.py) is Model-Context-Provider's, copied at
   `43786ff` unchanged, so the pin works the same way in all three
   repositories.

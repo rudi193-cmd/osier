@@ -1,0 +1,21 @@
+{
+ "about": "A game store, club or convention running organised play: house rules, table safety, disputed rolls and rulings, and campaigns that run across many tables and nights.",
+ "extends": "../base.json",
+ "base": {
+  "rules": "House and event rules sealed one section at a time, so a judge asked what a rule says gives back that exact section.",
+  "lines-veils": "Each table's lines and veils written once, checked before a part is read; the X-card and the pause kept as having happened, with no one named: the store's duty of care, on the record.",
+  "game-master": "Each table's rolls and rulings as rows on the record, with the game master's calls sealed: a disputed ruling has a row to point at.",
+  "dice-tower": "A roll only its hash on the record until it's out, so no roll is foreseen, steered or shopped for: a contested roll at a tournament table settled in the open.",
+  "play-dice5e": "Full tabletop dice notation rolled on the record and checkable.",
+  "play-odds": "Exact odds for a roll, as a fraction, when a table argues about one.",
+  "carry-sheet": "What each character carries, uses up and is hurt by, read back as a sheet from one night to the next, so a league character moves between tables intact.",
+  "game-canon": "What a league's tables have made true, and a heads-up when a new ruling meets it.",
+  "story-ideas": "For the organiser between nights: what the campaign set up that no table has met yet, and every promise made for next time."
+ },
+ "allow": {
+  "discord": "The club's Discord data package as dated lines: sign-ups, scheduling and what was agreed.",
+  "table": "One way to sit at any game on the record: whose seat it is and the moves it may make.",
+  "exhaustion": "What a level of exhaustion does to a roll, a speed and hit points, by SRD 5.1 or 5.2, kept apart.",
+  "play-dice": "Simple seeded dice rolls as rows, every roll replayable."
+ }
+}
