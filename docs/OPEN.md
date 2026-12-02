@@ -37,8 +37,14 @@ here. Each is a question for the owner before it is built.
   Model-Context-Provider's `BRING_IN`. A box laid only with `--from` has
   no pile folder to mirror into and is refused; a reader's own extra
   options (sms's `me` and `tz`) aren't passed yet.
-- **The base is listed, not enforced.** Nothing stops a person's install
-  from running without `privacy`; the base is only what the policy says.
+- **The base is enforced by `ask`** (2026-12-02): it answers only while
+  every add-on in the base holds, and puts what prints through `privacy`.
+  The pages (`digest`, `todo` and the rest) are still run by their own
+  command lines, which don't check the install.
+- **`people` and `pii-audit` on work files.** `people` knows a name by
+  what the files do with it ("Dana tells", "met Dana"), so a name only in
+  an email's From line or a meeting's title isn't found; `pii-audit` lists
+  checked numbers only, never a phone number (`privacy` withholds those).
 - **Taking an addition back.** A person can add; there is no way yet to set
   an addition aside (it would go as `retire` does: a proposal, sealed).
 - **A changed policy.** An addition the policy no longer allows is said as
@@ -55,14 +61,11 @@ here. Each is a question for the owner before it is built.
 
 ## Speed
 
-- **`runtime.py` runs the fast path** (2026-12-01): readers through
-  parallel-read, the index kept by index-cache, and each question the
-  kernel's bite from it. `pile-serve`, `pile-store`, `pieces`, `fair-merge`
-  and `ripgrep` are in the base but nothing calls them yet: a hook asking
-  on every prompt is where pile-serve's milliseconds would count, and it
-  reads one folder, not a box laid from several.
-- **The runtime checks the policy when it brings, not when it asks.** An
-  ask is the kernel's bite either way; what runs is held by willow.pin.json.
+- **`runtime.py` runs the fast path**: readers through parallel-read, the
+  index kept by index-cache, each question the kernel's bite from it.
+  `pile-serve`, `pile-store`, `pile-build`, `pieces`, `fair-merge` and
+  `ripgrep` are allowed by default, not in the base, until something runs
+  them: a hook asking on every prompt is where pile-serve would count.
 - **An index holds the folder's text.** It is as private as the files; it
   belongs where the box is, mode 700, and never in a shared folder.
 - **`pile-serve` answers one connection at a time**, on a socket only its

@@ -20,8 +20,8 @@ import addons  # noqa: E402
 KERNEL = addons.WILLOW / "kernel.py"
 SHARE = addons.WILLOW / "adapters" / "stdlib" / "share" / "share.py"
 TS = "2026-12-01T10:00:00Z"
-BASE = "privacy,todo,coming-up,people,minutes,decisions"
-ALLOW = "mail,slack,jira,office,calendar,pdf"
+BASE = "privacy,todo"  # in base.json already: --require of one is no change
+ALLOW = "jira"  # in base.json's allowed list already
 
 
 def run(*argv) -> subprocess.CompletedProcess:
@@ -89,17 +89,23 @@ def test_a_policy_takes_nothing_online_or_unknown_or_twice(tmp_path):
 
 
 def test_a_person_adds_what_the_policy_allows_by_their_own_seal(org):
-    got = ask(org, "add", "mail")
+    got = ask(org, "add", "slack")
     assert got.returncode == 42 and "waits on your seal" in got.stdout
     listed = ask(org, "list").stdout
     assert "## waiting on your seal" in listed and "kernel.py seal" in listed
-    assert ask(org, "readers").stdout == ""  # nothing is added before the seal
+    before = ask(org, "readers").stdout.split()  # nothing is added before the seal
+    assert "slack" not in before and "mail" in before  # the base's readers are there
     seal_waiting(org)
     st = json.loads(ask(org, "list", "--json").stdout)
-    assert [a["name"] for a in st["added"]] == ["mail"] and st["added"][0]["holds"]
-    assert "mail" not in [m["name"] for m in st["may_add"]]
+    assert [a["name"] for a in st["added"]] == ["slack"] and st["added"][0]["holds"]
+    assert "slack" not in [m["name"] for m in st["may_add"]]
     readers = ask(org, "readers").stdout.splitlines()
-    assert [r.split("\t")[0] for r in readers] == ["mail"]
+    assert [r.split("\t")[0] for r in readers] == [
+        "calendar",
+        "mail",
+        "office",
+        "slack",
+    ]
     assert ask(org, "list").returncode == 0
 
 
@@ -108,17 +114,17 @@ def test_what_the_policy_doesnt_allow_is_refused(org):
                       ("privacy", "in the base already")):  # fmt: skip
         got = ask(org, "add", name)
         assert got.returncode == 2 and why in got.stderr
-    assert ask(org, "add", "slack").returncode == 42
-    got = ask(org, "add", "slack")
+    assert ask(org, "add", "jira").returncode == 42
+    got = ask(org, "add", "jira")
     assert got.returncode == 2 and "waits on your seal already" in got.stderr
     seal_waiting(org)
-    got = ask(org, "add", "slack")
+    got = ask(org, "add", "jira")
     assert got.returncode == 2 and "added already" in got.stderr
 
 
 def test_an_edited_or_someone_elses_policy_doesnt_check(org):
     pol = json.loads(org["pol"].read_text())
-    pol["allowed"]["sms"] = pol["allowed"]["mail"]
+    pol["allowed"]["sms"] = pol["allowed"]["slack"]
     edited = org["tmp"] / "edited.json"
     edited.write_text(json.dumps(pol))
     got = ask(org, "list", pol=edited)
@@ -126,7 +132,7 @@ def test_an_edited_or_someone_elses_policy_doesnt_check(org):
     other = org["tmp"] / "other"
     run(SHARE, "id", "--to", other)
     got = run(HERE / "addons.py", "policy", "--to", org["tmp"] / "o.json", "--id", other,
-              "--org", "X", "--require", "privacy", "--allow", "mail")  # fmt: skip
+              "--org", "X")  # fmt: skip
     assert got.returncode == 0
     got = ask(org, "list", pol=org["tmp"] / "o.json")
     assert got.returncode == 42 and "not the registrar" in got.stdout
@@ -137,12 +143,12 @@ def test_files_that_arent_the_pinned_ones_are_not_added(org):
     the registrar: adding it is refused, as files changed under a pin are."""
     seed, _ = addons.registry.signer(org["idf"])
     pol = json.loads(org["pol"].read_text())
-    first = next(iter(pol["allowed"]["mail"]))
-    pol["allowed"]["mail"][first] = "0" * 64
+    first = next(iter(pol["allowed"]["slack"]))
+    pol["allowed"]["slack"][first] = "0" * 64
     pol["sig"] = addons.ed25519.sign(seed, addons.policy_part(pol)).hex()
     moved = org["tmp"] / "moved.json"
     moved.write_text(json.dumps(pol))
-    got = ask(org, "add", "mail", pol=moved)
+    got = ask(org, "add", "slack", pol=moved)
     assert got.returncode == 2 and "aren't the ones the policy pinned" in got.stderr
 
 
@@ -157,8 +163,9 @@ def test_a_sealed_addition_is_counted_only_by_its_own_question(org):
 
 def test_the_base_starts_from_base_json_with_a_reason_each(org, tmp_path):
     pol = json.loads(org["pol"].read_text())
-    base = json.loads((HERE / "base.json").read_text())["base"]
-    assert set(base) | set(BASE.split(",")) == set(pol["required"])
+    doc = json.loads((HERE / "base.json").read_text())
+    assert set(doc["base"]) | set(BASE.split(",")) == set(pol["required"])
+    assert set(doc["allow"]) | set(ALLOW.split(",")) == set(pol["allowed"])
     # a pin holds what the add-on loads too: index-cache loads batch-ask's scan
     assert any(
         f.startswith("adapters/stdlib/batch-ask/")
@@ -192,8 +199,7 @@ def test_nothing_that_hands_words_to_a_model_and_a_base_that_installs_nothing(tm
                             ("--require", "local-model", "needs something listening"),
                             ("--require", "ripgrep", "needs nothing installed")):  # fmt: skip
         argv = [*base, "--to", tmp_path / f"{name}.json", flag, name]
-        if flag == "--require":
-            argv += ["--allow", "mail"]
+
         got = run(HERE / "addons.py", *argv)
         assert got.returncode == 2 and why in got.stderr, got.stderr
     got = run(
@@ -204,17 +210,21 @@ def test_nothing_that_hands_words_to_a_model_and_a_base_that_installs_nothing(tm
 
 def test_local_first_is_the_default_and_the_admin_lets_one_through_with_a_reason(org):
     tmp, why = org["tmp"], "our assistant runs on the site's own model server"
+    only_base = (
+        tmp / "only-base.json"
+    )  # nothing allowed: claude-code is let, not allowed
+    only_base.write_text(json.dumps({"base": {"privacy": "x"}}))
     let = tmp / "let.json"
     let.write_text(json.dumps({"let": {"claude-code": why}}))
     argv = ["policy", "--id", org["idf"], "--org", "Test", "--now", TS, "--let", let]
-    got = run(HERE / "addons.py", *argv, "--to", tmp / "p1.json", "--allow", "mail")
+    got = run(HERE / "addons.py", *argv, "--to", tmp / "p1.json", "--base", only_base)
     assert got.returncode == 2 and "not allowed" in got.stderr  # let, but not allowed
     got = run(
         HERE / "addons.py", *argv, "--to", tmp / "p2.json", "--allow", "claude-code"
     )
     assert got.returncode == 0, got.stderr
-    let.write_text(json.dumps({"let": {"mail": why}}))
-    got = run(HERE / "addons.py", *argv, "--to", tmp / "p3.json", "--allow", "mail")
+    let.write_text(json.dumps({"let": {"slack": why}}))
+    got = run(HERE / "addons.py", *argv, "--to", tmp / "p3.json")
     assert got.returncode == 2 and "needs no --let" in got.stderr
     let.write_text(json.dumps({"let": {"claude-code": " "}}))
     got = run(

@@ -30,7 +30,7 @@ def org(tmp_path):
     key = run(SHARE, "id", "--to", tmp_path / "it").stdout.split()[0]
     pol = tmp_path / "policy.json"
     run(HERE / "addons.py", "policy", "--to", pol, "--id", tmp_path / "it",
-        "--org", "Test", "--allow", "notes,mail", "--now", TS)  # fmt: skip
+        "--org", "Test", "--now", TS)  # fmt: skip
     for d, f, text in (("files", "a.md", "# start\n"),
                        ("vault-a", "call.md", "# Call\n\nThe Harlow supplier ships the copper fittings in March.\n"),
                        ("vault-b", "budget.md", "# Budget\n\nThe Harlow fittings budget is four thousand.\n")):  # fmt: skip
@@ -107,7 +107,7 @@ def test_the_same_bringing_again_is_a_re_mirror_and_another_is_refused(org):
 
 
 def test_only_a_reader_the_install_holds_is_run(org):
-    got = bring(org, "mail", "x", "vault-a")  # allowed, but not added
+    got = bring(org, "slack", "x", "vault-a")  # allowed, but not added
     assert got.returncode == 2 and "isn't a reader this install holds" in got.stderr
     assert not (org["tmp"] / "files" / "brought-in").exists()
 
@@ -190,5 +190,41 @@ def test_a_model_runs_only_when_added_and_only_on_pinned_weights(site):
 def test_a_model_with_no_weights_to_hash_is_not_pinned(tmp_path):
     run(SHARE, "id", "--to", tmp_path / "it")
     got = run(HERE / "addons.py", "policy", "--to", tmp_path / "p.json", "--id", tmp_path / "it",
-              "--org", "X", "--allow", "mail", "--models", card(tmp_path / "h.md", None))  # fmt: skip
+              "--org", "X", "--models", card(tmp_path / "h.md", None))  # fmt: skip
     assert got.returncode == 2 and "names no weights file" in got.stderr
+
+
+def test_ask_withholds_through_privacy_and_answers_only_a_checked_install(org):
+    q = "when does the Harlow supplier ship the copper fittings"
+    got = run(HERE / "runtime.py", "ask", "--box", org["box"], q)
+    assert got.returncode == 2 and "isn't an install yet" in got.stderr
+    (org["tmp"] / "vault-a" / "call.md").write_text(
+        "# Call\n\nThe Harlow supplier ships the copper fittings in March; "
+        "call 555-201-3344.\n"
+    )
+    assert bring(org, "notes", "vaults", "vault-a").returncode == 0
+    doc = json.loads(run(HERE / "runtime.py", "ask", "--box", org["box"], q).stdout)
+    assert doc["withheld"] == {"phone": 1}
+    assert "[withheld: phone]" in doc["served"][0]["text"]
+    assert "555-201-3344" not in json.dumps(doc)
+    # the base changed under its pin: a policy, signed, whose privacy pin differs
+    seed, _ = addons.registry.signer(org["tmp"] / "it")
+    pol = json.loads(org["pol"].read_text())
+    first = next(iter(pol["required"]["privacy"]))
+    pol["required"]["privacy"][first] = "0" * 64
+    pol["sig"] = addons.ed25519.sign(seed, addons.policy_part(pol)).hex()
+    org["pol"].write_text(json.dumps(pol))
+    got = run(HERE / "runtime.py", "ask", "--box", org["box"], q)
+    assert got.returncode == 2 and "the base doesn't hold: privacy" in got.stderr
+
+
+def test_an_install_keeps_its_registrar(org):
+    assert bring(org, "notes", "vaults", "vault-a").returncode == 0
+    other = run(SHARE, "id", "--to", org["tmp"] / "other").stdout.split()[0]
+    pol = org["tmp"] / "other-policy.json"
+    run(HERE / "addons.py", "policy", "--to", pol, "--id", org["tmp"] / "other",
+        "--org", "Other", "--now", TS)  # fmt: skip
+    got = run(HERE / "runtime.py", "bring", "--box", org["box"], "--policy", pol,
+              "--registrar", other, "--reader", "notes", "--as", "b",
+              "--from", org["tmp"] / "vault-b")  # fmt: skip
+    assert got.returncode == 2 and "another registrar" in got.stderr

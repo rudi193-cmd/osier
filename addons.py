@@ -1,6 +1,6 @@
 """addons.py: what an install is made of, and what a person may add to it. Python 3.9+.
 
-    python addons.py policy   --to FILE --id IDFILE --org NAME --allow C,D,... [--require A,B,...]
+    python addons.py policy   --to FILE --id IDFILE --org NAME [--allow C,D,...] [--require A,B,...]
                               [--base FILE] [--models CARD,CARD] [--let FILE] [--now TS]
     python addons.py catalog  [--role ROLE]
     python addons.py list     --box BOX --policy FILE --registrar KEY [--json]
@@ -16,10 +16,12 @@ contract every file reader keeps) can be run by that line; one that gives
 none is said so, and is never run by a guess.
 
 **The policy** is the organisation's, made before an install is handed out:
-a base every install has and the add-ons a person may add (`--allow`). The
-base starts from [base.json](base.json), the add-ons that make answers and
-reads come sooner, each with its reason (`--base FILE` names another), and
-`--require` adds to it. Each is pinned by its files' SHA-256, and those of
+a base every install has and the add-ons a person may add. Both start from
+[base.json](base.json), each add-on with its reason: the base is what
+everyone at work uses, the allowed list what an admin offers by default
+(`--base FILE` names another file). `--require` adds to the base, and
+`--allow` offers more; an add-on the admin moves from the default allowed
+list into the base by `--require` leaves the allowed list. Each is pinned by its files' SHA-256, and those of
 every add-on it uses (it loads their code), at the Willow commit the
 install runs, and the whole signed by the registrar's `share` identity (the
 same one that signs the registry; never a seal key).
@@ -219,18 +221,20 @@ def names(text: str) -> list[str]:
 BASE = HERE / "base.json"
 
 
-def read_base(path: Path) -> tuple[list[str], str | None]:
-    """The base's names, from a file of {"base": {name: why}}; every one
-    needs its reason."""
+def read_base(path: Path) -> tuple[list[str], list[str], str | None]:
+    """The base's names and the names allowed by default, from a file of
+    {"base": {name: why}, "allow": {name: why}}; every one needs its reason."""
     try:
-        base = json.loads(path.read_text(encoding="utf-8"))["base"]
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        base, allow = doc["base"], doc.get("allow", {})
     except (OSError, ValueError, KeyError, TypeError) as e:
-        return [], f"could not read {path} as a base: {type(e).__name__}"
-    if not isinstance(base, dict) or not all(
-        isinstance(v, str) and v.strip() for v in base.values()
-    ):
-        return [], f"every add-on in {path} needs its reason"
-    return list(base), None
+        return [], [], f"could not read {path} as a base: {type(e).__name__}"
+    for part in (base, allow):
+        if not isinstance(part, dict) or not all(
+            isinstance(v, str) and v.strip() for v in part.values()
+        ):
+            return [], [], f"every add-on in {path} needs its reason"
+    return list(base), list(allow), None
 
 
 def read_let(path: Path) -> tuple[dict, str | None]:
@@ -272,11 +276,12 @@ def do_policy(o: dict) -> int:
     if why:
         return refuse(why)
     cards = catalog()
-    base, why = read_base(Path(o.get("--base") or BASE))
+    base, offered, why = read_base(Path(o.get("--base") or BASE))
     if why:
         return refuse(why)
     req = list(dict.fromkeys(base + names(o.get("--require", ""))))
-    allow = names(o["--allow"])
+    allow = list(dict.fromkeys(offered + names(o.get("--allow", ""))))
+    allow = [n for n in allow if n not in req or n not in offered]
     let, why = read_let(Path(o["--let"])) if o.get("--let") else ({}, None)
     if why:
         return refuse(why)
@@ -593,8 +598,8 @@ def do_catalog(o: dict) -> int:
 
 
 FLAGS = {
-    "policy": ({"--to", "--id", "--org", "--allow"},
-               {"--require", "--base", "--models", "--let", "--now"}),
+    "policy": ({"--to", "--id", "--org"},
+               {"--allow", "--require", "--base", "--models", "--let", "--now"}),
     "catalog": (set(), {"--role"}),
     "list": ({"--box", "--policy", "--registrar"}, {"--json"}),
     "add": ({"--box", "--policy", "--registrar"}, {"--now"}),

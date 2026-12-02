@@ -62,20 +62,36 @@ Decided 2026-12-01: the organisation sets an allowed list and a required
 base; a person adds from the allowed list with their own seal; only
 add-ons that stay off the network, for now.
 
-## Fast from the start
+## The work base
 
-Decided 2026-12-01: whatever makes an answer come sooner is in the base,
-not an add-on a person has to find. [base.json](base.json) lists them, a
-reason each, and every policy starts from it: index-cache and batch-ask
-(answer from a kept index, the kernel's own rank and passages), pile-store,
-pile-build and pile-serve (passages kept counted, on a socket for a hook),
-pieces, parallel-read and fair-merge (big and many folders), and ripgrep.
-None goes online and none changes what is served. On a box of 20,111
-passages a question went from 1.75 s (a kernel bite) to 0.21 s (index-cache's
-check, then scan), the same three passages.
+Decided 2026-12-02. [base.json](base.json) is what every policy starts from,
+each add-on with its reason, all on this machine, nothing running, nothing
+to install beyond Python:
 
-On the organisation's side, the catalog reads every card's header but hashes
-only the add-ons a policy names, and what they load.
+- **the base**, what everyone at work uses: readers for office documents,
+  mail and calendars; `privacy` and `pii-audit`; the pages `digest`,
+  `coming-up`, `todo`, `people`, `minutes` and `stale-answers`; `decisions`,
+  `retire` and `why-not`; `share` and `tip-pin`; `starter-words`; and the
+  three the runtime runs to be fast, `index-cache`, `batch-ask` and
+  `parallel-read`;
+- **allowed by default**, for a person to add by their seal: readers for
+  Slack, Jira, notes, PDFs and spreadsheets (the last two need a package),
+  local models and what checks them (`in-process`, `local-model`,
+  `same-way`, `weights-card`, `weights-pin`, `model-card`, `approved-only`,
+  `sent-log`), `kept-clash`, and the speed add-ons nothing runs yet
+  (`pile-serve`, `pile-store`, `pile-build`, `pieces`, `fair-merge`,
+  `ripgrep`).
+
+An admin offers more with `--allow`, moves one into the base with
+`--require`, or names another file with `--base`. Played on a made-up
+person's Word document, email and calendar invite: three questions each
+answered across them, `digest` and `coming-up` found the review and the
+deadline, and a phone number in the email was withheld from the answer.
+
+On a box of 20,111 passages a question went from 1.75 s (a kernel bite) to
+about 0.2 s from the kept index, the same passages. The catalog reads every
+card's header but hashes only what a policy names; a policy of 40 add-ons
+is made in 0.12 s.
 
 ## The runtime
 
@@ -87,7 +103,10 @@ only the add-ons a policy names, and what they load.
   parallel-read, then brings the box's index current. Nothing is picked
   from a table in the code: an add-on the person adds is a reader the
   runtime can run.
-- `ask` is the kernel's own bite answered from that index, in one
+- `ask` first checks the install: the policy must check and every add-on
+  in its base must still be its pinned files, or nothing is answered. When
+  the base holds `privacy`, personal data and keys are withheld from what
+  prints. Then it is the kernel's own bite answered from that index, in one
   program: the same passages, exit code and record row, so an answer can
   still be proposed and sealed. About 0.1 s on a small box, 0.2 s on
   20,111 passages. No model is in it.

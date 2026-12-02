@@ -25,6 +25,13 @@ same reader and label, from the same folders), as kept in
 with its original's text again. A folder inside what the box reads already,
 or inside the mirror, or holding it, is refused.
 
+**Every `ask` checks the install first**: the policy `bring` named (kept
+in `BOX.runtime/install.json`, its registrar fixed once written) must check,
+and every add-on in its base must still be the files it pinned; otherwise
+nothing is answered. When the install holds `privacy`, what prints goes
+through privacy's own `scrub`: the same passages, with phone numbers,
+emails, account, card and ID numbers and keys withheld, and counted.
+
 **`ask`** is the kernel's own bite, answered from the kept index, in this one
 program: index-cache brings the index current (reading only files that
 moved), batch-ask's scan narrows which passages the kernel's own `rank`
@@ -170,6 +177,9 @@ def do_bring(o: dict) -> int:
     held, why = addons.holding(box, pol)
     if why:
         return refuse(why)
+    _, why = install(box, Path(o["--policy"]), o["--registrar"])
+    if why:
+        return refuse(why)
     script = addons.readers(held).get(name)
     if script is None:
         return refuse(
@@ -271,10 +281,72 @@ def indexed(box: Path, text: str, at: Path) -> dict | None:
             "served": [{**r, "text": c["text"]} for r, c in zip(refs, served)]}  # fmt: skip
 
 
+def install(box: Path, policy: Path | None = None, registrar: str | None = None):
+    """The install this box is: {policy, registrar}, kept beside the box.
+    Given both, it is written, the first time; the registrar never changes
+    after (a new one is a new install), the policy may, signed by it."""
+    f = beside(box) / "install.json"
+    try:
+        was = json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        was = None
+    if policy is None:
+        return was, None
+    if was and was.get("registrar") != registrar:
+        return (
+            None,
+            "this box's install has another registrar; a new one is a new install",
+        )
+    now = {"policy": str(policy.resolve()), "registrar": registrar}
+    if now != was:
+        f.write_text(json.dumps(now, indent=1) + "\n")
+    return now, None
+
+
+def checked(box: Path):
+    """(what the install holds, why not): the policy checks and every add-on
+    in its base still holds. Asked every time; about 0.07 s."""
+    import addons
+
+    inst, _ = install(box)
+    if not inst:
+        return None, "this box isn't an install yet: bring names its policy"
+    pol, why = addons.read_policy(Path(inst["policy"]), inst["registrar"])
+    if why:
+        return None, f"the policy doesn't check: {why}"
+    held, why = addons.holding(box, pol)
+    if why:
+        return None, why
+    off = sorted(set(pol["required"]) - set(held))
+    if off:
+        return None, (f"the base doesn't hold: {', '.join(off)} changed since the "
+                      "policy pinned it")  # fmt: skip
+    return held, None
+
+
+def withheld(doc: dict, held: dict) -> dict:
+    """What prints, through privacy's own scrub when the install holds it:
+    the same passages, personal data and keys withheld, and counted."""
+    if "privacy" not in held:
+        return doc
+    privacy = load(held["privacy"].folder / "privacy.py", "willow_privacy")
+    found: dict = {}
+    for s in doc.get("served", []):
+        listed = privacy.password_list(s["where"].rsplit(":", 1)[0])
+        s["text"] = privacy.scrub(s["text"], found, listed)
+    if "answer" in doc:
+        doc["answer"] = privacy.scrub(doc["answer"], found)
+    doc["withheld"] = dict(sorted(found.items()))
+    return doc
+
+
 def do_ask(box: Path, question: str) -> int:
     sys.path.insert(0, str(WILLOW))
     import kernel
 
+    held, why = checked(box)
+    if why:
+        return refuse(why)
     doc = None
     if (box / "kernel.json").is_file():
         try:
@@ -282,8 +354,15 @@ def do_ask(box: Path, question: str) -> int:
         except (OSError, ValueError):
             doc = None  # an index half there: the kernel reads the folder
     if doc is None:
-        return kernel.main(["bite", "--box", str(box), question])
-    print(json.dumps(doc, ensure_ascii=False))
+        got = io.StringIO()
+        with contextlib.redirect_stdout(got):
+            code = kernel.main(["bite", "--box", str(box), question])
+        try:
+            doc = json.loads(got.getvalue())
+        except ValueError:  # a refusal: the kernel's words, untouched
+            print(got.getvalue(), end="")
+            return code
+    print(json.dumps(withheld(doc, held), ensure_ascii=False))
     served = doc["state"] in ("sealed", "populated")
     return ALIVE if served else ESCALATE
 
