@@ -183,8 +183,25 @@ def card_of(root: Path, kind: str, folder: Path) -> Card | None:
                 mirror=run.group(1) if run else None, folder=folder, root=root)  # fmt: skip
 
 
-def catalog(root: Path = WILLOW) -> dict[str, Card]:
+def catalog(root: Path = WILLOW, only=None) -> dict[str, Card]:
+    """Every add-on's card, or with ONLY (names) just those and every add-on
+    they use, and they use: what an install's check needs, read in a few
+    milliseconds where the whole of Willow's cards takes tens."""
     out = {}
+    if only is not None:
+        todo = list(only)
+        while todo:
+            n = todo.pop()
+            if n in out:
+                continue
+            for kind in ("stdlib", "deps"):
+                folder = root / "adapters" / kind / n
+                card = card_of(root, kind, folder) if folder.is_dir() else None
+                if card is not None:
+                    out[n] = card
+                    todo.extend(card.uses)
+                    break
+        return out
     for kind in ("stdlib", "deps"):
         base = root / "adapters" / kind
         for folder in sorted(base.iterdir()) if base.is_dir() else []:
@@ -675,8 +692,8 @@ def holding(box: Path, pol: dict) -> tuple[dict[str, Card], str | None]:
     rows, why = rows_of(box)
     if why:
         return {}, why
-    cards = catalog()
     have = {n: a["files"] for n, a in added(box, rows).items() if n in pol["allowed"]}
+    cards = catalog(only=[*pol["required"], *have])
     return {
         n: cards[n]
         for n, files in sorted({**pol["required"], **have}.items())
