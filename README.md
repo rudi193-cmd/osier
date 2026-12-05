@@ -149,7 +149,12 @@ is made in 0.12 s.
 - `interview` is Willow's `memoir` with the house's voice asking: one
   narrator, their own folder, a question at a time from the house's list,
   and one follow-up drafted to what they said, which goes in their list
-  only by their own `keep`.
+  only by their own `keep`. No model drafts it until the narrator has said
+  which may (`interview models --may none|local|any`, kept in their
+  folder): with no say, none does, and `memoir`'s own list goes on. Their
+  grants hold too: what they keep from the cloud or from every model is
+  the stricter word, and the archive passages a follow-up is shown leave
+  out every file kept from that model.
 - A narrator's answers come into the box only by their grant: `bring
   --as narrators` reads their folder beside the box, and only what a
   standing grant in Willow's `consent-register` lets out goes where the

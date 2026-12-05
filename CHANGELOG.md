@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **An interview asks no model the narrator didn't let** (2026-12-05):
+  `interview answer` drafts a follow-up only with the models the narrator
+  said may (`interview models --may none|local|any`, kept in their
+  folder); with no say, no model is asked and memoir's own list goes on.
+  Their grants hold too: the stricter of their say and what the box keeps
+  of their words from a machine (`held-from.json`) decides, and the
+  archive passages each tier is shown leave out the files kept from it.
 - **Words kept from machines** (2026-12-05): a narrator's grant, or the
   grant of anyone their story names, may say `--not-to cloud` or
   `--not-to assistants` (Willow's consent-register). Every bring and

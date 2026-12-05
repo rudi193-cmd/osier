@@ -229,3 +229,33 @@ def test_a_list_that_cant_be_read_keeps_every_narrators_word_from_models(told):
     (Path(f"{told['box']}.runtime") / "held-from.json").write_text("{not json")
     got = suggest(told, "rode to Moab in the rain")
     assert "what grants keep from models can't be read" in got.stdout
+
+
+def test_the_interview_holds_to_their_grant_and_shows_no_kept_word(told):
+    import runtime
+
+    bring(told, "notes", "narrators", "stories/ada", "stories/ben")
+    grant(told, "ada", "named", "--not-to", "cloud")
+    grant(told, "ben", "named", "--not-to", "assistants")
+    refresh(told)
+    for who, said, why in (
+        ("ada", "any", "their grant keeps their words from a model off this machine"),
+        ("ben", "any", "their grant keeps their words from every model and assistant"),
+        (
+            "ben",
+            "local",
+            "their grant keeps their words from every model and assistant",
+        ),
+    ):
+        folder = told["tmp"] / "stories" / who
+        assert runtime.say_models(folder, said) == 0
+        may, got = runtime.models_may(told["box"], folder)
+        assert (may, got) == ("local" if who == "ada" else "none", why), who
+    ada = runtime.mirrors_of(told["box"], told["tmp"] / "stories" / "ada")
+    assert ada == [f"{MIRROR}/ada/"]
+    shown = [{"where": f"{MIRROR}/ada/first.md.txt:3"},
+             {"where": f"{MIRROR}/ben/first.md.txt:3"}, {"where": "a.md:1"}]  # fmt: skip
+    kept = runtime.held_from(told["box"])
+    assert runtime.kept_out(shown, kept, "assistants") == shown[::2]
+    assert runtime.kept_out(shown, kept, "cloud") == shown[2:]
+    assert runtime.kept_out(shown, None, "assistants") == shown[2:]
