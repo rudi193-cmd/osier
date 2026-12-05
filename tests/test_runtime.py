@@ -325,6 +325,11 @@ def test_receive_checks_the_package_and_whose_keys_signed_it(org):
     assert got.returncode == 0 and "good" in got.stdout and "Ines" in got.stdout, (
         got.stdout
     )
+    # what the check found is kept beside the install, for the Provider
+    names = tmp / "walt.runtime" / "registry-names.json"
+    kept = json.loads(names.read_text())
+    assert kept["holds"] and kept["keys"][people["ines"]]["name"] == "Ines"
+    assert people["mallory"] not in kept["keys"]
     got = run(
         HERE / "runtime.py",
         "receive",
@@ -345,6 +350,7 @@ def test_receive_checks_the_package_and_whose_keys_signed_it(org):
         tmp / "ines.pkg",
     )
     assert got.returncode == 42 and "revoked" in got.stdout
+    assert json.loads(names.read_text())["keys"][people["ines"]]["how"] == "revoked"
     # the revoke cut off the registry's end: this install saw it, so it holds
     rows = reg.read_text().splitlines(keepends=True)
     reg.write_text("".join(rows[:-1]))
@@ -357,6 +363,8 @@ def test_receive_checks_the_package_and_whose_keys_signed_it(org):
         tmp / "ines.pkg",
     )
     assert got.returncode == 42 and "cut short" in got.stdout, got.stdout
+    kept = json.loads(names.read_text())  # a registry cut short names no one
+    assert kept["holds"] is False and kept["keys"] == {} and "cut short" in kept["why"]
     assert run(KERNEL, "verify", "--box", tmp / "walt").returncode == 0
 
 

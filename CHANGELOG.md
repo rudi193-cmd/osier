@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The Provider names who sent a package, by the registry** (2026-12-05):
+  `registry.py check|list|who --names FILE` keeps what the check found
+  (every key the registry named, standing, replaced or revoked, and why;
+  or that it doesn't hold, naming no one), and `start`, `receive`,
+  `provider` and `refresh` keep it beside the install. The Provider reads
+  it there and says each package's sender by name, since it can't check a
+  registry itself.
 - **`check.py` is Model-Context-Provider's, copied unchanged** (2026-12-05),
   as `willow_pin.py` is: the tests in parts, one a core, cut by Willow's
   `test-shards` (now in the pin), and a pass remembered by what the tests

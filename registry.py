@@ -3,9 +3,9 @@
     python registry.py open   --to REG --id IDFILE --org NAME [--now TS]
     python registry.py add    --reg REG --id IDFILE --name NAME --key KEY [--replace] [--why TEXT] [--now TS]
     python registry.py revoke --reg REG --id IDFILE --name NAME --why TEXT [--now TS]
-    python registry.py check  --reg REG --registrar KEY [--seen FILE]
-    python registry.py list   --reg REG --registrar KEY [--seen FILE]
-    python registry.py who    --reg REG --registrar KEY --package FILE [--seen FILE]
+    python registry.py check  --reg REG --registrar KEY [--seen FILE] [--names FILE]
+    python registry.py list   --reg REG --registrar KEY [--seen FILE] [--names FILE]
+    python registry.py who    --reg REG --registrar KEY --package FILE [--seen FILE] [--names FILE]
 
 Willow's `share` proves which key signed each layer of a package, and says
 how often that key's packages held on your own chain. It can't say whose the
@@ -39,6 +39,15 @@ fewer rows than that, or whose row at that place isn't the one seen (a
 copy that went another way), doesn't hold. The file is the reader's, one
 registrar's: kept beside the install by `runtime.py receive`.
 
+**What the check found, for a reader that can't check:** with `--names
+FILE`, each key the registry ever named (its name, its row, and whether and
+why it was replaced or revoked), with the organisation, the registrar, how
+many rows and the last row's hash, written there whole each time it is
+asked. When the registry doesn't hold, the file says that and why, and
+names no one. It holds public keys and names, nothing else: it is what the
+Model Context Provider reads to say who sent a package (`runtime.py
+provider` and `receive` keep it beside the install).
+
 **`who`** reads a package (it must hold, by `share`'s own check: a broken
 one's keys prove nothing) and says, for each layer, outside in, who signed
 it, as the registry says:
@@ -58,7 +67,7 @@ registry doesn't check; 2 refused.
 
 **Never:** reads a seal key or a box; signs anything but the registry's
 rows; goes online; writes anything but REG (made new by `open`, added to by
-`add` and `revoke`) and the reader's own `--seen` file.
+`add` and `revoke`) and the reader's own `--seen` and `--names` files.
 """
 
 from __future__ import annotations
@@ -89,9 +98,9 @@ FLAGS = {
     "open": ({"--to", "--id", "--org"}, {"--now"}),
     "add": ({"--reg", "--id", "--name", "--key"}, {"--replace", "--why", "--now"}),
     "revoke": ({"--reg", "--id", "--name", "--why"}, {"--now"}),
-    "check": ({"--reg", "--registrar"}, {"--seen"}),
-    "list": ({"--reg", "--registrar"}, {"--seen"}),
-    "who": ({"--reg", "--registrar", "--package"}, {"--seen"}),
+    "check": ({"--reg", "--registrar"}, {"--seen", "--names"}),
+    "list": ({"--reg", "--registrar"}, {"--seen", "--names"}),
+    "who": ({"--reg", "--registrar", "--package"}, {"--seen", "--names"}),
 }  # fmt: skip
 SWITCHES = {"--replace"}
 
@@ -340,27 +349,52 @@ def keep_seen(seen: Path, registrar: str, rows: list[dict], was: dict | None) ->
     os.replace(part, seen)
 
 
+def keep_names(
+    names: Path, registrar: str, rows: list[dict], state: State | None, bad: str | None
+) -> None:
+    """What this check found, whole or not at all: every key the registry
+    named, or, when it doesn't hold, that and why, and no one."""
+    now: dict = {"registrar": registrar, "rows": len(rows)}
+    if bad is not None or state is None:
+        now.update(holds=False, why=bad or "it doesn't hold", keys={})
+    else:
+        now.update(holds=True, org=state.org, tip=line_hash(rows[-1]),
+                   keys={k: dict(v) for k, v in state.keys.items()})  # fmt: skip
+    part = names.with_name(names.name + ".part")
+    part.write_text(json.dumps(now, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    os.replace(part, names)
+
+
 # ── asking ───────────────────────────────────────────────────────────────────
 def checked(o: dict) -> tuple[list[dict], State | None, int | None]:
     if not is_key(o["--registrar"]):
         return [], None, refuse("--registrar is a public key, 64 hex")
     seen = Path(o["--seen"]) if o.get("--seen") else None
+    names = Path(o["--names"]) if o.get("--names") else None
     was = None
     if seen is not None:
         was, why = seen_of(seen, o["--registrar"])
         if why:
+            if names is not None:
+                keep_names(names, o["--registrar"], [], None, why)
             return [], None, refuse(why)
     rows, why = read(Path(o["--reg"]))
     if why:
+        if names is not None:
+            keep_names(names, o["--registrar"], [], None, why)
         return [], None, refuse(why)
     state, bad = problems(rows, o["--registrar"])
     cut = short_of(rows, was) if not bad else None
     if bad or cut:
         for b in bad or [cut]:
             print(f"doesn't hold: {b}")
+        if names is not None:
+            keep_names(names, o["--registrar"], rows, None, (bad or [cut])[0])
         return rows, None, ESCALATE
     if seen is not None:
         keep_seen(seen, o["--registrar"], rows, was)
+    if names is not None:
+        keep_names(names, o["--registrar"], rows, state, None)
     return rows, state, None
 
 
