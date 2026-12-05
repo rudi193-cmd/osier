@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **A quoted nickname holds a story** (2026-12-05): Willow's people
+  add-on now seats a name written with a nickname in quotes beside it, and
+  the nickname, so a narrator's story naming Rowan "Bird" Hart, or Bird
+  alone, waits on them at `bring --as narrators` and `refresh`. Willow's
+  pin moves to a commit with it.
 - **An interview asks no model the narrator didn't let** (2026-12-05):
   `interview answer` drafts a follow-up only with the models the narrator
   said may (`interview models --may none|local|any`, kept in their
