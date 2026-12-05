@@ -436,9 +436,9 @@ def mirror_with(held: dict, name: str, script: Path, froms: list[Path],
 
 def let_in(box: Path, held: dict, stage: Path, mirror: Path):
     """The narrators' mirror made again from STAGE with only the files a
-    standing grant lets out (consent-register's lets_out, by the path each
-    will have in the box), so what isn't let out is never in the box for
-    anything to serve. Returns ({file: why} held back, moved), or why not."""
+    standing grant lets out, and whose every named person has had their say
+    (consent-register's lets_out, by the path each will have in the box), so
+    what isn't let out is never in the box for anything to serve. Returns ({file: why} held back, moved), or why not."""
     pile = Path(config(box)["pile"]).resolve()
     files = {
         (mirror / f.relative_to(stage)).relative_to(pile).as_posix(): f
@@ -448,7 +448,13 @@ def let_in(box: Path, held: dict, stage: Path, mirror: Path):
     }  # a reader's own hidden files stay behind: they may name what is held back
     cr = load(held["consent-register"].folder / "consent_register.py",
               "willow_consent_register")  # fmt: skip
-    verdict, why = cr.lets_out(box, list(files))
+    # the people each file names are found in the files as they come in,
+    # under the path each will have in the box: a name holds a file back
+    # until that person has had their say
+    at = mirror.relative_to(pile)
+    passages = [{**c, "path": (at / c["path"]).as_posix()}
+                for c in cr.kernel.chunks(stage)]  # fmt: skip
+    verdict, why = cr.lets_out(box, list(files), pile=passages)
     if why:
         return why
     was = files_of(mirror) if mirror.is_dir() else {}
@@ -472,6 +478,10 @@ def held_back(box: Path, back: dict, mirror: Path, pile: Path) -> None:
     if by:
         print(f"  a narrator's grant lets their folder in: consent_register.py grant "
               f"--box {box} --files FOLDER ..., sealed; then runtime.py refresh")  # fmt: skip
+    if any(w.startswith("it names ") for w in back.values()):
+        print("  a story naming someone waits on their say: their own grant "
+              "(grant --as subject, named), their death (died), or the keeper's "
+              "word it isn't about them (not-about), sealed")  # fmt: skip
 
 
 def do_bring(o: dict) -> int:

@@ -135,3 +135,24 @@ def test_a_withdrawal_reaches_the_box(told):
     assert got.returncode == 0 and "Ada's grant says taken back" in got.stdout
     assert in_box(told) == []
     assert not any("Moab" in s for s in served(told, "rode to Moab in the rain"))
+
+
+def test_a_story_naming_someone_waits_on_their_say(told):
+    (told["tmp"] / "stories" / "ada" / "rosa.md").write_text(
+        "# Dawn\n\nRosa said we'd ride to Ogden at dawn. Ada told Rosa no.\n"
+    )
+    bring(told, "notes", "narrators", "stories/ada")
+    grant(told, "ada", "publish")
+    got = refresh(told)
+    assert "it names Rosa, who hasn't had their say" in got.stdout
+    assert "grant --as subject" in got.stdout
+    assert any("Moab" in s for s in served(told, "rode to Moab in the rain"))
+    assert not any("Ogden" in s for s in served(told, "ride to Ogden at dawn"))
+    got = run(CONSENT, "grant", "--box", told["box"], "--narrator", "Rosa",
+              "--files", f"{MIRROR}/ada", "--may", "named", "--held-by", "the club",
+              "--as", "subject")  # fmt: skip
+    assert got.returncode == 42, got.stderr
+    seal_what(got.stdout, told["box"])
+    got = refresh(told)
+    assert got.returncode == 0 and "2 files in, 0 held back" in got.stdout
+    assert any("Ogden" in s for s in served(told, "ride to Ogden at dawn"))
