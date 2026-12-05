@@ -147,3 +147,48 @@ def test_what_was_seen_is_one_registrars(tmp_path):
         HERE / "registry.py", "check", "--reg", reg, "--registrar", key, "--seen", seen
     )
     assert got.returncode == 2 and "another registrar" in got.stderr
+
+
+def test_what_a_check_found_is_kept_for_a_reader_that_cannot_check(tmp_path):
+    reg, idf, key = opened(tmp_path)
+    a, b = ident(tmp_path / "a"), ident(tmp_path / "b")
+    assert add(reg, idf, "Ana", a).returncode == 0
+    assert add(reg, idf, "Bo", b).returncode == 0
+    assert run(HERE / "registry.py", "revoke", "--reg", reg, "--id", idf, "--name", "Bo",
+               "--why", "left", "--now", TS).returncode == 0  # fmt: skip
+    names = tmp_path / "names.json"
+    got = run(HERE / "registry.py", "check", "--reg", reg, "--registrar", key,
+              "--names", names)  # fmt: skip
+    assert got.returncode == 0, got.stderr
+    kept = json.loads(names.read_text())
+    assert (kept["holds"], kept["org"], kept["registrar"], kept["rows"]) == (
+        True, "Test", key, 4)  # fmt: skip
+    assert kept["tip"] == registry.line_hash(registry.read(reg)[0][-1])
+    assert kept["keys"][a] == {
+        "name": "Ana",
+        "row": 1,
+        "ended": None,
+        "how": "",
+        "why": "",
+    }
+    assert kept["keys"][b]["how"] == "revoked" and kept["keys"][b]["why"] == "left"
+    assert key not in kept["keys"]  # the registrar's own key is no one's name
+    # a registry that doesn't hold names no one, and says why
+    reg.write_text(reg.read_text().replace('"Ana"', '"Eve"'))
+    got = run(HERE / "registry.py", "check", "--reg", reg, "--registrar", key,
+              "--names", names)  # fmt: skip
+    assert got.returncode == 42
+    kept = json.loads(names.read_text())
+    assert kept["holds"] is False and kept["keys"] == {} and kept["why"]
+
+
+def test_a_reader_whose_seen_file_is_spoiled_is_named_no_one(tmp_path):
+    reg, idf, key = opened(tmp_path)
+    assert add(reg, idf, "Ana", ident(tmp_path / "a")).returncode == 0
+    names, seen = tmp_path / "names.json", tmp_path / "seen.json"
+    seen.write_text("not json")
+    got = run(HERE / "registry.py", "list", "--reg", reg, "--registrar", key,
+              "--seen", seen, "--names", names)  # fmt: skip
+    assert got.returncode == 2
+    kept = json.loads(names.read_text())
+    assert kept["holds"] is False and kept["keys"] == {} and "seen" in kept["why"]
