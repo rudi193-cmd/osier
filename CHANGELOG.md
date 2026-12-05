@@ -2,9 +2,11 @@
 
 ## Unreleased
 
-- **The Provider pin moves to `1e1a422`** (2026-12-05): the Provider's
-  main with #19: it comes back by itself, reads its readers from their
-  cards, and says what a served passage lacks.
+- **The Provider pin moves to `c66848e`** (2026-12-05): the Provider's
+  main with #19 and #20. It comes back by itself, and stops a door that
+  hangs; reads its readers from their cards; says what a served passage
+  lacks; and names who sent a package by the registry names `receive`,
+  `provider` and `refresh` now keep beside the box.
 - **`start` reads several folders, each where it is kept** (2026-12-05):
   `--from NAME=FOLDER`, once for each, is no longer refused. Willow's #383
   fix, already in the pin, has every add-on in the base read them all; a
