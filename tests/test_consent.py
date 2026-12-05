@@ -156,3 +156,19 @@ def test_a_story_naming_someone_waits_on_their_say(told):
     got = refresh(told)
     assert got.returncode == 0 and "2 files in, 0 held back" in got.stdout
     assert any("Ogden" in s for s in served(told, "ride to Ogden at dawn"))
+
+
+def test_a_name_the_keeper_listed_holds_a_story_found_or_not(told):
+    (told["tmp"] / "stories" / "ada" / "bud.md").write_text(
+        "# The coast\n\nWe took the long road to the coast with Bud.\n"
+    )
+    bring(told, "notes", "narrators", "stories/ada")
+    grant(told, "ada", "publish")
+    assert "held back" not in refresh(told).stdout.replace("0 held back", "")
+    got = run(CONSENT, "known", "--box", told["box"], "--person", "Joseph Hale",
+              "--also", "Bud; Grandpa Joe", "--said-by", "the tree")  # fmt: skip
+    assert got.returncode == 42, got.stderr
+    seal_what(got.stdout, told["box"])
+    got = refresh(told)
+    assert "it names Joseph Hale, who hasn't had their say" in got.stdout
+    assert not any("coast" in s for s in served(told, "long road to the coast"))

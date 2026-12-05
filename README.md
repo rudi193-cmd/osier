@@ -160,6 +160,8 @@ is made in 0.12 s.
   its teller, and each person it names holds it back until they have had
   their say: their own grant (`grant --as subject`), their sealed death,
   or the keeper's sealed word that it isn't about them (`not-about`).
+  The keeper may list who the stories may be about, with every other name
+  each goes by (`known`), so "Bud" or "my brother" holds a story too.
   `refresh` lets them in again by the grants as they stand, so a
   withdrawal reaches the box.
 - `backup` is Willow's backup of the box with what the runtime keeps

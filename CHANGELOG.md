@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The keeper lists who the stories may be about** (2026-12-05): a
+  listing sealed in Willow's consent-register (`known`, a person and every
+  other name they go by, or a family tree's file of them with `--from`)
+  holds a narrator's story at any mention of any of those names, at the
+  next `refresh`, whether the people add-on finds the name or not. Willow's
+  pin moves to a commit with it.
 - **A story waits on the people it names** (2026-12-05): `bring --as
   narrators` and `refresh` give consent-register the files as they come
   in, so each person a story names (found by Willow's people add-on)
