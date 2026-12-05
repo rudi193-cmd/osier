@@ -7,7 +7,7 @@
   in, so each person a story names (found by Willow's people add-on)
   holds it back until their own grant, their sealed death, or the
   keeper's sealed word that it isn't about them; what is held says who
-  it names and what lets it in. Willow's pin moves to a commit with it.
+  it names and what lets it in. Willow's pin moves to Willow main 8d5de2a (#422).
 - **Narrators' words come in only by their grants** (2026-12-05): a
   `bring --as narrators` is read beside the box, and only the files a
   standing grant lets out (Willow's `consent-register`, `lets_out`) go
