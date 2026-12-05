@@ -1,7 +1,7 @@
 {
   "_what": "The Willow this was built on: its commit, and every file of what runs, by SHA-256. willow_pin.py refuses a checkout whose files differ; repin is the one way to move it.",
   "willow": "https://github.com/willow-memory/Willow",
-  "commit": "5d3aecc8f621bef2b072b9f10bc7d821bca5e231",
+  "commit": "6d231cc5fa2402e47569d658a061baaf4d0b4abd",
   "add_ons": [
     "backup",
     "batch-ask",
