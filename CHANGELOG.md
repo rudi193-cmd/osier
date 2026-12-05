@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The launch is in docs/OPEN.md** (2026-12-05): a README for people who
+  don't know Willow, with what its draft must correct first; the About
+  line and topics; a demo; `v0.1.0`; the posts; case studies.
 - **The Provider names who sent a package, by the registry** (2026-12-05):
   `registry.py check|list|who --names FILE` keeps what the check found
   (every key the registry named, standing, replaced or revoked, and why;
