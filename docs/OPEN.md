@@ -227,6 +227,10 @@ for this repo. `python tools/noise.py BOX` measures it again.
 Planned 2026-12-05. The steps that go outside (the release, the posts)
 are the owner's to take.
 
+- **Its home first.** osier, and Model-Context-Provider with it, move to
+  an organisation once the owner is happy with them; the README, the About
+  line and the posts are written for the new address, not this one.
+
 - **A README for people who don't know Willow.** A draft leads with what
   osier is for a team (no central server, no file leaves a machine, only
   signed answers travel), a short "works with what you use" list, a quick
