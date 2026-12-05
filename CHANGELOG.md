@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- **A story waits on the people it names** (2026-12-05): `bring --as
+  narrators` and `refresh` give consent-register the files as they come
+  in, so each person a story names (found by Willow's people add-on)
+  holds it back until their own grant, their sealed death, or the
+  keeper's sealed word that it isn't about them; what is held says who
+  it names and what lets it in. Willow's pin moves to Willow main 8d5de2a (#422).
+- **Narrators' words come in only by their grants** (2026-12-05): a
+  `bring --as narrators` is read beside the box, and only the files a
+  standing grant lets out (Willow's `consent-register`, `lets_out`) go
+  where the box reads, so `ask`, every model tier and the Provider serve
+  nothing else; the rest is named, held back, with the grant that lets it
+  in. A grant `--after death` waits on a sealed `died` record. `refresh`
+  lets every narrators' bringing in again by the grants as they stand, so
+  a grant sealed, a death sealed or a withdrawal reaches the box; a
+  register that can't be read empties the narrators' mirror rather than
+  serve it unchecked. Willow's pin moves to a commit with that
+  consent-register. NASA's archive and the Squirrel both hold it.
 - **The Provider pin moves to `c66848e`** (2026-12-05): the Provider's
   main with #19 and #20. It comes back by itself, and stops a door that
   hangs; reads its readers from their cards; says what a served passage

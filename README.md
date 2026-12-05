@@ -150,6 +150,18 @@ is made in 0.12 s.
   narrator, their own folder, a question at a time from the house's list,
   and one follow-up drafted to what they said, which goes in their list
   only by their own `keep`.
+- A narrator's answers come into the box only by their grant: `bring
+  --as narrators` reads their folder beside the box, and only what a
+  standing grant in Willow's `consent-register` lets out goes where the
+  box reads, so nothing that asks it (`ask`, any model, the Provider)
+  can serve the rest. A grant can wait on the narrator's death (`grant
+  --after death`, and a `died` record the keeper seals): people die
+  wherever an archive keeps their words. A story names others besides
+  its teller, and each person it names holds it back until they have had
+  their say: their own grant (`grant --as subject`), their sealed death,
+  or the keeper's sealed word that it isn't about them (`not-about`).
+  `refresh` lets them in again by the grants as they stand, so a
+  withdrawal reaches the box.
 - `backup` is Willow's backup of the box with what the runtime keeps
   beside it, each copy checked; `provider` points
   [Model-Context-Provider](https://github.com/rudi193-cmd/Model-Context-Provider)

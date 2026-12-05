@@ -54,7 +54,12 @@ command. A step that exits 42, a reader that found nothing to read (a
 family with no journal yet), is said and passed; any other refuses. A pile that holds that folder already, or lies in the archive, is
 refused; nothing of a mirror that failed is left behind.
 
-**`refresh`** mirrors the archive in again, for an archive that keeps
+**`refresh`** lets every narrators' bringing in again, read from where it
+came and held to the grants as they stand now: a grant or a death
+sealed since, a withdrawal, an `--until` passed, each reaches the box
+here. When consent-register can't answer (its record doesn't verify),
+the narrators' mirror is emptied, never served unchecked. It also
+mirrors the archive in again, for an archive that keeps
 changing (a ledger written in every day, a recipe box): the install
 checked first, as `ask` checks it, then the policy's steps run on the
 archive `start` was given, into a folder beside the box, and only when
@@ -104,6 +109,16 @@ worker a core, when the install holds it (it is in the base): the same bytes
 as one after another, in a fraction of the time. Then the box's index is
 brought current by `index-cache --box`, beside the box, so the next question
 doesn't wait on reading the folder.
+
+**Narrators' words** come in only by their grants. A bringing `--as
+narrators` needs consent-register in the install: the reader mirrors
+their folders beside the box first (`BOX.runtime/narrators-stage/`), and
+only the files a standing grant lets out (consent-register's `lets_out`,
+by the path each will have in the box) are put where the box reads;
+each narrator's folder held back is named, with why (no standing grant,
+taken back, waiting on their death) and the grant that lets it in. 42
+when any is held back. Nothing held back is in the box, so nothing that
+asks it can serve it: not `ask`, not a model, not the Provider.
 
 A mirror is never written over unless it is the same bringing again (the
 same reader and label, from the same folders), as kept in
@@ -259,6 +274,8 @@ KERNEL = WILLOW / "kernel.py"
 INDEX_CACHE = WILLOW / "adapters" / "stdlib" / "index-cache" / "index_cache.py"
 PARALLEL = WILLOW / "adapters" / "stdlib" / "parallel-read" / "parallel_read.py"
 BROUGHT = "brought-in"
+#: a bringing `--as` this is narrators' own words: in only by their grants
+NARRATORS = "narrators"
 PROVIDER_PIN = HERE / "provider.pin.json"
 
 #: `python SCRIPT ARGS`, but with the script's compiled code kept between
@@ -398,6 +415,75 @@ def brought(box: Path) -> list[dict]:
 
 
 # ── bring ────────────────────────────────────────────────────────────────────
+def mirror_with(held: dict, name: str, script: Path, froms: list[Path],
+                opts: list[str], to: Path) -> tuple[list[int], list[str], str]:  # fmt: skip
+    """Each folder mirrored by the reader into TO/FOLDERNAME, through
+    parallel-read when there are several and no options: (codes, what each
+    refusal said, how)."""
+    if len(froms) > 1 and "parallel-read" in held and not opts:
+        got = run(PARALLEL, "--reader", name, *[a for f in froms for a in ("--from", f)],
+                  "--to", to)  # fmt: skip
+        said = [got.stderr.strip()] if got.returncode == REFUSED else []
+        return [got.returncode], said, "through parallel-read"
+    codes, said = [], []
+    for f in froms:
+        got = run(script, "mirror", "--from", f, "--to", to / f.name, *opts)
+        codes.append(got.returncode)
+        if got.returncode == REFUSED:
+            said.append(got.stderr.strip())
+    return codes, said, "one at a time" if len(froms) > 1 else ""
+
+
+def let_in(box: Path, held: dict, stage: Path, mirror: Path):
+    """The narrators' mirror made again from STAGE with only the files a
+    standing grant lets out, and whose every named person has had their say
+    (consent-register's lets_out, by the path each will have in the box), so
+    what isn't let out is never in the box for anything to serve. Returns ({file: why} held back, moved), or why not."""
+    pile = Path(config(box)["pile"]).resolve()
+    files = {
+        (mirror / f.relative_to(stage)).relative_to(pile).as_posix(): f
+        for f in sorted(stage.rglob("*"))
+        if f.is_file()
+        and not any(x.startswith(".") for x in f.relative_to(stage).parts)
+    }  # a reader's own hidden files stay behind: they may name what is held back
+    cr = load(held["consent-register"].folder / "consent_register.py",
+              "willow_consent_register")  # fmt: skip
+    # the people each file names are found in the files as they come in,
+    # under the path each will have in the box: a name holds a file back
+    # until that person has had their say
+    at = mirror.relative_to(pile)
+    passages = [{**c, "path": (at / c["path"]).as_posix()}
+                for c in cr.kernel.chunks(stage)]  # fmt: skip
+    verdict, why = cr.lets_out(box, list(files), pile=passages)
+    if why:
+        return why
+    was = files_of(mirror) if mirror.is_dir() else {}
+    shutil.rmtree(mirror, ignore_errors=True)
+    mirror.mkdir(parents=True)
+    for rel, f in files.items():
+        if verdict[rel] is None:
+            (pile / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(f, pile / rel)
+    return {r: w for r, w in verdict.items() if w}, files_of(mirror) != was
+
+
+def held_back(box: Path, back: dict, mirror: Path, pile: Path) -> None:
+    """Each narrator's folder held back, why, and the grant that lets it in."""
+    by: dict[str, set] = {}
+    for rel, why in back.items():
+        top = "/".join(Path(rel).parts[: len(mirror.relative_to(pile).parts) + 1])
+        by.setdefault(top, set()).add(why)
+    for top, whys in sorted(by.items()):
+        print(f"held back  {top}: {'; '.join(sorted(whys))}")
+    if by:
+        print(f"  a narrator's grant lets their folder in: consent_register.py grant "
+              f"--box {box} --files FOLDER ..., sealed; then runtime.py refresh")  # fmt: skip
+    if any(w.startswith("it names ") for w in back.values()):
+        print("  a story naming someone waits on their say: their own grant "
+              "(grant --as subject, named), their death (died), or the keeper's "
+              "word it isn't about them (not-about), sealed")  # fmt: skip
+
+
 def do_bring(o: dict) -> int:
     import addons  # the policy and the catalog, only when bringing
 
@@ -430,6 +516,10 @@ def do_bring(o: dict) -> int:
         return refuse(
             f"{name} isn't a reader this install holds; addons.py list says what it may add"
         )
+    narrated = label == NARRATORS
+    if narrated and "consent-register" not in held:
+        return refuse("narrators' words come in only by their grants, and this "
+                      "install doesn't hold consent-register")  # fmt: skip
 
     mirror = Path(cfg["pile"]).resolve() / BROUGHT / f"{name}-{label}"
     for f in froms:
@@ -453,25 +543,26 @@ def do_bring(o: dict) -> int:
     if mirror.exists() and this not in rows:
         return refuse(f"{mirror} is there already, from another bringing")
 
-    made = not mirror.exists()
-    mirror.mkdir(parents=True, exist_ok=True)
-    if len(froms) > 1 and "parallel-read" in held and not opts:
-        got = run(PARALLEL, "--reader", name, *[a for f in froms for a in ("--from", f)],
-                  "--to", mirror)  # fmt: skip
-        codes, how = [got.returncode], "through parallel-read"
-        said = [got.stderr.strip()] if got.returncode == REFUSED else []
-    else:
-        codes, said = [], []
-        for f in froms:
-            got = run(script, "mirror", "--from", f, "--to", mirror / f.name, *opts)
-            codes.append(got.returncode)
-            if got.returncode == REFUSED:
-                said.append(got.stderr.strip())
-        how = "one at a time" if len(froms) > 1 else ""
+    # narrators' words are read beside the box first, and only what their
+    # grants let out goes where the box reads
+    stage = beside(box) / "narrators-stage" / f"{name}-{label}"
+    to = stage if narrated else mirror
+    shutil.rmtree(stage, ignore_errors=True)
+    made = not to.exists()
+    to.mkdir(parents=True, exist_ok=True)
+    codes, said, how = mirror_with(held, name, script, froms, opts, to)
     if REFUSED in codes:
         if made:  # only this run's own output is in it: none is left to block the next
-            shutil.rmtree(mirror)
+            shutil.rmtree(to)
         return refuse(f"{name} refused: {'; '.join(said)}")
+    back: dict = {}
+    if narrated:
+        got = let_in(box, held, stage, mirror)
+        shutil.rmtree(stage.parent, ignore_errors=True)
+        if isinstance(got, str):
+            shutil.rmtree(mirror, ignore_errors=True)
+            return refuse(f"consent-register: {got}")
+        back = got[0]
     if this not in rows:
         (beside(box) / "brought-in.json").write_text(
             json.dumps(rows + [this], indent=1) + "\n"
@@ -481,8 +572,10 @@ def do_bring(o: dict) -> int:
         return ESCALATE
     print(f"brought in {len(froms)} folder{'s' * (len(froms) > 1)} with {name}"
           f"{' ' + how if how else ''}, to {mirror}")  # fmt: skip
+    if narrated:
+        held_back(box, back, mirror, Path(cfg["pile"]).resolve())
     print(f"index: {keep_index(box)}")
-    return ALIVE
+    return ESCALATE if back else ALIVE
 
 
 # ── start ────────────────────────────────────────────────────────────────────
@@ -631,7 +724,8 @@ def files_of(d: Path) -> dict[str, bytes]:
 
 def do_refresh(box: Path) -> int:
     """The archive mirrored in again where start put it, swapped in whole
-    only when every step held."""
+    only when every step held; and each narrators' bringing let in again by
+    the grants as they stand now."""
     import addons
 
     held, why = checked(box)
@@ -643,8 +737,61 @@ def do_refresh(box: Path) -> int:
     inst, _ = install(box)
     pol, _ = addons.read_policy(Path(inst["policy"]), inst["registrar"])
     mirror = pol["house"].get("mirror")
-    if not mirror or "archive" not in inst:
+    narrated = [r for r in brought(box) if r.get("as") == NARRATORS]
+    if (not mirror or "archive" not in inst) and not narrated:
         return refuse("this install mirrors no archive: start took none")
+    codes = []
+    if mirror and "archive" in inst:
+        codes.append(refresh_archive(box, pol, inst, mirror))
+    for row in narrated:
+        codes.append(refresh_narrators(box, held, row))
+    if REFUSED in codes:
+        return REFUSED
+    return ALIVE if ALIVE in codes else ESCALATE
+
+
+def refresh_narrators(box: Path, held: dict, row: dict) -> int:
+    """One narrators' bringing read again and let in by the grants as they
+    stand: a withdrawal, an ended grant, or a death sealed reaches the box.
+    0 when the mirror moved, 42 when it is as it was, 2 refused."""
+    import addons
+
+    name, label = row["reader"], row["as"]
+    script = addons.readers(held).get(name)
+    if script is None or "consent-register" not in held:
+        return refuse(f"{name}-{label}: its reader or consent-register isn't held now")
+    froms = [Path(f) for f in row["from"]]
+    if not all(f.is_dir() for f in froms):
+        return refuse(f"{name}-{label}: a folder it came from is gone; the mirror "
+                      "is as it was")  # fmt: skip
+    mirror = Path(config(box)["pile"]).resolve() / BROUGHT / f"{name}-{label}"
+    stage = beside(box) / "narrators-stage" / f"{name}-{label}"
+    shutil.rmtree(stage, ignore_errors=True)
+    stage.mkdir(parents=True)
+    codes, said, _ = mirror_with(
+        held, name, script, froms, row.get("options", []), stage
+    )
+    if REFUSED in codes:
+        shutil.rmtree(stage.parent, ignore_errors=True)
+        return refuse(f"{name} refused: {'; '.join(said)}; the mirror is as it was")
+    got = let_in(box, held, stage, mirror)
+    shutil.rmtree(stage.parent, ignore_errors=True)
+    if isinstance(got, str):
+        shutil.rmtree(mirror, ignore_errors=True)  # never served on a grant unread
+        return refuse(f"consent-register: {got}; nothing of the narrators is served")
+    back, moved = got
+    n = sum(1 for _ in mirror.rglob("*") if _.is_file())
+    print(f"narrators ({name}-{label}) let in again: {n} files in, {len(back)} held back"
+          f"{'' if moved else ', as before'}")  # fmt: skip
+    held_back(box, back, mirror, Path(config(box)["pile"]).resolve())
+    if moved:
+        print(f"  index: {keep_index(box)}")
+    return ALIVE if moved else ESCALATE
+
+
+def refresh_archive(box: Path, pol: dict, inst: dict, mirror: dict) -> int:
+    """The house's archive mirrored in again, swapped in whole only when
+    every step held."""
     archive, cfg = Path(inst["archive"]), config(box) or {}
     lacks = [n for n in mirror["needs"] if not (archive / n).exists()]
     if not archive.is_dir() or lacks:

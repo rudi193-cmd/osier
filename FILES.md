@@ -42,6 +42,7 @@ tests/test_check.py               check.py: the parts, a pass remembered, a comm
 tests/test_addons.py              the catalog, the policy, local first, and adding by seal
 tests/test_registry.py            the registry's rules
 tests/test_runtime.py             start, bring, ask, run, suggest, receive
+tests/test_consent.py             narrators' words in only by their grants; a death and a withdrawal reach the box
 tests/conftest.py                 a made-up walking club's house and archive, an install of it, a stand-in model server
 tests/test_house.py               the house signed into the policy; the mirror, suggest, interview, backup, provider
 tests/test_house_check.py         house_check: the pin, the base, the house's own tests with OSIER set
