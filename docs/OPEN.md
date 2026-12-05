@@ -41,11 +41,14 @@ here. Each is a question for the owner before it is built.
   way (2026-12-05), and shows `lacks` as `ask` does here. A box `start` made always has a pile
   to mirror into; one laid elsewhere with only `--from` is refused. A
   reader's own extra options (sms's `me` and `tz`) aren't passed yet.
-- **`start` refuses `--from`** (2026-12-02). On a box laid from several
-  places, Willow's `share send` and the base's `digest`, `coming-up`,
-  `pii-audit` and `stale-answers` stop on `kernel.folder` (52 add-ons call
-  it; the Forge too). One folder is read where it is with `--pile`; more
-  than one waits on Willow.
+- **`start` reads several folders** (2026-12-05), each where it is kept
+  (`--from NAME=FOLDER`). It refused them from 2026-12-02, when `share
+  send` and the base's `digest`, `coming-up`, `pii-audit` and
+  `stale-answers` stopped on `kernel.folder`. Willow fixed that the same
+  day (#383, 02494ce3, already in the pin): of the 209 add-ons Willow runs
+  on a box, 208 read a box of two places, and `instruction-files` refuses
+  it in plain words, asking for one folder, since an agent starts in one.
+  Willow's issue #383 is still open.
 - **The registry's verdict isn't on the record.** `share` writes its
   `received` row; whose the key was, by the registry, is printed only.
 - **The registry's own homecoming.** The registrar's updates reach each

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **`start` reads several folders, each where it is kept** (2026-12-05):
+  `--from NAME=FOLDER`, once for each, is no longer refused. Willow's #383
+  fix, already in the pin, has every add-on in the base read them all; a
+  question finds a passage in any of them, and `share` sends from it.
 - **The launch is in docs/OPEN.md** (2026-12-05): a README for people who
   don't know Willow, with what its draft must correct first; the About
   line and topics; a demo; `v0.1.0`; the posts; case studies.

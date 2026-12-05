@@ -238,12 +238,6 @@ def test_start_makes_an_install_from_the_policy_and_bring_needs_it_no_more(org):
     )
     start = ["start", "--policy", org["pol"], "--registrar", org["key"]]
     got = run(HERE / "runtime.py", *start, "--box", tmp / "sam", "--key", tmp / "sam.key",
-              "--from", f"kept={tmp / 'kept'}")  # fmt: skip
-    assert got.returncode == 2 and "--from is refused for now" in got.stderr
-    assert not any(
-        (tmp / n).exists() for n in ("sam", "sam.key", "sam-files", "sam-id")
-    )
-    got = run(HERE / "runtime.py", *start, "--box", tmp / "sam", "--key", tmp / "sam.key",
               "--pile", tmp / "kept")  # fmt: skip
     assert got.returncode == 0, got.stderr
     assert "all holding" in got.stdout and "--reader office" in got.stdout
@@ -267,6 +261,42 @@ def test_start_makes_an_install_from_the_policy_and_bring_needs_it_no_more(org):
                       ([*start, "--box", tmp / "new", "--key", tmp / "sam.key"], "new key")):  # fmt: skip
         got = run(HERE / "runtime.py", *argv)
         assert got.returncode == 2 and why in got.stderr
+
+
+def test_start_reads_several_folders_each_where_it_is_kept(org):
+    """VI.9: a box laid from several places. Every add-on in the base reads
+    them all, since Willow's #383; share sends from it."""
+    tmp = org["tmp"]
+    for name, text in (("desk", "The branch audit filing is due 2026-12-20.\n"),
+                       ("shared", "The Harlow fittings budget is four thousand.\n")):  # fmt: skip
+        (tmp / name).mkdir()
+        (tmp / name / "notes.md").write_text(f"# {name}\n\n{text}")
+    got = run(HERE / "runtime.py", "start", "--policy", org["pol"], "--registrar", org["key"],
+              "--box", tmp / "sam", "--key", tmp / "sam.key",
+              "--from", f"desk={tmp / 'desk'}", "--from", f"shared={tmp / 'shared'}")  # fmt: skip
+    assert got.returncode == 0, got.stderr
+    assert "read where they are: desk, shared" in got.stdout
+    assert not any((tmp / "sam-files").iterdir())  # nothing copied in
+    for q, where in (("when is the branch audit filing due", "desk/notes.md"),
+                     ("what is the Harlow fittings budget", "shared/notes.md")):  # fmt: skip
+        doc = json.loads(
+            run(HERE / "runtime.py", "ask", "--box", tmp / "sam", q).stdout
+        )
+        assert doc["served"][0]["where"].startswith(where), doc
+    for name in ("digest", "coming-up", "pii-audit", "stale-answers"):
+        got = run(HERE / "runtime.py", "run", "--box", tmp / "sam", name)
+        assert got.returncode in (0, 42) and "Traceback" not in got.stderr, (
+            name,
+            got.stderr,
+        )
+    subj = seal_an_answer(
+        tmp / "sam", "what is the Harlow fittings budget", "Four thousand."
+    )
+    share = addons.WILLOW / "adapters" / "stdlib" / "share" / "share.py"
+    them = run(share, "id", "--to", tmp / "them-id").stdout.split()[0]
+    got = run(share, "send", "--box", tmp / "sam", "--id", tmp / "sam-id", "--answer",
+              subj, "--for", them, "--to", tmp / "sam.pkg")  # fmt: skip
+    assert got.returncode == 0 and "packed package:" in got.stdout, got.stderr
 
 
 def test_a_refused_start_leaves_nothing(org):

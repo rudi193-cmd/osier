@@ -38,10 +38,10 @@ box, checks every add-on in the base holds, builds the index, and says what
 to do next. The pile, where `bring` writes its mirrors, is `--pile` or a new
 folder beside the box (`BOX-files`). A folder the person already keeps is
 read where it is, never copied, by naming it as the pile (`--pile ~/notes`).
-`--from` (several places, each read where it is kept) is refused for now:
-on such a box, Willow's `share` can't send and `digest`, `coming-up`,
-`pii-audit` and `stale-answers` stop, each asking `kernel.folder` for one
-folder (Willow at the pinned commit); it comes back when they can. Without `--words`, when the base holds
+Several folders are read each where it is kept with `--from NAME=FOLDER`,
+once for each (the kernel's VI.9): a question finds a passage in any of
+them, said as `NAME/FILE`, and every add-on in the base reads them all.
+Without `--words`, when the base holds
 `starter-words`, its first-day list is copied beside the box (`BOX-words.txt`,
 readable only by the person) to start from. A box that is there already is
 refused: a box is laid again beside, never over.
@@ -499,11 +499,6 @@ def do_start(o: dict) -> int:
         return refuse(f"{ident} is there already; a new install has a new identity")
     if o.get("--registry") and not Path(o["--registry"]).is_file():
         return refuse(f"{o['--registry']} is not a file")
-    if o["--from"]:
-        return refuse("--from is refused for now: share, digest, coming-up, pii-audit "
-                      "and stale-answers in the base can't read a box laid from "
-                      "several places yet; name your folder with --pile, read where "
-                      "it is")  # fmt: skip
     if not box.parent.is_dir():
         return refuse(f"{box.parent} is not a folder")
     pol, why = addons.read_policy(Path(o["--policy"]), o["--registrar"])
