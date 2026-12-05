@@ -172,3 +172,60 @@ def test_a_name_the_keeper_listed_holds_a_story_found_or_not(told):
     got = refresh(told)
     assert "it names Joseph Hale, who hasn't had their say" in got.stdout
     assert not any("coast" in s for s in served(told, "long road to the coast"))
+
+
+def suggest(t, q: str, *more: str):
+    return run(HERE / "runtime.py", "suggest", "--box", t["box"], *more, q)
+
+
+def held_from(t) -> dict:
+    f = Path(f"{t['box']}.runtime") / "held-from.json"
+    return json.loads(f.read_text())["files"]
+
+
+def test_words_kept_from_every_model_are_never_handed_to_one(told):
+    bring(told, "notes", "narrators", "stories/ada", "stories/ben")
+    grant(told, "ada", "named", "--not-to", "assistants")
+    grant(told, "ben", "named")
+    refresh(told)
+    assert held_from(told) == {f"{MIRROR}/ada/first.md.txt": "assistants"}
+    assert any("Moab" in s for s in served(told, "rode to Moab in the rain")), (
+        "the keeper still reads it"
+    )
+    got = suggest(told, "rode to Moab in the rain")
+    assert got.returncode == 42, got.stderr
+    assert (f"## every model\nnot asked: it would be given {MIRROR}/ada/first.md.txt, "
+            "which a grant keeps from every model and assistant") in got.stdout  # fmt: skip
+    got = suggest(told, "under the bridge at Gotham")
+    assert "## every model" not in got.stdout, "Ben's words may go to a model"
+    grant(told, "ada", "named")  # she changes her mind: the newest stands
+    refresh(told)
+    assert held_from(told) == {}
+
+
+def test_words_kept_from_the_cloud_stay_on_this_machine(told):
+    bring(told, "notes", "narrators", "stories/ada")
+    grant(told, "ada", "named", "--not-to", "cloud")
+    refresh(told)
+    assert held_from(told) == {f"{MIRROR}/ada/first.md.txt": "cloud"}
+    import runtime
+
+    q = "rode to Moab in the rain"
+    assert runtime.keeps_from(told["box"], q, "assistants") is None, (
+        "a model on this machine may be given it"
+    )
+    assert runtime.keeps_from(told["box"], q, "cloud") == (
+        f"it would be given {MIRROR}/ada/first.md.txt, "
+        "which a grant keeps from a model off this machine"
+    )
+    got = suggest(told, q)
+    assert "## every model" not in got.stdout
+
+
+def test_a_list_that_cant_be_read_keeps_every_narrators_word_from_models(told):
+    bring(told, "notes", "narrators", "stories/ada")
+    grant(told, "ada", "named", "--not-to", "cloud")
+    refresh(told)
+    (Path(f"{told['box']}.runtime") / "held-from.json").write_text("{not json")
+    got = suggest(told, "rode to Moab in the rain")
+    assert "what grants keep from models can't be read" in got.stdout

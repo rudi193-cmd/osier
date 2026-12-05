@@ -162,6 +162,11 @@ is made in 0.12 s.
   or the keeper's sealed word that it isn't about them (`not-about`).
   The keeper may list who the stories may be about, with every other name
   each goes by (`known`), so "Bud" or "my brother" holds a story too.
+  A grant may keep its words from machines (`--not-to cloud`, or
+  `assistants` for every model): the runtime keeps which files beside the
+  box (`held-from.json`, made again at every bring and refresh), `suggest`
+  asks no model that would be given them and says why, and the Model
+  Context Provider reads the same list.
   `refresh` lets them in again by the grants as they stand, so a
   withdrawal reaches the box.
 - `backup` is Willow's backup of the box with what the runtime keeps

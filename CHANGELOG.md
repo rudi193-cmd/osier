@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Words kept from machines** (2026-12-05): a narrator's grant, or the
+  grant of anyone their story names, may say `--not-to cloud` or
+  `--not-to assistants` (Willow's consent-register). Every bring and
+  refresh keeps which of the box's files are kept from which machines in
+  `held-from.json` beside the box, written before the files come in;
+  `suggest` reads the question first and asks no model tier that would be
+  given them (`not asked: it would be given …`), and a list that can't be
+  read keeps every narrators' file from every model. The keeper's own
+  `ask` is unchanged. Willow's pin moves to a commit with it.
 - **The keeper lists who the stories may be about** (2026-12-05): a
   listing sealed in Willow's consent-register (`known`, a person and every
   other name they go by, or a family tree's file of them with `--from`)

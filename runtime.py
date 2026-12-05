@@ -457,6 +457,16 @@ def let_in(box: Path, held: dict, stage: Path, mirror: Path):
     verdict, why = cr.lets_out(box, list(files), pile=passages)
     if why:
         return why
+    keep = [r for r in files if verdict[r] is None]
+    reach: dict[str, str] = {}
+    for to in ("cloud", "assistants"):  # the stronger last, so it stands
+        kept, why = cr.lets_out(box, keep, pile=passages, to=to)
+        if why:
+            return why
+        reach.update({r: to for r, w in kept.items() if w})
+    # kept beside the box before the files come in, so nothing asks a model
+    # with them before it knows which machines they are kept from
+    keep_held_from(box, at.as_posix(), reach)
     was = files_of(mirror) if mirror.is_dir() else {}
     shutil.rmtree(mirror, ignore_errors=True)
     mirror.mkdir(parents=True)
@@ -465,6 +475,69 @@ def let_in(box: Path, held: dict, stage: Path, mirror: Path):
             (pile / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(f, pile / rel)
     return {r: w for r, w in verdict.items() if w}, files_of(mirror) != was
+
+
+HELD_FROM = "held-from.json"
+
+
+def keep_held_from(box: Path, under: str, reach: dict[str, str]) -> None:
+    """Which narrators' files in the box a grant keeps from which machines
+    ({file: cloud|assistants}), kept beside the box for suggest and for the
+    Model Context Provider, which can't read a grant: the files UNDER a
+    mirror replaced by REACH, every other mirror's as it was."""
+    f = beside(box) / HELD_FROM
+    try:
+        was = json.loads(f.read_text(encoding="utf-8"))["files"]
+    except (OSError, ValueError, KeyError, TypeError):
+        was = {}
+    now = {r: w for r, w in was.items() if not r.startswith(under + "/")}
+    now.update(reach)
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"files": dict(sorted(now.items()))}, indent=1) + "\n")
+    tmp.replace(f)
+
+
+def held_from(box: Path) -> dict[str, str] | None:
+    """The files a grant keeps from a machine, as kept beside the box; None
+    when that can't be read, so every narrators' file counts as kept."""
+    f = beside(box) / HELD_FROM
+    if not f.exists():
+        return {}
+    try:
+        files = json.loads(f.read_text(encoding="utf-8"))["files"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    ok = isinstance(files, dict) and all(
+        v in ("cloud", "assistants") for v in files.values()
+    )
+    return files if ok else None
+
+
+def keeps_from(box: Path, question: str, to: str) -> str | None:
+    """Why a model at TO (cloud or assistants) isn't asked QUESTION: the box
+    serves it words a grant keeps from there; None when it may be. The box
+    is read only when a grant keeps anything from a machine."""
+    if held_from(box) == {}:
+        return None
+    doc = read(box, question)
+    if doc.get("state") == "refused":
+        return None  # the tier is refused the same way, on its own
+    paths = {str(s.get("where", "")).rsplit(":", 1)[0] for s in doc.get("served", [])}
+    kept = held_from(box)
+    for p in sorted(paths):
+        mirrored = "-" + NARRATORS + "/" in p and p.startswith("brought-in/")
+        if kept is None and mirrored:
+            return (
+                f"it would be given {p}, and what grants keep from models can't be read"
+            )
+        if kept and kept.get(p) in ("assistants", to):
+            what = (
+                "every model and assistant"
+                if kept[p] == "assistants"
+                else "a model off this machine"
+            )
+            return f"it would be given {p}, which a grant keeps from {what}"
+    return None
 
 
 def held_back(box: Path, back: dict, mirror: Path, pile: Path) -> None:
@@ -778,6 +851,8 @@ def refresh_narrators(box: Path, held: dict, row: dict) -> int:
     shutil.rmtree(stage.parent, ignore_errors=True)
     if isinstance(got, str):
         shutil.rmtree(mirror, ignore_errors=True)  # never served on a grant unread
+        keep_held_from(box, mirror.relative_to(Path(config(box)["pile"]).resolve())
+                       .as_posix(), {})  # fmt: skip
         return refuse(f"consent-register: {got}; nothing of the narrators is served")
     back, moved = got
     n = sum(1 for _ in mirror.rglob("*") if _.is_file())
@@ -1162,6 +1237,12 @@ def do_suggest(o: dict) -> int:
     cloud = o.get("--cloud")
     system = ["--system", voice] if voice else []
     q = o["question"]
+    # a grant may keep a narrator's words from every model, or from the
+    # cloud: a tier that would be given them isn't asked, and says why
+    mine = keeps_from(box, q, "assistants")
+    if mine:
+        print(f"## every model\nnot asked: {mine}")
+        return ESCALATE
     if weights is not None:
         script = held["in-process"].folder / "in_process.py"
         code = tier("in this process",
@@ -1180,6 +1261,10 @@ def do_suggest(o: dict) -> int:
     if not cloud:
         print("## the cloud\nnot asked: name it for this question with "
               "--cloud URL --model NAME")  # fmt: skip
+        return ESCALATE
+    off = keeps_from(box, q, "cloud")
+    if off:
+        print(f"## the cloud\nnot asked: {off}")
         return ESCALATE
     script = held["openai-compatible"].folder / "openai_compatible.py"
     return tier("the cloud", run(script, "ask", "--box", box, "--url", cloud,
