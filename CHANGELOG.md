@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **`check.py` is Model-Context-Provider's, copied unchanged** (2026-12-05),
+  as `willow_pin.py` is: the tests in parts, one a core, cut by Willow's
+  `test-shards` (now in the pin), and a pass remembered by what the tests
+  read, so a change to the docs alone is checked in half a second. 63 s
+  became 26 s on four cores. `--commit REV` checks a commit as committed;
+  `hook` holds main on this machine. Its tests come with it.
 - **`provider` works beside a Provider on any branch** (2026-12-05): it
   ran only while the Model-Context-Provider checkout sat exactly at the
   pinned commit, so beside one on main it refused. It now runs a copy of

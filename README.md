@@ -263,7 +263,8 @@ registry. Everyone in it is made up.
   Willow and Model-Context-Provider.
 - [willow_pin.py](willow_pin.py) is Model-Context-Provider's, copied at
   `43786ff` unchanged, so the pin works the same way in all three
-  repositories.
+  repositories; [check.py](check.py) is its too, copied unchanged on
+  2026-12-05, so a change is checked the same way in both.
 - The registry's rules are willow-gate's `message_integrity.py` at `6f91cec`.
 - The scene is shaped on Willow's `demo/johnson`.
 
