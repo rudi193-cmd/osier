@@ -41,11 +41,14 @@ here. Each is a question for the owner before it is built.
   way (2026-12-05), and shows `lacks` as `ask` does here. A box `start` made always has a pile
   to mirror into; one laid elsewhere with only `--from` is refused. A
   reader's own extra options (sms's `me` and `tz`) aren't passed yet.
-- **`start` refuses `--from`** (2026-12-02). On a box laid from several
-  places, Willow's `share send` and the base's `digest`, `coming-up`,
-  `pii-audit` and `stale-answers` stop on `kernel.folder` (52 add-ons call
-  it; the Forge too). One folder is read where it is with `--pile`; more
-  than one waits on Willow.
+- **`start` reads several folders** (2026-12-05), each where it is kept
+  (`--from NAME=FOLDER`). It refused them from 2026-12-02, when `share
+  send` and the base's `digest`, `coming-up`, `pii-audit` and
+  `stale-answers` stopped on `kernel.folder`. Willow fixed that the same
+  day (#383, 02494ce3, already in the pin): of the 209 add-ons Willow runs
+  on a box, 208 read a box of two places, and `instruction-files` refuses
+  it in plain words, asking for one folder, since an agent starts in one.
+  Willow's issue #383 is still open.
 - **The registry's verdict isn't on the record.** `share` writes its
   `received` row; whose the key was, by the registry, is printed only.
 - **The registry's own homecoming.** The registrar's updates reach each
@@ -221,3 +224,42 @@ would change what the kernel serves for everyone. Its test is the numbers
 above: fewer of the 20 served, and the 9 of 10 kept. AGENTS.md forbids
 loosening the rule for recall. Tightening it is a decision for Willow, not
 for this repo. `python tools/noise.py BOX` measures it again.
+
+## The launch
+
+Planned 2026-12-05. The steps that go outside (the release, the posts)
+are the owner's to take.
+
+- **Its home first.** osier, and Model-Context-Provider with it, move to
+  an organisation once the owner is happy with them; the README, the About
+  line and the posts are written for the new address, not this one.
+
+- **A README for people who don't know Willow.** A draft leads with what
+  osier is for a team (no central server, no file leaves a machine, only
+  signed answers travel), a short "works with what you use" list, a quick
+  look and a security FAQ. Before it goes in:
+  - It keeps "The lines": AGENTS.md calls them the design.
+  - Its quick look is the real command lines: `start --box --policy
+    --registrar --key --pile`, `bring --box --reader --as --from`,
+    `ask --box`, `receive --box --package`.
+  - Rotation is `share rotate`; `registry.py add --replace` binds a name to
+    a new key. The registrar's own key can't be rotated yet (above), and
+    nothing moves signatures to another scheme, so the FAQ says neither.
+  - "No dependencies" holds for Willow's kernel and the runtime, not the
+    base: `ripgrep` needs `rg`, and `pdf`, `ocr` and `sheets` need packages.
+  - The FAQ answer on quantum and lattice attacks cites nothing; it goes,
+    or comes with its source.
+  - Willow's link is https://github.com/willow-memory/Willow.
+- **The repository's About line and topics:** "Local-first, cryptographically
+  signed knowledge sharing for teams. Zero central server, pure Python
+  3.9+." Topics: local-first, cryptography, ed25519, privacy, python,
+  knowledge-management, zero-trust.
+- **A 45-second terminal demo** of `start` → `ask` → `share` → `receive`,
+  recorded from `scene.py` or the software company trial, above the fold.
+- **Tag `v0.1.0`** and publish the release: the Python 3.9+ base and the
+  0.2 s answer on 20,111 passages (the numbers in the runtime section,
+  measured by `bench.py`).
+- **Show HN, then r/selfhosted, r/privacy, r/Python and r/LocalLLaMA.**
+- **Two or three case studies from `examples/`:** how a regulated team (a
+  broker-dealer, a law firm) gets checkable answers without putting its
+  files in one place.

@@ -1,5 +1,5 @@
 {
  "_what": "The Model-Context-Provider the provider verb points at a member's box: its commit, run from a copy of that commit made from the provider's git (runtime.provider_at_pin), as Willow is. Moved by hand, on purpose, after its check passes on that commit.",
  "provider": "https://github.com/rudi193-cmd/Model-Context-Provider",
- "commit": "28c9e12cdc6099945fe887246d3cf43ec4818b52"
+ "commit": "c66848ecfc6d790fe29e5fc77ea61c275341ceed"
 }

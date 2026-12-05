@@ -13,7 +13,31 @@
   register that can't be read empties the narrators' mirror rather than
   serve it unchecked. Willow's pin moves to a commit with that
   consent-register. NASA's archive and the Squirrel both hold it.
-
+- **The Provider pin moves to `c66848e`** (2026-12-05): the Provider's
+  main with #19 and #20. It comes back by itself, and stops a door that
+  hangs; reads its readers from their cards; says what a served passage
+  lacks; and names who sent a package by the registry names `receive`,
+  `provider` and `refresh` now keep beside the box.
+- **`start` reads several folders, each where it is kept** (2026-12-05):
+  `--from NAME=FOLDER`, once for each, is no longer refused. Willow's #383
+  fix, already in the pin, has every add-on in the base read them all; a
+  question finds a passage in any of them, and `share` sends from it.
+- **The launch is in docs/OPEN.md** (2026-12-05): a README for people who
+  don't know Willow, with what its draft must correct first; the About
+  line and topics; a demo; `v0.1.0`; the posts; case studies.
+- **The Provider names who sent a package, by the registry** (2026-12-05):
+  `registry.py check|list|who --names FILE` keeps what the check found
+  (every key the registry named, standing, replaced or revoked, and why;
+  or that it doesn't hold, naming no one), and `start`, `receive`,
+  `provider` and `refresh` keep it beside the install. The Provider reads
+  it there and says each package's sender by name, since it can't check a
+  registry itself.
+- **`check.py` is Model-Context-Provider's, copied unchanged** (2026-12-05),
+  as `willow_pin.py` is: the tests in parts, one a core, cut by Willow's
+  `test-shards` (now in the pin), and a pass remembered by what the tests
+  read, so a change to the docs alone is checked in half a second. 63 s
+  became 26 s on four cores. `--commit REV` checks a commit as committed;
+  `hook` holds main on this machine. Its tests come with it.
 - **`provider` works beside a Provider on any branch** (2026-12-05): it
   ran only while the Model-Context-Provider checkout sat exactly at the
   pinned commit, so beside one on main it refused. It now runs a copy of

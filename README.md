@@ -117,6 +117,8 @@ is made in 0.12 s.
   fetched, and nothing is trusted until it is checked here. `share` checks
   every layer and the chain and puts a `received` row on the record; the
   registry says whose each key is, or that it is no one's, or revoked.
+  What that check found is kept beside the install
+  (`registry-names.json`, public keys and names), for the Provider.
 
 - `bring` runs a reader the install holds (the base, or one the person
   sealed, its files still the pinned ones) by the command its card gives,
@@ -161,7 +163,10 @@ is made in 0.12 s.
   [Model-Context-Provider](https://github.com/rudi193-cmd/Model-Context-Provider)
   at the box, by its pin (provider.pin.json), and starts nothing. It
   runs a copy of the pinned commit made from the Provider's git, as
-  Willow is run, so the checkout beside it can be on any branch.
+  Willow is run, so the checkout beside it can be on any branch. It
+  checks the registry first, as `refresh` and `start` do, and keeps what
+  it found beside the box: the Provider, which can't check a registry
+  itself, then says who sent each package by it.
   [bench.py](bench.py) times `ask` and says whether a change made it
   faster.
 
@@ -271,7 +276,8 @@ registry. Everyone in it is made up.
   Willow and Model-Context-Provider.
 - [willow_pin.py](willow_pin.py) is Model-Context-Provider's, copied at
   `43786ff` unchanged, so the pin works the same way in all three
-  repositories.
+  repositories; [check.py](check.py) is its too, copied unchanged on
+  2026-12-05, so a change is checked the same way in both.
 - The registry's rules are willow-gate's `message_integrity.py` at `6f91cec`.
 - The scene is shaped on Willow's `demo/johnson`.
 
