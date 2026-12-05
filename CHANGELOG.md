@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The Provider pin moves to `1e1a422`** (2026-12-05): the Provider's
+  main with #19: it comes back by itself, reads its readers from their
+  cards, and says what a served passage lacks.
 - **`start` reads several folders, each where it is kept** (2026-12-05):
   `--from NAME=FOLDER`, once for each, is no longer refused. Willow's #383
   fix, already in the pin, has every add-on in the base read them all; a
