@@ -1,0 +1,137 @@
+"""Narrators' words come into a box only by their grants: a bringing --as
+narrators is read beside the box, and only the files a standing grant lets
+out (consent-register's lets_out) go where the box reads, so nothing that
+asks the box (ask, a model, the Provider) can serve the rest. A refresh lets
+them in again by the grants as they stand: a grant sealed, a death sealed,
+a withdrawal, each reaches the box. People die wherever an archive keeps
+their words; the keys here are the tests' own."""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import addons  # noqa: E402
+from test_runtime import KERNEL, SHARE, TS, bring, run  # noqa: E402
+
+CONSENT = (
+    addons.WILLOW / "adapters" / "stdlib" / "consent-register" / "consent_register.py"
+)
+MIRROR = "brought-in/notes-narrators"
+BASE = {
+    "about": "A club that keeps its narrators' words, and only what they let out.",
+    "extends": str(HERE / "base.json"),
+    "base": {
+        "consent-register": "Each narrator's grant over their story.",
+        "notes": "A narrator's folder of answers, as notes.",
+    },
+    "allow": {},
+}
+
+
+@pytest.fixture
+def told(tmp_path):
+    """A policy holding consent-register and notes; a box; two narrators'
+    folders, nobody's grant yet."""
+    key = run(SHARE, "id", "--to", tmp_path / "it").stdout.split()[0]
+    (tmp_path / "base.json").write_text(json.dumps(BASE))
+    pol = tmp_path / "policy.json"
+    got = run(HERE / "addons.py", "policy", "--to", pol, "--id", tmp_path / "it",
+              "--org", "Test", "--base", tmp_path / "base.json", "--now", TS)  # fmt: skip
+    assert got.returncode == 0, got.stderr
+    for who, text in (("ada", "# Moab\n\nWe rode to Moab in the rain, Ada said.\n"),
+                      ("ben", "# Gotham\n\nUnder the bridge at Gotham, Ben said.\n")):  # fmt: skip
+        (tmp_path / "stories" / who).mkdir(parents=True)
+        (tmp_path / "stories" / who / "first.md").write_text(text)
+    (tmp_path / "files").mkdir()
+    (tmp_path / "files" / "a.md").write_text("# start\n")
+    box = tmp_path / "box"
+    got = run(KERNEL, "init", "--box", box, "--pile", tmp_path / "files",
+              "--key", tmp_path / "key")  # fmt: skip
+    assert got.returncode == 0, got.stderr
+    return {"tmp": tmp_path, "box": box, "pol": pol, "key": key}
+
+
+def seal_what(said: str, box: Path) -> None:
+    subj = re.search(r"proposal:[0-9a-f]{64}", said)[0]
+    assert run(KERNEL, "seal", "--box", box, subj).returncode == 0
+
+
+def grant(t, who: str, may: str, *more: str) -> None:
+    got = run(CONSENT, "grant", "--box", t["box"], "--narrator", who.title(),
+              "--files", f"{MIRROR}/{who}", "--may", may, "--held-by", "the club", *more)  # fmt: skip
+    assert got.returncode == 42, got.stderr
+    seal_what(got.stdout, t["box"])
+
+
+def refresh(t):
+    return run(HERE / "runtime.py", "refresh", "--box", t["box"])
+
+
+def in_box(t) -> list[str]:
+    at = t["tmp"] / "files" / MIRROR
+    return sorted(p.relative_to(at).as_posix() for p in at.rglob("*") if p.is_file())
+
+
+def served(t, q: str) -> list[str]:
+    got = run(HERE / "runtime.py", "ask", "--box", t["box"], q)
+    return [s["text"] for s in json.loads(got.stdout).get("served", [])]
+
+
+def test_no_grant_and_nothing_comes_in(told):
+    got = bring(told, "notes", "narrators", "stories/ada", "stories/ben")
+    assert got.returncode == 42, got.stderr
+    assert f"held back  {MIRROR}/ada: no standing grant" in got.stdout
+    assert f"held back  {MIRROR}/ben: no standing grant" in got.stdout
+    assert "consent_register.py grant" in got.stdout
+    assert in_box(told) == []
+    assert not any("Moab" in s for s in served(told, "rode to Moab in the rain"))
+    assert not (Path(f"{told['box']}.runtime") / "narrators-stage").exists()
+
+
+def test_a_grant_sealed_lets_their_folder_in_and_no_one_elses(told):
+    bring(told, "notes", "narrators", "stories/ada", "stories/ben")
+    grant(told, "ada", "publish")
+    got = refresh(told)
+    assert got.returncode == 0, got.stderr
+    assert "1 files in, 1 held back" in got.stdout
+    assert [f.split("/")[0] for f in in_box(told)] == ["ada"]
+    assert any("Moab" in s for s in served(told, "rode to Moab in the rain"))
+    assert not any("Gotham" in s for s in served(told, "under the bridge at Gotham"))
+    got = refresh(told)
+    assert got.returncode == 42 and "as before" in got.stdout
+
+
+def test_after_their_death_waits_on_a_sealed_death(told):
+    bring(told, "notes", "narrators", "stories/ada", "stories/ben")
+    grant(told, "ben", "named", "--after", "death")
+    got = refresh(told)
+    assert f"held back  {MIRROR}/ben: Ben's grant waits on their death" in got.stdout
+    assert in_box(told) == []
+    got = run(CONSENT, "died", "--box", told["box"], "--person", "Ben", "--on",
+              "2026-11-30", "--said-by", "his sister")  # fmt: skip
+    assert got.returncode == 42, got.stderr
+    assert refresh(told).returncode == 42, "not sealed: nothing moves"
+    seal_what(got.stdout, told["box"])
+    assert refresh(told).returncode == 0
+    assert [f.split("/")[0] for f in in_box(told)] == ["ben"]
+    assert any("Gotham" in s for s in served(told, "under the bridge at Gotham"))
+
+
+def test_a_withdrawal_reaches_the_box(told):
+    bring(told, "notes", "narrators", "stories/ada")
+    grant(told, "ada", "named")
+    refresh(told)
+    assert any("Moab" in s for s in served(told, "rode to Moab in the rain"))
+    grant(told, "ada", "none")
+    got = refresh(told)
+    assert got.returncode == 0 and "Ada's grant says taken back" in got.stdout
+    assert in_box(told) == []
+    assert not any("Moab" in s for s in served(told, "rode to Moab in the rain"))

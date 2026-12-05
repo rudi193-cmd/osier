@@ -112,6 +112,12 @@ def test_only_a_reader_the_install_holds_is_run(org):
     assert not (org["tmp"] / "files" / "brought-in").exists()
 
 
+def test_narrators_without_consent_register_are_refused(org):
+    got = bring(org, "notes", "narrators", "vault-a")
+    assert got.returncode == 2 and "doesn't hold consent-register" in got.stderr
+    assert not (org["tmp"] / "files" / "brought-in").exists()
+
+
 def test_a_folder_the_box_reads_already_is_refused(org):
     got = bring(org, "notes", "self", "files")
     assert got.returncode == 2 and "in what the box reads already" in got.stderr

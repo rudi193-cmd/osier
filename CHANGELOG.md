@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Narrators' words come in only by their grants** (2026-12-05): a
+  `bring --as narrators` is read beside the box, and only the files a
+  standing grant lets out (Willow's `consent-register`, `lets_out`) go
+  where the box reads, so `ask`, every model tier and the Provider serve
+  nothing else; the rest is named, held back, with the grant that lets it
+  in. A grant `--after death` waits on a sealed `died` record. `refresh`
+  lets every narrators' bringing in again by the grants as they stand, so
+  a grant sealed, a death sealed or a withdrawal reaches the box; a
+  register that can't be read empties the narrators' mirror rather than
+  serve it unchecked. Willow's pin moves to a commit with that
+  consent-register. NASA's archive and the Squirrel both hold it.
+
 - **`provider` works beside a Provider on any branch** (2026-12-05): it
   ran only while the Model-Context-Provider checkout sat exactly at the
   pinned commit, so beside one on main it refused. It now runs a copy of
