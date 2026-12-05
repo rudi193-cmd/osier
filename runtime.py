@@ -38,10 +38,10 @@ box, checks every add-on in the base holds, builds the index, and says what
 to do next. The pile, where `bring` writes its mirrors, is `--pile` or a new
 folder beside the box (`BOX-files`). A folder the person already keeps is
 read where it is, never copied, by naming it as the pile (`--pile ~/notes`).
-`--from` (several places, each read where it is kept) is refused for now:
-on such a box, Willow's `share` can't send and `digest`, `coming-up`,
-`pii-audit` and `stale-answers` stop, each asking `kernel.folder` for one
-folder (Willow at the pinned commit); it comes back when they can. Without `--words`, when the base holds
+Several folders are read each where it is kept with `--from NAME=FOLDER`,
+once for each (the kernel's VI.9): a question finds a passage in any of
+them, said as `NAME/FILE`, and every add-on in the base reads them all.
+Without `--words`, when the base holds
 `starter-words`, its first-day list is copied beside the box (`BOX-words.txt`,
 readable only by the person) to start from. A box that is there already is
 refused: a box is laid again beside, never over.
@@ -76,7 +76,10 @@ here. `share receive` checks every layer and the chain, and writes a
 `received` row whatever it found; then the registry (`--registry`, kept
 with the install after) says whose each layer's key is, by its signed
 rotations too, or that it is no one's the registrar named, or revoked. A
-received answer is never the person's approval. 0 when it held and every
+received answer is never the person's approval. What the registry's check
+found is kept beside the box (`registry-names.json`), here and at `start`,
+`provider` and `refresh`, for the Model Context Provider, which names who
+sent a package by it and can't check a registry itself. 0 when it held and every
 signer is registered; 42 when either is not; 2 refused.
 
 **`bring`** takes the install's policy and registrar from what `start`
@@ -336,6 +339,21 @@ def beside(box: Path) -> Path:
     return d
 
 
+def keep_names(box: Path) -> str:
+    """The registry checked again, and what it found kept beside the box
+    for the Provider, which can't check it itself: who each key is, or
+    that the registry doesn't hold. Says the check's first line, or ""
+    when the install names no registry."""
+    inst, _ = install(box)
+    if not inst or not inst.get("registry"):
+        return ""
+    got = run(HERE / "registry.py", "check", "--reg", inst["registry"],
+              "--registrar", inst["registrar"],
+              "--seen", beside(box) / "registry-seen.json",
+              "--names", beside(box) / "registry-names.json")  # fmt: skip
+    return ((got.stdout + got.stderr).strip().splitlines() or [""])[0]
+
+
 def index_of(box: Path) -> Path:
     return beside(box) / "index"
 
@@ -481,11 +499,6 @@ def do_start(o: dict) -> int:
         return refuse(f"{ident} is there already; a new install has a new identity")
     if o.get("--registry") and not Path(o["--registry"]).is_file():
         return refuse(f"{o['--registry']} is not a file")
-    if o["--from"]:
-        return refuse("--from is refused for now: share, digest, coming-up, pii-audit "
-                      "and stale-answers in the base can't read a box laid from "
-                      "several places yet; name your folder with --pile, read where "
-                      "it is")  # fmt: skip
     if not box.parent.is_dir():
         return refuse(f"{box.parent} is not a folder")
     pol, why = addons.read_policy(Path(o["--policy"]), o["--registrar"])
@@ -567,6 +580,7 @@ def do_start(o: dict) -> int:
             remember(box, id=str(ident))
     if o.get("--registry"):
         remember(box, registry=str(Path(o["--registry"]).resolve()))
+    names = keep_names(box)
     said = keep_index(box)
     readers = addons.readers(held)
     print(f"{pol['org']}'s install at {box}")
@@ -583,6 +597,8 @@ def do_start(o: dict) -> int:
             f"  your words list is {words}{' (a first-day copy; edit it)' if made_words else ''}"
         )
     print(f"  index: {said}")
+    if names:
+        print(f"  the registry: {names}")
     if mine:
         print(f"  your share identity is {ident}: keep it. Give your registrar this "
               f"key to register, by your name:\n    {mine}")  # fmt: skip
@@ -621,6 +637,9 @@ def do_refresh(box: Path) -> int:
     held, why = checked(box)
     if why:
         return refuse(why)
+    names = keep_names(box)
+    if names:
+        print(f"the registry, for the Provider: {names}")
     inst, _ = install(box)
     pol, _ = addons.read_policy(Path(inst["policy"]), inst["registrar"])
     mirror = pol["house"].get("mirror")
@@ -700,7 +719,8 @@ def do_receive(o: dict) -> int:
     # held to the most of it this install has seen, so one cut short is caught
     who = run(HERE / "registry.py", "who", "--reg", inst["registry"],
               "--registrar", inst["registrar"], "--package", pkg,
-              "--seen", beside(box) / "registry-seen.json")  # fmt: skip
+              "--seen", beside(box) / "registry-seen.json",
+              "--names", beside(box) / "registry-names.json")  # fmt: skip
     print("who signed it, by the registry:")
     for line in (who.stdout + who.stderr).strip().splitlines():
         print(f"  {line}")
@@ -1325,6 +1345,9 @@ def do_provider(box: Path) -> int:
     root, why = provider_at_pin(provider_root())
     if why:
         return refuse(why)
+    names = keep_names(box)
+    if names:  # the Provider names who sent a package by what this found
+        print(f"the registry, for the Provider: {names}")
     env = {**os.environ, "WILLOW": str(willow_pin.source())}
     got = subprocess.run([sys.executable, str(root / "set_up.py"), "--box", str(box)],
                          capture_output=True, text=True, stdin=subprocess.DEVNULL,
