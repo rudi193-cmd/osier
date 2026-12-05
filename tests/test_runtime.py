@@ -345,6 +345,18 @@ def test_receive_checks_the_package_and_whose_keys_signed_it(org):
         tmp / "ines.pkg",
     )
     assert got.returncode == 42 and "revoked" in got.stdout
+    # the revoke cut off the registry's end: this install saw it, so it holds
+    rows = reg.read_text().splitlines(keepends=True)
+    reg.write_text("".join(rows[:-1]))
+    got = run(
+        HERE / "runtime.py",
+        "receive",
+        "--box",
+        tmp / "walt",
+        "--package",
+        tmp / "ines.pkg",
+    )
+    assert got.returncode == 42 and "cut short" in got.stdout, got.stdout
     assert run(KERNEL, "verify", "--box", tmp / "walt").returncode == 0
 
 

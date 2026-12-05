@@ -35,9 +35,11 @@ signed so a reader can check it without trusting the file:
   ever one person's (willow-gate's rule: a quiet swap is how an attacker
   installs their own key);
 - `revoke` ends a key, with the reason, for someone who left;
-- a reader holds the whole file to the registrar's key, met once, and asks
-  `who` of a package: for each layer, the registered name, by its signed
-  rotations too, or *not registered*, *revoked* or *replaced*.
+- a reader holds the whole file to the registrar's key, met once, and
+  keeps how much of it they have seen, so a copy cut short to hide a
+  revoke doesn't hold; and asks `who` of a package: for each layer, the
+  registered name, by its signed rotations too, or *not registered*,
+  *revoked* or *replaced*.
 
 The registry follows willow-gate's `MessageVerifier` (a name bound to an
 Ed25519 key, rotation only when said), signed and chained so the file

@@ -697,8 +697,10 @@ def do_receive(o: dict) -> int:
     if got.returncode == REFUSED:
         return REFUSED
     # and whose each key is, by the registry the registrar signs
+    # held to the most of it this install has seen, so one cut short is caught
     who = run(HERE / "registry.py", "who", "--reg", inst["registry"],
-              "--registrar", inst["registrar"], "--package", pkg)  # fmt: skip
+              "--registrar", inst["registrar"], "--package", pkg,
+              "--seen", beside(box) / "registry-seen.json")  # fmt: skip
     print("who signed it, by the registry:")
     for line in (who.stdout + who.stderr).strip().splitlines():
         print(f"  {line}")

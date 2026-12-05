@@ -96,3 +96,54 @@ def test_held_to_the_wrong_registrar_nothing_holds(tmp_path):
 def test_the_scene_plays_as_told(tmp_path):
     got = run(HERE / "scene.py", "--to", tmp_path / "scene")
     assert got.returncode == 0, got.stdout + got.stderr
+
+
+def test_a_reader_who_kept_what_they_saw_catches_a_registry_cut_short(tmp_path):
+    reg, idf, key = opened(tmp_path)
+    seen = tmp_path / "seen.json"
+    a = ident(tmp_path / "a")
+    assert add(reg, idf, "Ana", a).returncode == 0
+    held = reg.read_text()
+    assert run(HERE / "registry.py", "revoke", "--reg", reg, "--id", idf, "--name", "Ana",
+               "--why", "left", "--now", TS).returncode == 0  # fmt: skip
+    looked = run(
+        HERE / "registry.py", "check", "--reg", reg, "--registrar", key, "--seen", seen
+    )
+    assert looked.returncode == 0 and json.loads(seen.read_text())["rows"] == 3
+    reg.write_text(held)  # the revoke cut off the end: every row left still checks
+    assert check(reg, key).returncode == 0
+    got = run(
+        HERE / "registry.py", "check", "--reg", reg, "--registrar", key, "--seen", seen
+    )
+    assert got.returncode == 42 and "cut short: 2 rows, where 3 were seen" in got.stdout
+    assert (
+        json.loads(seen.read_text())["rows"] == 3
+    )  # what was seen is never moved back
+
+
+def test_a_registry_that_went_another_way_is_not_the_one_seen(tmp_path):
+    reg, idf, key = opened(tmp_path)
+    seen = tmp_path / "seen.json"
+    first = reg.read_text()
+    assert add(reg, idf, "Ana", ident(tmp_path / "a")).returncode == 0
+    assert run(HERE / "registry.py", "check", "--reg", reg, "--registrar", key,
+               "--seen", seen).returncode == 0  # fmt: skip
+    reg.write_text(first)
+    assert (
+        add(reg, idf, "Bo", ident(tmp_path / "b")).returncode == 0
+    )  # same length, other row
+    got = run(
+        HERE / "registry.py", "check", "--reg", reg, "--registrar", key, "--seen", seen
+    )
+    assert got.returncode == 42 and "isn't the one seen there" in got.stdout
+
+
+def test_what_was_seen_is_one_registrars(tmp_path):
+    reg, _, key = opened(tmp_path)
+    seen = tmp_path / "seen.json"
+    other = ident(tmp_path / "other")
+    seen.write_text(json.dumps({"registrar": other, "rows": 1, "tip": "0" * 64}))
+    got = run(
+        HERE / "registry.py", "check", "--reg", reg, "--registrar", key, "--seen", seen
+    )
+    assert got.returncode == 2 and "another registrar" in got.stderr
