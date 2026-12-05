@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The Provider pin moves to `1e1a422`** (2026-12-05): the Provider's
+  main with #19: it comes back by itself, reads its readers from their
+  cards, and says what a served passage lacks.
 - **`provider` works beside a Provider on any branch** (2026-12-05): it
   ran only while the Model-Context-Provider checkout sat exactly at the
   pinned commit, so beside one on main it refused. It now runs a copy of
