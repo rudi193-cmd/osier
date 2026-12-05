@@ -36,8 +36,9 @@ here. Each is a question for the owner before it is built.
 
 ## The add-on list
 
-- **`runtime.py bring` runs from it** (2026-12-01), in place of a table like
-  Model-Context-Provider's `BRING_IN`. A box `start` made always has a pile
+- **`runtime.py bring` runs from it** (2026-12-01), in place of a table;
+  Model-Context-Provider now reads its readers from their cards the same
+  way (2026-12-05), and shows `lacks` as `ask` does here. A box `start` made always has a pile
   to mirror into; one laid elsewhere with only `--from` is refused. A
   reader's own extra options (sms's `me` and `tz`) aren't passed yet.
 - **`start` refuses `--from`** (2026-12-02). On a box laid from several
