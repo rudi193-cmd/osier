@@ -33,6 +33,13 @@ jobs:
           repository: willow-memory/Willow
           path: Willow
           fetch-depth: 0
+      # and the provider `provider` points a box at, run from a copy of the
+      # commit provider.pin.json names, made from its git
+      - uses: actions/checkout@v7
+        with:
+          repository: rudi193-cmd/Model-Context-Provider
+          path: Model-Context-Provider
+          fetch-depth: 0
       # the Willow this was built on, by the commit willow.pin.json names;
       # the tests then hold every file of it to its pin
       - name: Willow at its pin

@@ -151,7 +151,9 @@ is made in 0.12 s.
 - `backup` is Willow's backup of the box with what the runtime keeps
   beside it, each copy checked; `provider` points
   [Model-Context-Provider](https://github.com/rudi193-cmd/Model-Context-Provider)
-  at the box, by its pin (provider.pin.json), and starts nothing.
+  at the box, by its pin (provider.pin.json), and starts nothing. It
+  runs a copy of the pinned commit made from the Provider's git, as
+  Willow is run, so the checkout beside it can be on any branch.
   [bench.py](bench.py) times `ask` and says whether a change made it
   faster.
 
