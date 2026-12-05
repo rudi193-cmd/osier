@@ -399,9 +399,22 @@ def test_provider_is_used_only_at_its_pin(walker, tmp_path):
     got = rt(
         "provider", "--box", walker["box"], env=dict(os.environ, PROVIDER=str(other))
     )
-    assert got.returncode == 2 and "isn't the provider at its pin" in got.stderr
+    assert got.returncode == 2 and "has no provider at its pin" in got.stderr
     got = rt("provider", "--box", walker["box"], "x")
     assert got.returncode == 2 and "usage" in got.stderr
+
+
+def test_provider_runs_at_its_pin_whatever_branch_its_checkout_is_on(walker):
+    """The provider beside this, by its git, run from a copy of the pinned
+    commit: setup prints the lines for the person's assistant, all of them
+    into that copy, none into the checkout as it happens to be."""
+    root = Path(os.environ.get("PROVIDER", HERE.parent / "Model-Context-Provider"))
+    pin = json.loads((HERE / "provider.pin.json").read_text())["commit"]
+    got = rt("provider", "--box", walker["box"])
+    assert "claude mcp add" in got.stdout, got.stderr
+    copy = root / ".git" / "willow-pinned" / pin
+    assert str(copy / "seal_page.py") in got.stdout
+    assert str(root / "seal_page.py") not in got.stdout
 
 
 def test_nothing_is_asked_of_a_box_start_didnt_make(tmp_path):

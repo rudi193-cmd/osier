@@ -3,9 +3,9 @@
     python registry.py open   --to REG --id IDFILE --org NAME [--now TS]
     python registry.py add    --reg REG --id IDFILE --name NAME --key KEY [--replace] [--why TEXT] [--now TS]
     python registry.py revoke --reg REG --id IDFILE --name NAME --why TEXT [--now TS]
-    python registry.py check  --reg REG --registrar KEY
-    python registry.py list   --reg REG --registrar KEY
-    python registry.py who    --reg REG --registrar KEY --package FILE
+    python registry.py check  --reg REG --registrar KEY [--seen FILE]
+    python registry.py list   --reg REG --registrar KEY [--seen FILE]
+    python registry.py who    --reg REG --registrar KEY --package FILE [--seen FILE]
 
 Willow's `share` proves which key signed each layer of a package, and says
 how often that key's packages held on your own chain. It can't say whose the
@@ -31,6 +31,14 @@ to it: each signed by it, each linked to the last, and each obeying the two
 rules above when the rows are read again in order. A file someone else
 wrote, or one changed after, fails there.
 
+**A registry cut short** would hide a revoke: every row still checks, and
+the rows after are simply gone. So a reader keeps what they have seen:
+with `--seen FILE`, the most rows this reader has held and the hash of the
+last, written there each time the registry is longer. A registry with
+fewer rows than that, or whose row at that place isn't the one seen (a
+copy that went another way), doesn't hold. The file is the reader's, one
+registrar's: kept beside the install by `runtime.py receive`.
+
 **`who`** reads a package (it must hold, by `share`'s own check: a broken
 one's keys prove nothing) and says, for each layer, outside in, who signed
 it, as the registry says:
@@ -50,7 +58,7 @@ registry doesn't check; 2 refused.
 
 **Never:** reads a seal key or a box; signs anything but the registry's
 rows; goes online; writes anything but REG (made new by `open`, added to by
-`add` and `revoke`).
+`add` and `revoke`) and the reader's own `--seen` file.
 """
 
 from __future__ import annotations
@@ -81,9 +89,9 @@ FLAGS = {
     "open": ({"--to", "--id", "--org"}, {"--now"}),
     "add": ({"--reg", "--id", "--name", "--key"}, {"--replace", "--why", "--now"}),
     "revoke": ({"--reg", "--id", "--name", "--why"}, {"--now"}),
-    "check": ({"--reg", "--registrar"}, set()),
-    "list": ({"--reg", "--registrar"}, set()),
-    "who": ({"--reg", "--registrar", "--package"}, set()),
+    "check": ({"--reg", "--registrar"}, {"--seen"}),
+    "list": ({"--reg", "--registrar"}, {"--seen"}),
+    "who": ({"--reg", "--registrar", "--package"}, {"--seen"}),
 }  # fmt: skip
 SWITCHES = {"--replace"}
 
@@ -289,18 +297,70 @@ def do_revoke(o: dict) -> int:
     return ALIVE
 
 
+# ── what a reader has seen ───────────────────────────────────────────────────
+def seen_of(seen: Path, registrar: str) -> tuple[dict | None, str | None]:
+    """(what this reader last held of the registrar's registry, or None for
+    nothing yet; why it can't be read)."""
+    try:
+        was = json.loads(seen.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None, None
+    except (OSError, ValueError, UnicodeDecodeError) as e:
+        return None, f"{seen} can't be read: {type(e).__name__}"
+    if not isinstance(was, dict) or not isinstance(was.get("rows"), int) \
+            or was["rows"] < 1 or not share.is_hex(was.get("tip"), 64):  # fmt: skip
+        return None, f"{seen} isn't what a reader keeps"
+    if was.get("registrar") != registrar:
+        return None, f"{seen} is kept for another registrar"
+    return was, None
+
+
+def short_of(rows: list[dict], was: dict | None) -> str | None:
+    """Why REG is not the registry this reader saw, or None: it may be
+    longer, never shorter, and never another from where they parted."""
+    if was is None:
+        return None
+    if len(rows) < was["rows"]:
+        return (f"cut short: {len(rows)} rows, where {was['rows']} were seen; "
+                f"a row cut off the end can hide a revoke")  # fmt: skip
+    if line_hash(rows[was["rows"] - 1]) != was["tip"]:
+        return (
+            f"row {was['rows'] - 1} isn't the one seen there: this is another registry"
+        )
+    return None
+
+
+def keep_seen(seen: Path, registrar: str, rows: list[dict], was: dict | None) -> None:
+    """The reader's tip moved on to these rows, whole or not at all."""
+    if was is not None and was["rows"] >= len(rows):
+        return
+    now = {"registrar": registrar, "rows": len(rows), "tip": line_hash(rows[-1])}
+    part = seen.with_name(seen.name + ".part")
+    part.write_text(json.dumps(now) + "\n", encoding="utf-8")
+    os.replace(part, seen)
+
+
 # ── asking ───────────────────────────────────────────────────────────────────
 def checked(o: dict) -> tuple[list[dict], State | None, int | None]:
     if not is_key(o["--registrar"]):
         return [], None, refuse("--registrar is a public key, 64 hex")
+    seen = Path(o["--seen"]) if o.get("--seen") else None
+    was = None
+    if seen is not None:
+        was, why = seen_of(seen, o["--registrar"])
+        if why:
+            return [], None, refuse(why)
     rows, why = read(Path(o["--reg"]))
     if why:
         return [], None, refuse(why)
     state, bad = problems(rows, o["--registrar"])
-    if bad:
-        for b in bad:
+    cut = short_of(rows, was) if not bad else None
+    if bad or cut:
+        for b in bad or [cut]:
             print(f"doesn't hold: {b}")
         return rows, None, ESCALATE
+    if seen is not None:
+        keep_seen(seen, o["--registrar"], rows, was)
     return rows, state, None
 
 

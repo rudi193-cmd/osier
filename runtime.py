@@ -697,8 +697,10 @@ def do_receive(o: dict) -> int:
     if got.returncode == REFUSED:
         return REFUSED
     # and whose each key is, by the registry the registrar signs
+    # held to the most of it this install has seen, so one cut short is caught
     who = run(HERE / "registry.py", "who", "--reg", inst["registry"],
-              "--registrar", inst["registrar"], "--package", pkg)  # fmt: skip
+              "--registrar", inst["registrar"], "--package", pkg,
+              "--seen", beside(box) / "registry-seen.json")  # fmt: skip
     print("who signed it, by the registry:")
     for line in (who.stdout + who.stderr).strip().splitlines():
         print(f"  {line}")
@@ -1300,32 +1302,27 @@ def provider_root() -> Path:
     return Path(os.environ.get("PROVIDER", HERE.parent / "Model-Context-Provider"))
 
 
-def provider_problem(root: Path) -> str | None:
-    """Why the provider at ROOT isn't the pinned one, or None: its git must
-    have the pinned commit, and its tracked files be that commit's."""
+def provider_at_pin(root: Path) -> tuple[Path | None, str | None]:
+    """(the provider at its pin, why not): a copy of the pinned commit, made
+    once from the provider's git at ROOT and kept in it, as Willow's is, so
+    the checkout itself may be on any branch."""
     try:
         commit = json.loads(PROVIDER_PIN.read_text(encoding="utf-8"))["commit"]
     except (OSError, ValueError, KeyError):
-        return f"no provider pin at {PROVIDER_PIN}"
+        return None, f"no provider pin at {PROVIDER_PIN}"
     if not (root / "runtime.py").is_file():
-        return f"{root} isn't Model-Context-Provider: set PROVIDER to its git"
-    for args in (
-        ["cat-file", "-e", f"{commit}^{{commit}}"],
-        ["diff", "--quiet", commit, "--"],
-    ):
-        got = subprocess.run(["git", "-C", str(root), *args], capture_output=True,
-                             text=True, check=False)  # fmt: skip
-        if got.returncode != 0:
-            return f"{root} isn't the provider at its pin, {commit[:12]}"
-    return None
+        return None, f"{root} isn't Model-Context-Provider: set PROVIDER to its git"
+    at = willow_pin.pinned_copy(root, commit)
+    if at is None or not (at / "set_up.py").is_file():
+        return None, f"{root} has no provider at its pin, {commit[:12]}: fetch it there"
+    return at, None
 
 
 def do_provider(box: Path) -> int:
     held, why = checked(box)
     if why:
         return refuse(why)
-    root = provider_root()
-    why = provider_problem(root)
+    root, why = provider_at_pin(provider_root())
     if why:
         return refuse(why)
     env = {**os.environ, "WILLOW": str(willow_pin.source())}

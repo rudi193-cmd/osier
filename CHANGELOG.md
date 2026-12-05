@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **`provider` works beside a Provider on any branch** (2026-12-05): it
+  ran only while the Model-Context-Provider checkout sat exactly at the
+  pinned commit, so beside one on main it refused. It now runs a copy of
+  the pinned commit made from the Provider's git and kept in it, the way
+  both repositories run Willow, and the pin moves to the Provider's main
+  (`28c9e12`, its workspace). A test now shows it working on an install,
+  and CI checks the Provider out beside Willow.
+- **A registry cut short is caught** (2026-12-05): `registry.py check`,
+  `list` and `who` take `--seen FILE`, where a reader keeps how many rows
+  of the registrar's registry they have held and the hash of the last. A
+  registry with fewer rows than that, which could hide a revoke, or whose
+  row there isn't the one seen, doesn't hold (42). `runtime.py receive`
+  keeps it beside the install, so a colleague's revoke an install once saw
+  can't be cut back off.
 - **`read` on Willow's indexed-bite** (2026-12-02): main's `ask` moved to
   the kept index through Willow's own `indexed-bite`; `read` (what bench.py
   times and `interview` finds near passages by) now goes the same way, and

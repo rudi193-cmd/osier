@@ -9,11 +9,14 @@ here. Each is a question for the owner before it is built.
   often a key's packages held on your own chain. Whether the registry's
   answer belongs in `receive` (a Willow add-on that uses `share`) or stays
   a product of its own is a decision, not a build.
-- **A registry cut short hides a revoke.** Each row is signed and chained,
-  so an edited or dropped row fails `check`; rows cut off the end don't,
-  exactly as with a box's record (Willow's LIMITS.md, and `tip-pin`). A
-  reader should keep the highest row count they have seen, or the registrar
-  should publish the tip somewhere else.
+- **A registry cut short, to a reader who never saw it whole.** Each row
+  is signed and chained, so an edited or dropped row fails `check`; rows
+  cut off the end don't, exactly as with a box's record (Willow's
+  LIMITS.md, and `tip-pin`). Since 2026-12-05 a reader keeps what they
+  have seen (`--seen`, and `receive` keeps it beside the install), so a
+  registry shorter than that, or gone another way, doesn't hold. A reader
+  who never held the longer one still can't tell: for that the registrar
+  publishes the tip somewhere else, which isn't built.
 - **How a reader gets the registry and the registrar's key** is not said.
   The registrar's key is the one trust: met once, out of band.
 - **The registrar's own key can't be rotated.** A new registrar today means
@@ -33,8 +36,9 @@ here. Each is a question for the owner before it is built.
 
 ## The add-on list
 
-- **`runtime.py bring` runs from it** (2026-12-01), in place of a table like
-  Model-Context-Provider's `BRING_IN`. A box `start` made always has a pile
+- **`runtime.py bring` runs from it** (2026-12-01), in place of a table;
+  Model-Context-Provider now reads its readers from their cards the same
+  way (2026-12-05), and shows `lacks` as `ask` does here. A box `start` made always has a pile
   to mirror into; one laid elsewhere with only `--from` is refused. A
   reader's own extra options (sms's `me` and `tz`) aren't passed yet.
 - **`start` refuses `--from`** (2026-12-02). On a box laid from several
@@ -46,7 +50,8 @@ here. Each is a question for the owner before it is built.
   `received` row; whose the key was, by the registry, is printed only.
 - **The registry's own homecoming.** The registrar's updates reach each
   install however they are carried, and are checked here (signed and
-  chained); a copy cut short at its end still hides a revoke.
+  chained); a copy cut short below what this install has seen is caught,
+  one cut short before it saw the rest is not.
 - **`start` makes no tip-pin.** It says to, but where a record's end is
   written, out of this machine's willow's reach, is the site's to choose.
 - **Handing an install out.** `start` runs on the person's machine with the
