@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Born 110 years back has died** (2026-12-05): a keeper's sealed
+  listing (consent-register's `known`) may give the year its person was
+  born; past 110 years, a narrator's story naming them comes in at `bring`
+  and `refresh` with no death record. Willow's pin moves to a commit with
+  it.
 - **A quoted nickname holds a story** (2026-12-05): Willow's people
   add-on now seats a name written with a nickname in quotes beside it, and
   the nickname, so a narrator's story naming Rowan "Bird" Hart, or Bird
