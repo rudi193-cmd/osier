@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **A withdrawal where the words were kept reaches the box** (2026-12-06):
+  a folder of narrators' words may carry `.standing.json`, the files its
+  own keeper still lets leave it; `bring --as narrators` and `refresh`
+  read only those, before any reader runs. An Intake Desk writes it at
+  every export and every refusal, so a narrator who revokes at the desk
+  is gone from the box at the next refresh, though their grant in
+  consent-register still stands and nobody has sealed anything: narrowing
+  waits on no seal. A list that can't be read lets nothing of its folder
+  in.
 - **A box holds the key and folders it was made with** (2026-12-06):
   Willow's pin moves to a commit where a box's record pins the id of its
   key and the folders it reads (Willow #436), so a settings file pointed
