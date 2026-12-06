@@ -8,6 +8,10 @@
   them, and `transcripts`, which transcribes a recording on the machine
   with a model folder already there, a track a speaker when each had a
   mic. A house may put either in its base.
+- **A narrator's corrections** (2026-12-06): Willow's pin moves to a
+  commit with `narrator-review`: a narrator's corrections to their own
+  transcript, one line's words each, made only once they seal them, in a
+  mirror of its own; the original transcript is never written.
 - **More kinds of transcript** (2026-12-06): Willow's pin moves to a
   commit where `turns` reads a press conference's and a hearing's labels
   ending in a full stop, a court reporter's transcript (cover, line
