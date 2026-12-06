@@ -8,6 +8,12 @@
   them, and `transcripts`, which transcribes a recording on the machine
   with a model folder already there, a track a speaker when each had a
   mic. A house may put either in its base.
+- **Interviews read whole** (2026-12-06): Willow's pin moves to a commit
+  where `turns` reads an archive's typed transcript (title block, page
+  numbers and running heads passed over, a long answer cut at its
+  sentences so it is read to its end) and `transcripts` hears a quiet
+  narrator on a one-track recording, a line a sentence; both tested on
+  public oral histories.
 - **Names that may be one person** (2026-12-06): Willow's pin moves to a
   commit with its `fuzzy-people` add-on, which a house may put in its base,
   and with `interview-prep` asking a narrator about such names.
