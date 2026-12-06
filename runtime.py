@@ -406,6 +406,32 @@ def read_places(cfg: dict) -> list[Path]:
     return out
 
 
+def in_reach(box: Path, reads: list[Path] | None = None) -> str:
+    """ "" when the box and its runtime folder (BOX.runtime) are clear of every
+    folder the box reads, else why not. READS is those folders; by default
+    the box's own kernel.json's pile and sources (read for those paths only,
+    never the key it names). The kernel serves every file under such a folder
+    as the person's own passage, so the index and a reader's output kept in
+    BOX.runtime would be read back into themselves. A hidden folder (a name
+    beginning with a dot) is skipped by the kernel's walk, so a box under
+    ~/notes/.willow/box is fine."""
+    if reads is None:
+        cfg = config(box)
+        reads = read_places(cfg) if cfg else []
+    mine = {"the box": box.resolve(),
+            "its runtime folder": box.parent.resolve() / (box.name + ".runtime")}  # fmt: skip
+    for folder in reads:
+        for what, at in mine.items():
+            if inside(at, folder) and not any(
+                part.startswith(".") for part in at.relative_to(folder).parts
+            ):
+                return (f"{what} ({at}) is inside {folder}, a folder this box reads, "
+                        "so what is kept there would be read back as the person's "
+                        "own files; lay the box beside that folder, not in it "
+                        "(or under a hidden folder, one whose name begins with a dot)")  # fmt: skip
+    return ""
+
+
 def brought(box: Path) -> list[dict]:
     f = beside(box) / "brought-in.json"
     try:
@@ -1690,6 +1716,16 @@ def main(argv: list[str]) -> int:
             f"Willow isn't the pinned one ({off[0]}); python willow_pin.py check"
         )
     verb, rest = argv[0], argv[1:]
+    if (
+        "--box" in rest[:-1]
+    ):  # every verb names its box; none runs from one in its files
+        box = Path(rest[rest.index("--box") + 1])
+        reads = None
+        if verb == "start" and "--pile" in rest[:-1]:
+            reads = [Path(rest[rest.index("--pile") + 1]).resolve()]
+        stuck = in_reach(box, reads)
+        if stuck:
+            return refuse(stuck)
     if verb == "backup":
         if len(rest) != 4 or rest[0] != "--box" or rest[2] != "--to":
             return refuse("usage: runtime.py backup --box BOX --to FOLDER")
