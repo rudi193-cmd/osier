@@ -468,6 +468,10 @@ def do_policy(o: dict) -> int:
         if why:
             return refuse(why)
         models[m.pop("sha256")] = m
+    org, why = registry.spelling(None, o["--org"], "organisation")
+    if why:
+        return refuse(why)
+    o = {**o, "--org": org}
     pol = {"policy": 1, "org": o["--org"], "willow": commit(),
            "required": {n: pin(cards, n) for n in req},
            "allowed": {n: pin(cards, n) for n in allow}, "models": models,
