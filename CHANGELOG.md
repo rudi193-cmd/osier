@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **No file names on the record** (2026-12-06): Willow's pin moves to a
+  commit where a bite's row keeps the place it served from marked under a
+  secret the box keeps, never the file's name, which can name a narrator
+  (Willow #424). A box made before gets its secret at its next bite;
+  add-ons name a place again while the file is there, and say so when it
+  isn't.
 - **An interview recorded, then read in** (2026-12-06): Willow's pin
   moves to a commit with `turns`, which reads a transcript's speaker
   turns and keeps the narrator's words apart from the questions put to
