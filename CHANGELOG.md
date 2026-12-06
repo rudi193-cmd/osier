@@ -2,6 +2,67 @@
 
 ## Unreleased
 
+- **A withdrawal where the words were kept reaches the box** (2026-12-06):
+  a folder of narrators' words may carry `.standing.json`, the files its
+  own keeper still lets leave it; `bring --as narrators` and `refresh`
+  read only those, before any reader runs. An Intake Desk writes it at
+  every export and every refusal, so a narrator who revokes at the desk
+  is gone from the box at the next refresh, though their grant in
+  consent-register still stands and nobody has sealed anything: narrowing
+  waits on no seal. A list that can't be read lets nothing of its folder
+  in.
+- **A box holds the key and folders it was made with** (2026-12-06):
+  Willow's pin moves to a commit where a box's record pins the id of its
+  key and the folders it reads (Willow #436), so a settings file pointed
+  at another key, another public key or other folders is refused, and
+  `verify` says so; a box made before is pinned at its first use, and
+  folders moved on purpose are the person's `kernel.py move`.
+- **No file names on the record** (2026-12-06): Willow's pin moves to a
+  commit where a bite's row keeps the place it served from marked under a
+  secret the box keeps, never the file's name, which can name a narrator
+  (Willow #424). A box made before gets its secret at its next bite;
+  add-ons name a place again while the file is there, and say so when it
+  isn't.
+- **An interview recorded, then read in** (2026-12-06): Willow's pin
+  moves to a commit with `turns`, which reads a transcript's speaker
+  turns and keeps the narrator's words apart from the questions put to
+  them, and `transcripts`, which transcribes a recording on the machine
+  with a model folder already there, a track a speaker when each had a
+  mic. A house may put either in its base.
+- **Turns that fit** (2026-12-06): Willow's pin moves to a commit where
+  `turns` writes a mirror the kernel reads whole, a long line wrapped and a
+  big file in parts, as every reader does once Willow #432 lands; and a
+  mirror that can't be written (a full disk) is refused and said, never a
+  skip (Willow #434).
+- **Forgetting, and a minor's grant** (2026-12-06): Willow's pin moves to
+  a commit where `narrator-review` salts each correction and asks about it
+  by its file, never its words, with `forget --file` listing what to
+  delete; and consent-register's `grant --given-by --of-age DATE` is a
+  parent's or guardian's grant that ends the day the child comes of age.
+- **A narrator's corrections** (2026-12-06): Willow's pin moves to a
+  commit with `narrator-review`: a narrator's corrections to their own
+  transcript, one line's words each, made only once they seal them, in a
+  mirror of its own; the original transcript is never written.
+- **More kinds of transcript** (2026-12-06): Willow's pin moves to a
+  commit where `turns` reads a press conference's and a hearing's labels
+  ending in a full stop, a court reporter's transcript (cover, line
+  numbers and index passed over) and an OCR'd typescript, and
+  `transcripts` takes one tape saved as lossy stereo for one track, not
+  two speakers.
+- **Interviews read whole** (2026-12-06): Willow's pin moves to a commit
+  where `turns` reads an archive's typed transcript (title block, page
+  numbers and running heads passed over, a long answer cut at its
+  sentences so it is read to its end) and `transcripts` hears a quiet
+  narrator on a one-track recording, a line a sentence; both tested on
+  public oral histories.
+- **Names that may be one person** (2026-12-06): Willow's pin moves to a
+  commit with its `fuzzy-people` add-on, which a house may put in its base,
+  and with `interview-prep` asking a narrator about such names.
+- **An interview takes the questions its person sealed** (2026-12-06):
+  with Willow's `interview-prep` in the base, `interview ask --questions`
+  given the list sealed in the box adds its new questions to the end of
+  the narrator's list, each once, and says how many; a list not sealed,
+  or changed since its seal, is refused as before.
 - **Born 110 years back, or died, by the listing** (2026-12-05): a
   keeper's sealed listing (consent-register's `known`) may give the year
   its person was born or died; listed as died, or born 110 or more years

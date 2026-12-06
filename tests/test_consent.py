@@ -259,3 +259,65 @@ def test_the_interview_holds_to_their_grant_and_shows_no_kept_word(told):
     assert runtime.kept_out(shown, kept, "assistants") == shown[::2]
     assert runtime.kept_out(shown, kept, "cloud") == shown[2:]
     assert runtime.kept_out(shown, None, "assistants") == shown[2:]
+
+
+#: what a box holds of ada's first.md, as the notes reader mirrors it
+FIRST = ["ada/first.md.txt"]
+
+
+def standing_list(t, who: str, *files: str) -> None:
+    (t["tmp"] / "stories" / who / ".standing.json").write_text(
+        json.dumps({"files": list(files)})
+    )
+
+
+def test_a_withdrawal_where_the_words_were_kept_reaches_the_box_with_no_seal(told):
+    """An Intake Desk keeps its narrators' grants in its own consent chain and
+    writes which of its files still stand beside its export, at every export
+    and every refusal. A narrator withdrawn there is gone at the next refresh,
+    though their grant here still stands: narrowing waits on no seal."""
+    (told["tmp"] / "stories" / "ada" / "second.md").write_text(
+        "# Ogden\n\nWe reached Ogden by dusk, Ada said.\n"
+    )
+    standing_list(told, "ada", "first.md", "second.md")
+    bring(told, "notes", "narrators", "stories/ada")
+    grant(told, "ada", "named")
+    got = refresh(told)
+    assert got.returncode == 0 and "2 files in" in got.stdout, got.stdout
+    assert any("Ogden" in s for s in served(told, "reached Ogden by dusk"))
+    standing_list(told, "ada", "first.md")
+    got = refresh(told)
+    assert got.returncode == 0, got.stderr
+    assert "left out  1 file the folder's own standing list" in got.stdout
+    assert in_box(told) == FIRST
+    assert not any("Ogden" in s for s in served(told, "reached Ogden by dusk"))
+    assert any("Moab" in s for s in served(told, "rode to Moab in the rain"))
+    standing_list(told, "ada")
+    assert refresh(told).returncode == 0
+    assert in_box(told) == []
+    assert not (Path(f"{told['box']}.runtime") / "narrators-standing").exists()
+
+
+def test_a_standing_list_lets_nothing_unlisted_in_and_is_not_brought_itself(told):
+    standing_list(told, "ada", "first.md", "../ben/first.md", "/etc/passwd")
+    (told["tmp"] / "stories" / "ada" / "draft.md").write_text("# Draft\n\nNot yet.\n")
+    (told["tmp"] / "stories" / "ada" / ".hidden.md").write_text("# Hidden\n")
+    grant(told, "ada", "named")
+    got = bring(told, "notes", "narrators", "stories/ada")
+    assert got.returncode == 0, got.stdout + got.stderr
+    assert "left out  1 file" in got.stdout
+    assert in_box(told) == FIRST
+
+
+def test_a_standing_list_that_cant_be_read_lets_nothing_in(told):
+    standing_list(told, "ada", "first.md")
+    bring(told, "notes", "narrators", "stories/ada")
+    grant(told, "ada", "named")
+    assert refresh(told).returncode == 0 and in_box(told)
+    (told["tmp"] / "stories" / "ada" / ".standing.json").write_text("{not json")
+    got = refresh(told)
+    assert got.returncode == 2
+    assert "can't be read, so nothing of ada is let in" in got.stderr
+    assert "nothing of the narrators is served" in got.stderr
+    assert in_box(told) == []
+    assert not any("Moab" in s for s in served(told, "rode to Moab in the rain"))
