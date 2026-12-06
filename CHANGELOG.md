@@ -8,6 +8,12 @@
   them, and `transcripts`, which transcribes a recording on the machine
   with a model folder already there, a track a speaker when each had a
   mic. A house may put either in its base.
+- **More kinds of transcript** (2026-12-06): Willow's pin moves to a
+  commit where `turns` reads a press conference's and a hearing's labels
+  ending in a full stop, a court reporter's transcript (cover, line
+  numbers and index passed over) and an OCR'd typescript, and
+  `transcripts` takes one tape saved as lossy stereo for one track, not
+  two speakers.
 - **Interviews read whole** (2026-12-06): Willow's pin moves to a commit
   where `turns` reads an archive's typed transcript (title block, page
   numbers and running heads passed over, a long answer cut at its
