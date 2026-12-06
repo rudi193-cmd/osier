@@ -1303,16 +1303,79 @@ def memoir_of(held: dict):
     return load(held["memoir"].folder / "memoir.py", "willow_memoir")
 
 
-def their_list(folder: Path, given: str | None, house: Path | None) -> tuple[Path | None, str]:  # fmt: skip
+def sealed_list(box: Path, held: dict, given: str) -> str | None:
+    """The text of `given` when it is the question list interview-prep holds
+    sealed last for its narrator in this box, byte for byte; else None."""
+    if "interview-prep" not in held:
+        return None
+    at = Path(given).resolve()
+    root = (box / "written" / "interview-prep").resolve()
+    if at.name != LIST or at.parent.parent != root:
+        return None
+    import kernel
+
+    prep = load(held["interview-prep"].folder / "interview_prep.py", "willow_prep")
+    rows, breaks = kernel.read(box / "record.jsonl")
+    ok = None if breaks else prep.approved(box, rows, at.parent.name)
+    try:
+        text = at.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    return text if ok is not None and ok["text"] == text else None
+
+
+def added(mine: str, new: str) -> list[str]:
+    """The lines of `new` to add to the list `mine`: each question it doesn't
+    ask yet, with the `then:` lines that follow it; never a pace, a note, or
+    a question asked already."""
+
+    def asks(text: str) -> set[str]:
+        out = set()
+        for ln in text.splitlines():
+            s = ln.strip()
+            if s and not s.startswith("#") and not s.lower().startswith("every:"):
+                out.add(s[5:].strip() if s.lower().startswith("then:") else s)
+        return out
+
+    have, out, keep = asks(mine), [], False
+    for ln in new.splitlines():
+        s = ln.strip()
+        if not s or s.startswith("#") or s.lower().startswith("every:"):
+            continue
+        follows = s.lower().startswith("then:")
+        q = s[5:].strip() if follows else s
+        if not follows:
+            keep = q not in have
+        if keep and q not in have:
+            out.append(s)
+            have.add(q)
+    return out
+
+
+def their_list(
+    folder: Path, given: str | None, house: Path | None, box: Path | None = None,
+    held: dict | None = None,
+) -> tuple[Path | None, str]:  # fmt: skip
     """The narrator's questions, in their folder: copied the first time from
-    --questions or the policy's own; never written over by another list."""
+    --questions or the policy's own; never written over by another list. A
+    list the person sealed with interview-prep in this box is added to it
+    instead: its questions not asked yet, at the end, and nothing else."""
     mine = folder / LIST
     if mine.is_file():
         if given and Path(given).resolve() != mine.resolve():
-            return (
-                None,
-                f"{mine} is this narrator's list already; it is never written over",
-            )
+            text = sealed_list(box, held, given) if box and held else None
+            if text is None:
+                return (
+                    None,
+                    f"{mine} is this narrator's list already; it is never written over",
+                )
+            now = mine.read_text(encoding="utf-8")
+            new = added(now, text)
+            if new:
+                head = f"# added from the list sealed in {Path(given).parent.name}"
+                mine.write_text(now.rstrip("\n") + "\n\n" + head + "\n"
+                                + "\n".join(new) + "\n", encoding="utf-8")  # fmt: skip
+            print(f"(their questions: {len(new)} added from the sealed list)")
         return mine, ""
     src = Path(given) if given else house
     if src is None:
@@ -1530,8 +1593,9 @@ def do_interview(act: str, o: dict) -> int:
         return refuse(f"{folder} is not a folder")
     house = policy_of(box).get("house", {})
     mine, why = their_list(
-        folder, o.get("--questions"), house_file(box, policy_of(box), "questions")
-    )
+        folder, o.get("--questions"), house_file(box, policy_of(box), "questions"),
+        box, held,
+    )  # fmt: skip
     if why:
         return refuse(why)
     script = held["memoir"].folder / "memoir.py"

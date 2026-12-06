@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **An interview takes the questions its person sealed** (2026-12-06):
+  with Willow's `interview-prep` in the base, `interview ask --questions`
+  given the list sealed in the box adds its new questions to the end of
+  the narrator's list, each once, and says how many; a list not sealed,
+  or changed since its seal, is refused as before.
 - **Born 110 years back, or died, by the listing** (2026-12-05): a
   keeper's sealed listing (consent-register's `known`) may give the year
   its person was born or died; listed as died, or born 110 or more years

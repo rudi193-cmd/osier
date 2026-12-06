@@ -447,3 +447,62 @@ def test_nothing_is_asked_of_a_box_start_didnt_make(tmp_path):
                  "--to", tmp_path], ["provider", "--box", tmp_path]):  # fmt: skip
         got = rt(*verb)
         assert got.returncode == 2 and "isn't an install" in got.stderr, verb
+
+
+def test_a_sealed_list_adds_its_new_questions_and_nothing_else(tmp_path):
+    from conftest import SHARE, make_archive
+
+    key = run(SHARE, "id", "--to", tmp_path / "keeper").stdout.split()[0]
+    base = make_house(tmp_path / "house")
+    doc = json.loads(base.read_text())
+    doc["base"]["interview-prep"] = (
+        "Questions from what the walker drops in, sealed by them."
+    )
+    base.write_text(json.dumps(doc))
+    assert policy(tmp_path, base).returncode == 0
+    drop = tmp_path / "dropped"
+    drop.mkdir()
+    (drop / "letter.md").write_text(
+        "We lived in Coldbrook, NE that winter.\nNell said the ferry was late again.\n"
+    )
+    (drop / "ferry.jpg").write_bytes(b"\xff\xd8\xff\xe0\x00\x10JFIF\x00")
+    box = tmp_path / "boxes" / "sam"
+    box.parent.mkdir()
+    got = rt("start", "--box", box, "--key", tmp_path / "sam.key", "--policy",
+             tmp_path / "p.json", "--registrar", key, "--archive",
+             make_archive(tmp_path / "club"), "--from", f"dropped={drop}")  # fmt: skip
+    assert got.returncode == 0, got.stderr
+    sam = {"box": box}
+    story = tmp_path / "story"
+    story.mkdir()
+    iv(sam, "ask", story)  # the house's own list, the first time
+    house_list = (story / "questions.txt").read_text()
+
+    got = rt("run", "--box", box, "interview-prep", "propose", "--narrator", "Sam")
+    assert got.returncode == 42, got.stderr
+    subj = next(w for w in got.stdout.split() if w.startswith("proposal:"))
+    written = box / "written" / "interview-prep" / "sam" / "questions.txt"
+    stray = tmp_path / "stray.txt"
+    stray.write_text("Who drove the van?\n")
+    for unsealed in (written, stray):  # waiting on the seal, or never offered
+        got = iv(sam, "ask", story, "--questions", unsealed)
+        assert got.returncode == 2 and "never written over" in got.stderr, unsealed
+    assert run(KERNEL, "seal", "--box", box, subj).returncode == 0
+
+    got = iv(sam, "ask", story, "--questions", written)
+    assert got.returncode == 42, got.stdout + got.stderr
+    assert "3 added from the sealed list" in got.stdout
+    now = (story / "questions.txt").read_text()
+    assert now.startswith(house_list.rstrip("\n")), "the house's list stays as it was"
+    tail = now.split("# added from the list sealed in sam\n")[1].splitlines()
+    assert tail == [
+        "Tell me about this photo, dropped/ferry.jpg: who is in it, where, and when?",
+        "What do you remember of Coldbrook?",
+        "What can you tell me about Nell?",
+    ], tail
+    assert now.count("every:") == 0, "the person's own pace stays theirs"
+    got = iv(sam, "ask", story, "--questions", written)
+    assert "0 added" in got.stdout and (story / "questions.txt").read_text() == now
+    written.write_text(written.read_text() + "Who paid for the ferry?\n")
+    got = iv(sam, "ask", story, "--questions", written)
+    assert got.returncode == 2 and "never written over" in got.stderr

@@ -155,6 +155,12 @@ is made in 0.12 s.
   grants hold too: what they keep from the cloud or from every model is
   the stricter word, and the archive passages a follow-up is shown leave
   out every file kept from that model.
+  Where the base has Willow's `interview-prep`, a list the person sealed
+  from what they dropped in (`interview ask --questions
+  BOX/written/interview-prep/<narrator>/questions.txt`) adds its new
+  questions at the end of the narrator's list, once each; a list not
+  sealed, or changed since, is refused, and nothing already there is
+  written over.
 - A narrator's answers come into the box only by their grant: `bring
   --as narrators` reads their folder beside the box, and only what a
   standing grant in Willow's `consent-register` lets out goes where the
