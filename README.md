@@ -34,6 +34,11 @@ signed so a reader can check it without trusting the file:
 - a name never moves to another key without `--replace`, and a key is only
   ever one person's (willow-gate's rule: a quiet swap is how an attacker
   installs their own key);
+- a name is tidied and must be seen: empty, invisible-character and
+  mixed-script names are refused, and so is one that only *reads the same*
+  as a name already held, revoked or not ("ana", "Ana ", a Cyrillic "А"),
+  so a look-alike can't take a key's place; registries written before still
+  check, with a `note:` for each such row;
 - `revoke` ends a key, with the reason, for someone who left;
 - a reader holds the whole file to the registrar's key, met once, and
   keeps how much of it they have seen, so a copy cut short to hide a
