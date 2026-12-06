@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A box holds the key and folders it was made with** (2026-12-06):
+  Willow's pin moves to a commit where a box's record pins the id of its
+  key and the folders it reads (Willow #436), so a settings file pointed
+  at another key, another public key or other folders is refused, and
+  `verify` says so; a box made before is pinned at its first use, and
+  folders moved on purpose are the person's `kernel.py move`.
 - **No file names on the record** (2026-12-06): Willow's pin moves to a
   commit where a bite's row keeps the place it served from marked under a
   secret the box keeps, never the file's name, which can name a narrator
