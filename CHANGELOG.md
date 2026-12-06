@@ -8,6 +8,11 @@
   them, and `transcripts`, which transcribes a recording on the machine
   with a model folder already there, a track a speaker when each had a
   mic. A house may put either in its base.
+- **Forgetting, and a minor's grant** (2026-12-06): Willow's pin moves to
+  a commit where `narrator-review` salts each correction and asks about it
+  by its file, never its words, with `forget --file` listing what to
+  delete; and consent-register's `grant --given-by --of-age DATE` is a
+  parent's or guardian's grant that ends the day the child comes of age.
 - **A narrator's corrections** (2026-12-06): Willow's pin moves to a
   commit with `narrator-review`: a narrator's corrections to their own
   transcript, one line's words each, made only once they seal them, in a
