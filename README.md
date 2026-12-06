@@ -149,7 +149,12 @@ is made in 0.12 s.
 - `interview` is Willow's `memoir` with the house's voice asking: one
   narrator, their own folder, a question at a time from the house's list,
   and one follow-up drafted to what they said, which goes in their list
-  only by their own `keep`.
+  only by their own `keep`. No model drafts it until the narrator has said
+  which may (`interview models --may none|local|any`, kept in their
+  folder): with no say, none does, and `memoir`'s own list goes on. Their
+  grants hold too: what they keep from the cloud or from every model is
+  the stricter word, and the archive passages a follow-up is shown leave
+  out every file kept from that model.
 - A narrator's answers come into the box only by their grant: `bring
   --as narrators` reads their folder beside the box, and only what a
   standing grant in Willow's `consent-register` lets out goes where the
@@ -160,6 +165,13 @@ is made in 0.12 s.
   its teller, and each person it names holds it back until they have had
   their say: their own grant (`grant --as subject`), their sealed death,
   or the keeper's sealed word that it isn't about them (`not-about`).
+  The keeper may list who the stories may be about, with every other name
+  each goes by (`known`), so "Bud" or "my brother" holds a story too.
+  A grant may keep its words from machines (`--not-to cloud`, or
+  `assistants` for every model): the runtime keeps which files beside the
+  box (`held-from.json`, made again at every bring and refresh), `suggest`
+  asks no model that would be given them and says why, and the Model
+  Context Provider reads the same list.
   `refresh` lets them in again by the grants as they stand, so a
   withdrawal reaches the box.
 - `backup` is Willow's backup of the box with what the runtime keeps

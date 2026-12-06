@@ -18,6 +18,7 @@
                               [--policy FILE --registrar KEY] [--weights FILE]
                               [--local URL] [--cloud URL --model NAME] [--voice FILE]
     python runtime.py interview skip   --box BOX --to FOLDER
+    python runtime.py interview models --box BOX --to FOLDER --may none|local|any
     python runtime.py interview keep   --box BOX --to FOLDER [--text WORDS]
     python runtime.py interview drop   --box BOX --to FOLDER
     python runtime.py refresh --box BOX
@@ -457,6 +458,16 @@ def let_in(box: Path, held: dict, stage: Path, mirror: Path):
     verdict, why = cr.lets_out(box, list(files), pile=passages)
     if why:
         return why
+    keep = [r for r in files if verdict[r] is None]
+    reach: dict[str, str] = {}
+    for to in ("cloud", "assistants"):  # the stronger last, so it stands
+        kept, why = cr.lets_out(box, keep, pile=passages, to=to)
+        if why:
+            return why
+        reach.update({r: to for r, w in kept.items() if w})
+    # kept beside the box before the files come in, so nothing asks a model
+    # with them before it knows which machines they are kept from
+    keep_held_from(box, at.as_posix(), reach)
     was = files_of(mirror) if mirror.is_dir() else {}
     shutil.rmtree(mirror, ignore_errors=True)
     mirror.mkdir(parents=True)
@@ -465,6 +476,69 @@ def let_in(box: Path, held: dict, stage: Path, mirror: Path):
             (pile / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(f, pile / rel)
     return {r: w for r, w in verdict.items() if w}, files_of(mirror) != was
+
+
+HELD_FROM = "held-from.json"
+
+
+def keep_held_from(box: Path, under: str, reach: dict[str, str]) -> None:
+    """Which narrators' files in the box a grant keeps from which machines
+    ({file: cloud|assistants}), kept beside the box for suggest and for the
+    Model Context Provider, which can't read a grant: the files UNDER a
+    mirror replaced by REACH, every other mirror's as it was."""
+    f = beside(box) / HELD_FROM
+    try:
+        was = json.loads(f.read_text(encoding="utf-8"))["files"]
+    except (OSError, ValueError, KeyError, TypeError):
+        was = {}
+    now = {r: w for r, w in was.items() if not r.startswith(under + "/")}
+    now.update(reach)
+    tmp = f.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"files": dict(sorted(now.items()))}, indent=1) + "\n")
+    tmp.replace(f)
+
+
+def held_from(box: Path) -> dict[str, str] | None:
+    """The files a grant keeps from a machine, as kept beside the box; None
+    when that can't be read, so every narrators' file counts as kept."""
+    f = beside(box) / HELD_FROM
+    if not f.exists():
+        return {}
+    try:
+        files = json.loads(f.read_text(encoding="utf-8"))["files"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    ok = isinstance(files, dict) and all(
+        v in ("cloud", "assistants") for v in files.values()
+    )
+    return files if ok else None
+
+
+def keeps_from(box: Path, question: str, to: str) -> str | None:
+    """Why a model at TO (cloud or assistants) isn't asked QUESTION: the box
+    serves it words a grant keeps from there; None when it may be. The box
+    is read only when a grant keeps anything from a machine."""
+    if held_from(box) == {}:
+        return None
+    doc = read(box, question)
+    if doc.get("state") == "refused":
+        return None  # the tier is refused the same way, on its own
+    paths = {str(s.get("where", "")).rsplit(":", 1)[0] for s in doc.get("served", [])}
+    kept = held_from(box)
+    for p in sorted(paths):
+        mirrored = "-" + NARRATORS + "/" in p and p.startswith("brought-in/")
+        if kept is None and mirrored:
+            return (
+                f"it would be given {p}, and what grants keep from models can't be read"
+            )
+        if kept and kept.get(p) in ("assistants", to):
+            what = (
+                "every model and assistant"
+                if kept[p] == "assistants"
+                else "a model off this machine"
+            )
+            return f"it would be given {p}, which a grant keeps from {what}"
+    return None
 
 
 def held_back(box: Path, back: dict, mirror: Path, pile: Path) -> None:
@@ -778,6 +852,8 @@ def refresh_narrators(box: Path, held: dict, row: dict) -> int:
     shutil.rmtree(stage.parent, ignore_errors=True)
     if isinstance(got, str):
         shutil.rmtree(mirror, ignore_errors=True)  # never served on a grant unread
+        keep_held_from(box, mirror.relative_to(Path(config(box)["pile"]).resolve())
+                       .as_posix(), {})  # fmt: skip
         return refuse(f"consent-register: {got}; nothing of the narrators is served")
     back, moved = got
     n = sum(1 for _ in mirror.rglob("*") if _.is_file())
@@ -1162,6 +1238,12 @@ def do_suggest(o: dict) -> int:
     cloud = o.get("--cloud")
     system = ["--system", voice] if voice else []
     q = o["question"]
+    # a grant may keep a narrator's words from every model, or from the
+    # cloud: a tier that would be given them isn't asked, and says why
+    mine = keeps_from(box, q, "assistants")
+    if mine:
+        print(f"## every model\nnot asked: {mine}")
+        return ESCALATE
     if weights is not None:
         script = held["in-process"].folder / "in_process.py"
         code = tier("in this process",
@@ -1180,6 +1262,10 @@ def do_suggest(o: dict) -> int:
     if not cloud:
         print("## the cloud\nnot asked: name it for this question with "
               "--cloud URL --model NAME")  # fmt: skip
+        return ESCALATE
+    off = keeps_from(box, q, "cloud")
+    if off:
+        print(f"## the cloud\nnot asked: {off}")
         return ESCALATE
     script = held["openai-compatible"].folder / "openai_compatible.py"
     return tier("the cloud", run(script, "ask", "--box", box, "--url", cloud,
@@ -1299,23 +1385,108 @@ def tiers(o: dict, held: dict, weights: Path | None):
                             "--model NAME (your words go with it)")  # fmt: skip
 
 
+MODELS = ".models.json"  # what the narrator said a model may do, in their folder
+MAY = {
+    "none": "no model drafts a follow-up to what they say",
+    "local": "a model on this machine may draft a follow-up; none off it",
+    "any": "a model on this machine or one named in the cloud may draft a follow-up",
+}
+
+
+def say_models(folder: Path, may: str) -> int:
+    """The narrator's own say, kept in their folder, whether a model may
+    hear their answers to draft a follow-up: none, local or any."""
+    if may not in MAY:
+        return refuse("--may is none, local or any")
+    (folder / MODELS).write_text(json.dumps(
+        {"may": may, "said": time.strftime("%Y-%m-%d")}) + "\n", encoding="utf-8")  # fmt: skip
+    print(f"kept: {MAY[may]}")
+    return ALIVE
+
+
+def models_may(box: Path, folder: Path) -> tuple[str, str]:
+    """How far a model may hear this narrator: (none|local|any, why it
+    stops there). Their own say in their folder, held to the stricter of it
+    and any grant over what was brought in from it (held-from.json); no say
+    is none."""
+    try:
+        said = json.loads((folder / MODELS).read_text(encoding="utf-8"))["may"]
+    except (OSError, ValueError, KeyError, TypeError):
+        said = None
+    if said not in MAY:
+        return "none", (
+            "they haven't said whether a model may hear their answers: "
+            f"runtime.py interview models --box {shlex.quote(str(box))} "
+            f"--to {shlex.quote(str(folder))} --may none|local|any"
+        )
+    kept, under = held_from(box), mirrors_of(box, folder)
+    if kept is None and under:
+        return "none", "what their grant keeps from models can't be read"
+    reach = {w for r, w in (kept or {}).items() if any(r.startswith(u) for u in under)}
+    if "assistants" in reach:
+        return "none", "their grant keeps their words from every model and assistant"
+    if said == "any" and "cloud" in reach:
+        return "local", "their grant keeps their words from a model off this machine"
+    why = {"none": "they said no model may hear their answers",
+           "local": "they said no model off this machine may hear their answers",
+           "any": ""}[said]  # fmt: skip
+    return said, why
+
+
+def mirrors_of(box: Path, folder: Path) -> list[str]:
+    """Where in the box a narrators' bringing from FOLDER put it."""
+    return [
+        f"brought-in/{r.get('reader')}-{NARRATORS}/{folder.name}/"
+        for r in brought(box)
+        if r.get("as") == NARRATORS and str(folder) in r.get("from", [])
+    ]
+
+
+def kept_out(shown: list[dict], kept: dict | None, to: str) -> list[dict]:
+    """The passages a model at TO may be shown: none a grant keeps from it,
+    and no narrator's at all when what grants keep can't be read."""
+
+    def held(s: dict) -> bool:
+        p = str(s.get("where", "")).rsplit(":", 1)[0]
+        if kept is None:
+            return p.startswith("brought-in/") and f"-{NARRATORS}/" in p
+        return kept.get(p) in ("assistants", to)
+
+    return [s for s in shown if not held(s)]
+
+
 def follow_up(o: dict, box: Path, held: dict, voice, weights, asked: str,
               said: str, folder: Path, job: str) -> int:  # fmt: skip
     """One follow-up from the interviewer to what they said, kept in their
-    folder to wait on the person: never put in their list but by `keep`."""
+    folder to wait on the person: never put in their list but by `keep`. A
+    model is asked only as far as the narrator said one may be (`interview
+    models`), and their grant over what was brought in from their folder
+    allows; it is shown no passage a grant keeps from it."""
+    may, why = models_may(box, folder)
+    if may == "none":
+        print(f"## every model\nnot asked: {why}; memoir's own list goes on")
+        return ESCALATE
     shown = near(box, said)
-    lines = [f"[{n}] {s['where']}: {' '.join(s['text'].split())[:300]}"
-             for n, s in enumerate(shown, 1)]  # fmt: skip
+    kept = held_from(box)
     system = (Path(voice).read_text(encoding="utf-8") + "\n\n" if voice else "") + job
-    user = (f"They were asked: {asked}\nThey said: {said}\n\n"
-            + ("The archive holds, near what they said:\n" + "\n".join(lines)
-               if lines else "The archive holds nothing near what they said."))  # fmt: skip
-    chat = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     for name, ask in tiers(o, held, weights):
         print(f"## {name}")
         if isinstance(ask, str):
             print(ask)
             continue
+        to = "cloud" if name.startswith("the cloud") else "assistants"
+        if to == "cloud" and may != "any":
+            print(f"not asked: {why}")
+            continue
+        lines = [f"[{n}] {s['where']}: {' '.join(s['text'].split())[:300]}"
+                 for n, s in enumerate(kept_out(shown, kept, to), 1)]  # fmt: skip
+        user = (f"They were asked: {asked}\nThey said: {said}\n\n"
+                + ("The archive holds, near what they said:\n" + "\n".join(lines)
+                   if lines else "The archive holds nothing near what they said."))  # fmt: skip
+        chat = [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ]
         try:
             reply = ask(chat)
         except (OSError, ValueError, KeyError, IndexError, TypeError) as e:
@@ -1370,6 +1541,8 @@ def do_interview(act: str, o: dict) -> int:
         return tier("memoir", run(script, "ask", *talk, "--box", box, *every))
     if act == "skip":
         return tier("memoir", run(script, "skip", *talk))
+    if act == "models":
+        return say_models(folder, o["--may"])
     memoir = memoir_of(held)
     qs, why = memoir.questions(mine.read_text(encoding="utf-8"))
     if why:
@@ -1555,7 +1728,7 @@ def main(argv: list[str]) -> int:
         acts = {"ask": {"--questions", "--every"}, "skip": {"--questions"},
                 "answer": {"--text", "--questions", "--policy", "--registrar",
                            "--weights", "--local", "--cloud", "--model", "--voice"},
-                "keep": {"--text"}, "drop": set()}  # fmt: skip
+                "keep": {"--text"}, "drop": set(), "models": {"--may"}}  # fmt: skip
         act = rest[0] if rest else ""
         if act not in acts:
             return refuse(f"usage: runtime.py interview {'|'.join(acts)} --box BOX "
@@ -1567,7 +1740,9 @@ def main(argv: list[str]) -> int:
             if i + 1 >= len(rest):
                 return refuse(f"{rest[i]} needs a value")
             o[rest[i]], i = rest[i + 1], i + 2
-        need = {"--box", "--to"} | ({"--text"} if act == "answer" else set())
+        need = {"--box", "--to"} | {"answer": {"--text"}, "models": {"--may"}}.get(
+            act, set()
+        )
         missing = sorted(need - set(o))
         if missing:
             return refuse(f"interview {act} needs {missing[0]}")

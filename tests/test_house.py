@@ -308,6 +308,8 @@ def test_the_voice_asks_a_follow_up_kept_only_by_the_person(walker, server):
     assert "question 1 of 2: What was your first walk" in got.stdout
     house_q = json.loads(walker["pol"].read_text())["house"]["questions"]["text"]
     assert (folder / "questions.txt").read_text() == house_q
+    got = iv(walker, "models", folder, "--may", "local")
+    assert got.returncode == 0 and "a model on this machine may draft" in got.stdout
     got = iv(walker, "answer", folder, "--text", SAID, "--local", server["url"])
     assert got.returncode == 0, got.stdout + got.stderr
     assert "Wren would ask next: Who stopped for you?" in got.stdout
@@ -331,6 +333,7 @@ def test_the_voice_asks_a_follow_up_kept_only_by_the_person(walker, server):
 def test_without_a_model_the_answer_is_kept_and_nothing_waits(walker):
     folder = walker["tmp"] / "story"
     folder.mkdir()
+    iv(walker, "models", folder, "--may", "any")
     got = iv(walker, "answer", folder, "--text", SAID)
     assert got.returncode == 42, got.stdout + got.stderr
     assert "kept your answer to question 1" in got.stdout
@@ -344,6 +347,7 @@ def test_a_draft_can_be_let_go_and_a_list_is_never_written_over(walker, server):
     add(walker, "local-model")
     folder = walker["tmp"] / "story"
     folder.mkdir()
+    iv(walker, "models", folder, "--may", "local")
     got = iv(walker, "answer", folder, "--text", SAID, "--local", server["url"])
     assert got.returncode == 0, got.stdout + got.stderr
     before = (folder / "questions.txt").read_text()
@@ -356,12 +360,33 @@ def test_a_draft_can_be_let_go_and_a_list_is_never_written_over(walker, server):
     assert got.returncode == 2 and "never written over" in got.stderr
 
 
+def test_a_narrator_who_says_no_model_is_heard_by_none(walker, server):
+    add(walker, "local-model")
+    folder = walker["tmp"] / "story"
+    folder.mkdir()
+    got = iv(walker, "answer", folder, "--text", SAID, "--local", server["url"])
+    assert (
+        got.returncode == 42 and "haven't said whether a model may hear" in got.stdout
+    )
+    assert "interview models" in got.stdout and server["sent"] == [], (
+        "no model hears them before they say one may"
+    )
+    assert iv(walker, "models", folder, "--may", "none").returncode == 0
+    got = iv(walker, "answer", folder, "--text", SAID, "--local", server["url"])
+    assert got.returncode == 42 and "kept your answer to question 2" in got.stdout
+    assert "they said no model may hear their answers" in got.stdout
+    assert server["sent"] == []
+    got = iv(walker, "models", folder, "--may", "anyone")
+    assert got.returncode == 2 and "--may is none, local or any" in got.stderr
+
+
 def test_interview_takes_its_flags_by_what_it_does(walker, tmp_path):
     for argv, why in ((["chat"], "usage"),
                       (["answer", "--box", "b", "--to", "f"], "needs --text"),
                       (["keep", "--box", "b", "--to", "f", "--cloud", "x"], "takes no --cloud"),
                       (["answer", "--box", "b", "--to", "f", "--text", "t", "--cloud", "x"],
-                       "names its --model")):  # fmt: skip
+                       "names its --model"),
+                      (["models", "--box", "b", "--to", "f"], "needs --may")):  # fmt: skip
         got = run(HERE / "runtime.py", "interview", *argv)
         assert got.returncode == 2 and why in got.stderr, argv
     got = iv(walker, "ask", tmp_path / "nowhere")

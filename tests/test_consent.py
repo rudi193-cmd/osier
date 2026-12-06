@@ -156,3 +156,106 @@ def test_a_story_naming_someone_waits_on_their_say(told):
     got = refresh(told)
     assert got.returncode == 0 and "2 files in, 0 held back" in got.stdout
     assert any("Ogden" in s for s in served(told, "ride to Ogden at dawn"))
+
+
+def test_a_name_the_keeper_listed_holds_a_story_found_or_not(told):
+    (told["tmp"] / "stories" / "ada" / "bud.md").write_text(
+        "# The coast\n\nWe took the long road to the coast with Bud.\n"
+    )
+    bring(told, "notes", "narrators", "stories/ada")
+    grant(told, "ada", "publish")
+    assert "held back" not in refresh(told).stdout.replace("0 held back", "")
+    got = run(CONSENT, "known", "--box", told["box"], "--person", "Joseph Hale",
+              "--also", "Bud; Grandpa Joe", "--said-by", "the tree")  # fmt: skip
+    assert got.returncode == 42, got.stderr
+    seal_what(got.stdout, told["box"])
+    got = refresh(told)
+    assert "it names Joseph Hale, who hasn't had their say" in got.stdout
+    assert not any("coast" in s for s in served(told, "long road to the coast"))
+
+
+def suggest(t, q: str, *more: str):
+    return run(HERE / "runtime.py", "suggest", "--box", t["box"], *more, q)
+
+
+def held_from(t) -> dict:
+    f = Path(f"{t['box']}.runtime") / "held-from.json"
+    return json.loads(f.read_text())["files"]
+
+
+def test_words_kept_from_every_model_are_never_handed_to_one(told):
+    bring(told, "notes", "narrators", "stories/ada", "stories/ben")
+    grant(told, "ada", "named", "--not-to", "assistants")
+    grant(told, "ben", "named")
+    refresh(told)
+    assert held_from(told) == {f"{MIRROR}/ada/first.md.txt": "assistants"}
+    assert any("Moab" in s for s in served(told, "rode to Moab in the rain")), (
+        "the keeper still reads it"
+    )
+    got = suggest(told, "rode to Moab in the rain")
+    assert got.returncode == 42, got.stderr
+    assert (f"## every model\nnot asked: it would be given {MIRROR}/ada/first.md.txt, "
+            "which a grant keeps from every model and assistant") in got.stdout  # fmt: skip
+    got = suggest(told, "under the bridge at Gotham")
+    assert "## every model" not in got.stdout, "Ben's words may go to a model"
+    grant(told, "ada", "named")  # she changes her mind: the newest stands
+    refresh(told)
+    assert held_from(told) == {}
+
+
+def test_words_kept_from_the_cloud_stay_on_this_machine(told):
+    bring(told, "notes", "narrators", "stories/ada")
+    grant(told, "ada", "named", "--not-to", "cloud")
+    refresh(told)
+    assert held_from(told) == {f"{MIRROR}/ada/first.md.txt": "cloud"}
+    import runtime
+
+    q = "rode to Moab in the rain"
+    assert runtime.keeps_from(told["box"], q, "assistants") is None, (
+        "a model on this machine may be given it"
+    )
+    assert runtime.keeps_from(told["box"], q, "cloud") == (
+        f"it would be given {MIRROR}/ada/first.md.txt, "
+        "which a grant keeps from a model off this machine"
+    )
+    got = suggest(told, q)
+    assert "## every model" not in got.stdout
+
+
+def test_a_list_that_cant_be_read_keeps_every_narrators_word_from_models(told):
+    bring(told, "notes", "narrators", "stories/ada")
+    grant(told, "ada", "named", "--not-to", "cloud")
+    refresh(told)
+    (Path(f"{told['box']}.runtime") / "held-from.json").write_text("{not json")
+    got = suggest(told, "rode to Moab in the rain")
+    assert "what grants keep from models can't be read" in got.stdout
+
+
+def test_the_interview_holds_to_their_grant_and_shows_no_kept_word(told):
+    import runtime
+
+    bring(told, "notes", "narrators", "stories/ada", "stories/ben")
+    grant(told, "ada", "named", "--not-to", "cloud")
+    grant(told, "ben", "named", "--not-to", "assistants")
+    refresh(told)
+    for who, said, why in (
+        ("ada", "any", "their grant keeps their words from a model off this machine"),
+        ("ben", "any", "their grant keeps their words from every model and assistant"),
+        (
+            "ben",
+            "local",
+            "their grant keeps their words from every model and assistant",
+        ),
+    ):
+        folder = told["tmp"] / "stories" / who
+        assert runtime.say_models(folder, said) == 0
+        may, got = runtime.models_may(told["box"], folder)
+        assert (may, got) == ("local" if who == "ada" else "none", why), who
+    ada = runtime.mirrors_of(told["box"], told["tmp"] / "stories" / "ada")
+    assert ada == [f"{MIRROR}/ada/"]
+    shown = [{"where": f"{MIRROR}/ada/first.md.txt:3"},
+             {"where": f"{MIRROR}/ben/first.md.txt:3"}, {"where": "a.md:1"}]  # fmt: skip
+    kept = runtime.held_from(told["box"])
+    assert runtime.kept_out(shown, kept, "assistants") == shown[::2]
+    assert runtime.kept_out(shown, kept, "cloud") == shown[2:]
+    assert runtime.kept_out(shown, None, "assistants") == shown[2:]

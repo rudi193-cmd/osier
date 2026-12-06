@@ -2,6 +2,39 @@
 
 ## Unreleased
 
+- **Born 110 years back, or died, by the listing** (2026-12-05): a
+  keeper's sealed listing (consent-register's `known`) may give the year
+  its person was born or died; listed as died, or born 110 or more years
+  back, a narrator's story naming them comes in at `bring` and `refresh`
+  with no death record. Willow's pin moves to a commit with
+  it.
+- **A quoted nickname holds a story** (2026-12-05): Willow's people
+  add-on now seats a name written with a nickname in quotes beside it, and
+  the nickname, so a narrator's story naming Rowan "Bird" Hart, or Bird
+  alone, waits on them at `bring --as narrators` and `refresh`. Willow's
+  pin moves to a commit with it.
+- **An interview asks no model the narrator didn't let** (2026-12-05):
+  `interview answer` drafts a follow-up only with the models the narrator
+  said may (`interview models --may none|local|any`, kept in their
+  folder); with no say, no model is asked and memoir's own list goes on.
+  Their grants hold too: the stricter of their say and what the box keeps
+  of their words from a machine (`held-from.json`) decides, and the
+  archive passages each tier is shown leave out the files kept from it.
+- **Words kept from machines** (2026-12-05): a narrator's grant, or the
+  grant of anyone their story names, may say `--not-to cloud` or
+  `--not-to assistants` (Willow's consent-register). Every bring and
+  refresh keeps which of the box's files are kept from which machines in
+  `held-from.json` beside the box, written before the files come in;
+  `suggest` reads the question first and asks no model tier that would be
+  given them (`not asked: it would be given …`), and a list that can't be
+  read keeps every narrators' file from every model. The keeper's own
+  `ask` is unchanged. Willow's pin moves to a commit with it.
+- **The keeper lists who the stories may be about** (2026-12-05): a
+  listing sealed in Willow's consent-register (`known`, a person and every
+  other name they go by, or a family tree's file of them with `--from`)
+  holds a narrator's story at any mention of any of those names, at the
+  next `refresh`, whether the people add-on finds the name or not. Willow's
+  pin moves to a commit with it.
 - **A story waits on the people it names** (2026-12-05): `bring --as
   narrators` and `refresh` give consent-register the files as they come
   in, so each person a story names (found by Willow's people add-on)
