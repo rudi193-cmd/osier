@@ -775,6 +775,10 @@ def do_start(o: dict) -> int:
         print(f"  python {me} bring --box {box} --reader {n} --as NAME --from FOLDER")
         print(f"      {n}: {held[n].line}")
     print(f"  python {me} ask --box {box} your question")
+    for n in ("secrets-audit", "pii-audit"):  # before anything leaves
+        if n in held:
+            print(f"  python {me} run --box {box} {n}")
+            print(f"      {n}: {held[n].line}")
     runs = sorted(n for n, c in held.items() if c.role in ("page", "tools"))
     if runs:
         print(f"  python {me} run --box {box} NAME   # one of: {', '.join(runs)}")
