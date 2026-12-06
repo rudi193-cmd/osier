@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Names that may be one person** (2026-12-06): Willow's pin moves to a
+  commit with its `fuzzy-people` add-on, which a house may put in its base,
+  and with `interview-prep` asking a narrator about such names.
 - **An interview takes the questions its person sealed** (2026-12-06):
   with Willow's `interview-prep` in the base, `interview ask --questions`
   given the list sealed in the box adds its new questions to the end of
