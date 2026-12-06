@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **`bring` holds up** (2026-12-06): two brings at once into one box no
+  longer lose a record of each other in `brought-in.json` (a bring now
+  takes the box's lock, kept beside it, and each file the runtime keeps
+  beside the box by reading and adding to it, `install.json`,
+  `held-from.json` and `weights.json` too, is read again under that lock);
+  every such file is written whole to a file of its own and renamed over,
+  so a failed write leaves it as it was. A full disk, or a reader that
+  crashes, ends in a plain refusal naming the cause, and the half-made
+  mirror is taken away, so the same bring runs again. On Windows the lock
+  is `msvcrt.locking`, not run here.
 - **Born 110 years back, or died, by the listing** (2026-12-05): a
   keeper's sealed listing (consent-register's `known`) may give the year
   its person was born or died; listed as died, or born 110 or more years
