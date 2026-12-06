@@ -10,7 +10,9 @@
   mic. A house may put either in its base.
 - **Turns that fit** (2026-12-06): Willow's pin moves to a commit where
   `turns` writes a mirror the kernel reads whole, a long line wrapped and a
-  big file in parts, as every reader does once Willow #432 lands.
+  big file in parts, as every reader does once Willow #432 lands; and a
+  mirror that can't be written (a full disk) is refused and said, never a
+  skip (Willow #434).
 - **Forgetting, and a minor's grant** (2026-12-06): Willow's pin moves to
   a commit where `narrator-review` salts each correction and asks about it
   by its file, never its words, with `forget --file` listing what to
