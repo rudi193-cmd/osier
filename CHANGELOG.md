@@ -12,6 +12,13 @@
   crashes, ends in a plain refusal naming the cause, and the half-made
   mirror is taken away, so the same bring runs again. On Windows the lock
   is `msvcrt.locking`, not run here.
+- **A box laid inside the folder it reads is refused** (2026-12-06): the
+  kernel serves every file under a folder the box reads as the person's own,
+  so `BOX.runtime/` (the index, a reader's output) inside it would be read
+  back into itself. Every verb now refuses a box, or its runtime folder,
+  inside its pile or any source (`start`, inside the `--pile` it was given),
+  says why, and says to lay the box beside the folder. A box under a hidden
+  folder (`~/notes/.willow/box`) is skipped by the kernel's walk and works.
 - **Born 110 years back, or died, by the listing** (2026-12-05): a
   keeper's sealed listing (consent-register's `known`) may give the year
   its person was born or died; listed as died, or born 110 or more years
