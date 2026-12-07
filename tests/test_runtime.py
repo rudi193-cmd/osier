@@ -597,6 +597,8 @@ def test_run_secrets_audit_finds_the_secret_by_place_and_never_shows_it(org):
     got = run(HERE / "runtime.py", "run", "--box", box, "secrets-audit")
     assert got.returncode == 42, got.stderr  # a finding that wants the person
     assert "wifi.md" in got.stdout and "hunter2" not in got.stdout + got.stderr
+
+
 def test_a_box_laid_inside_the_folder_it_reads_is_refused_by_every_verb(org):
     tmp = org["tmp"]
     pile = tmp / "files"
