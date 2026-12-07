@@ -161,6 +161,12 @@ is made in 0.12 s.
   grants hold too: what they keep from the cloud or from every model is
   the stricter word, and the archive passages a follow-up is shown leave
   out every file kept from that model.
+  Where the base has Willow's `interview-prep`, a list the person sealed
+  from what they dropped in (`interview ask --questions
+  BOX/written/interview-prep/<narrator>/questions.txt`) adds its new
+  questions at the end of the narrator's list, once each; a list not
+  sealed, or changed since, is refused, and nothing already there is
+  written over.
 - A narrator's answers come into the box only by their grant: `bring
   --as narrators` reads their folder beside the box, and only what a
   standing grant in Willow's `consent-register` lets out goes where the
@@ -171,6 +177,10 @@ is made in 0.12 s.
   its teller, and each person it names holds it back until they have had
   their say: their own grant (`grant --as subject`), their sealed death,
   or the keeper's sealed word that it isn't about them (`not-about`).
+  Where the narrator gave their grant somewhere else first (an Intake
+  Desk's own consent chain), the desk's `.standing.json` beside its export
+  says which files still stand, and a withdrawal there reaches the box at
+  the next `refresh`, with no seal waited on.
   The keeper may list who the stories may be about, with every other name
   each goes by (`known`), so "Bud" or "my brother" holds a story too.
   A grant may keep its words from machines (`--not-to cloud`, or

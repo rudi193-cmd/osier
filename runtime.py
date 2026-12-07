@@ -121,6 +121,17 @@ taken back, waiting on their death) and the grant that lets it in. 42
 when any is held back. Nothing held back is in the box, so nothing that
 asks it can serve it: not `ask`, not a model, not the Provider.
 
+Where the words were kept with a consent record of their own (an Intake
+Desk's), the folder they come from can say which of its files still stand:
+a `.standing.json` beside them, `{"files": [path, ...]}`, each as the folder
+names it, which the desk writes at every export and every refusal. A folder
+that carries one is copied beside the box with only those files before any
+reader runs, so a narrator withdrawn there is gone at the next `refresh`
+though their grant here still stands: narrowing waits on no seal, and a
+grant here still has to let in what stands. How many files a list left
+out is said, never which. A list that can't be read lets nothing of its
+folder in: `bring` refuses, and `refresh` empties the narrators' mirror.
+
 A mirror is never written over unless it is the same bringing again (the
 same reader and label, from the same folders), as kept in
 `BOX.runtime/brought-in.json`; a reader's re-mirror then overwrites each file
@@ -530,6 +541,57 @@ def mirror_with(held: dict, name: str, script: Path, froms: list[Path],
     return codes, said, "one at a time" if len(froms) > 1 else ""
 
 
+#: what a folder of narrators' words may carry to say which of its files
+#: their own keeper still lets leave it ({"files": [path, ...]}, each as the
+#: folder names it): an Intake Desk writes it beside its export, from its
+#: own consent chain, at every export and every refusal
+STANDING = ".standing.json"
+
+
+def standing(froms: list[Path], into: Path) -> tuple[list[Path], int] | str:
+    """Each folder narrators' words are brought from, as its own STANDING
+    list lets it leave: a folder that carries one is copied into INTO with
+    only the files it lists, so a narrator withdrawn where their words were
+    kept is gone before any reader or grant here is asked; a folder without
+    one is read as it is. Narrowing waits on no seal: a grant here still
+    has to let each file in. Returns (the folders to read, how many files a
+    list left out), or why not: a list that can't be read lets nothing of
+    its folder in."""
+    shutil.rmtree(into, ignore_errors=True)
+    out, left = [], 0
+    for f in froms:
+        say = f / STANDING
+        if not say.exists() and not say.is_symlink():
+            out.append(f)
+            continue
+        try:
+            names = json.loads(say.read_text(encoding="utf-8"))["files"]
+            if not isinstance(names, list) or not all(
+                isinstance(n, str) for n in names
+            ):
+                raise ValueError
+        except (OSError, ValueError, KeyError, TypeError):
+            shutil.rmtree(into, ignore_errors=True)
+            return f"{say} can't be read, so nothing of {f.name} is let in"
+        wanted = {n for n in names if n and not n.startswith("/")
+                  and ".." not in Path(n).parts}  # fmt: skip
+        to = into / f.name
+        to.mkdir(parents=True)
+        for g in sorted(f.rglob("*")):
+            rel = g.relative_to(f).as_posix()
+            if g.is_symlink() or not g.is_file() or rel == STANDING:
+                continue
+            if any(x.startswith(".") for x in g.relative_to(f).parts):
+                continue  # a folder's own hidden files are never words
+            if rel not in wanted:
+                left += 1
+                continue
+            (to / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(g, to / rel)
+        out.append(to)
+    return out, left
+
+
 def let_in(box: Path, held: dict, stage: Path, mirror: Path):
     """The narrators' mirror made again from STAGE with only the files a
     standing grant lets out, and whose every named person has had their say
@@ -637,6 +699,14 @@ def keeps_from(box: Path, question: str, to: str) -> str | None:
     return None
 
 
+def left_out(n: int) -> None:
+    """How many files a folder's own standing list kept from coming in: a
+    count, never which, since who withdrew is theirs."""
+    if n:
+        print(f"left out  {n} file{'s' * (n != 1)} the folder's own standing list "
+              "no longer lets leave it")  # fmt: skip
+
+
 def held_back(box: Path, back: dict, mirror: Path, pile: Path) -> None:
     """Each narrator's folder held back, why, and the grant that lets it in."""
     by: dict[str, set] = {}
@@ -727,10 +797,17 @@ def bring_in(box, cfg, held, script, name, label, froms, opts, this, mirror) -> 
     stage = beside(box) / "narrators-stage" / f"{name}-{label}"
     to = stage if narrated else mirror
     shutil.rmtree(stage, ignore_errors=True)
+    read, left = froms, 0
+    if narrated:
+        got = standing(froms, beside(box) / "narrators-standing" / f"{name}-{label}")
+        if isinstance(got, str):
+            return refuse(got)
+        read, left = got
     recorded = False
     try:
         to.mkdir(parents=True, exist_ok=True)
-        codes, said, how = mirror_with(held, name, script, froms, opts, to)
+        codes, said, how = mirror_with(held, name, script, read, opts, to)
+        shutil.rmtree(beside(box) / "narrators-standing", ignore_errors=True)
         bad = [c for c in codes if c not in (ALIVE, ESCALATE)]
         if bad:
             if (
@@ -757,6 +834,7 @@ def bring_in(box, cfg, held, script, name, label, froms, opts, this, mirror) -> 
         print(f"brought in {len(froms)} folder{'s' * (len(froms) > 1)} with {name}"
               f"{' ' + how if how else ''}, to {mirror}")  # fmt: skip
         if narrated:
+            left_out(left)
             held_back(box, back, mirror, Path(cfg["pile"]).resolve())
         print(f"index: {keep_index(box)}")
         return ESCALATE if back else ALIVE
@@ -765,6 +843,7 @@ def bring_in(box, cfg, held, script, name, label, froms, opts, this, mirror) -> 
             if fresh:
                 shutil.rmtree(mirror, ignore_errors=True)
             shutil.rmtree(stage.parent, ignore_errors=True)
+        shutil.rmtree(beside(box) / "narrators-standing", ignore_errors=True)
         kept = ("; the bringing is recorded, bring again to finish it" if recorded
                 else "; nothing was kept, run the same bring again")  # fmt: skip
         return refuse(f"couldn't finish bringing in: {say_why(e)}"
@@ -965,9 +1044,18 @@ def refresh_narrators(box: Path, held: dict, row: dict) -> int:
     stage = beside(box) / "narrators-stage" / f"{name}-{label}"
     shutil.rmtree(stage, ignore_errors=True)
     stage.mkdir(parents=True)
+    got = standing(froms, beside(box) / "narrators-standing" / f"{name}-{label}")
+    if isinstance(got, str):
+        shutil.rmtree(stage.parent, ignore_errors=True)
+        shutil.rmtree(mirror, ignore_errors=True)  # never served on a list unread
+        keep_held_from(box, mirror.relative_to(Path(config(box)["pile"]).resolve())
+                       .as_posix(), {})  # fmt: skip
+        return refuse(f"{got}; nothing of the narrators is served")
+    read, left = got
     codes, said, _ = mirror_with(
-        held, name, script, froms, row.get("options", []), stage
+        held, name, script, read, row.get("options", []), stage
     )
+    shutil.rmtree(beside(box) / "narrators-standing", ignore_errors=True)
     if REFUSED in codes:
         shutil.rmtree(stage.parent, ignore_errors=True)
         return refuse(f"{name} refused: {'; '.join(said)}; the mirror is as it was")
@@ -982,6 +1070,7 @@ def refresh_narrators(box: Path, held: dict, row: dict) -> int:
     n = sum(1 for _ in mirror.rglob("*") if _.is_file())
     print(f"narrators ({name}-{label}) let in again: {n} files in, {len(back)} held back"
           f"{'' if moved else ', as before'}")  # fmt: skip
+    left_out(left)
     held_back(box, back, mirror, Path(config(box)["pile"]).resolve())
     if moved:
         print(f"  index: {keep_index(box)}")
@@ -1442,16 +1531,79 @@ def memoir_of(held: dict):
     return load(held["memoir"].folder / "memoir.py", "willow_memoir")
 
 
-def their_list(folder: Path, given: str | None, house: Path | None) -> tuple[Path | None, str]:  # fmt: skip
+def sealed_list(box: Path, held: dict, given: str) -> str | None:
+    """The text of `given` when it is the question list interview-prep holds
+    sealed last for its narrator in this box, byte for byte; else None."""
+    if "interview-prep" not in held:
+        return None
+    at = Path(given).resolve()
+    root = (box / "written" / "interview-prep").resolve()
+    if at.name != LIST or at.parent.parent != root:
+        return None
+    import kernel
+
+    prep = load(held["interview-prep"].folder / "interview_prep.py", "willow_prep")
+    rows, breaks = kernel.read(box / "record.jsonl")
+    ok = None if breaks else prep.approved(box, rows, at.parent.name)
+    try:
+        text = at.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    return text if ok is not None and ok["text"] == text else None
+
+
+def added(mine: str, new: str) -> list[str]:
+    """The lines of `new` to add to the list `mine`: each question it doesn't
+    ask yet, with the `then:` lines that follow it; never a pace, a note, or
+    a question asked already."""
+
+    def asks(text: str) -> set[str]:
+        out = set()
+        for ln in text.splitlines():
+            s = ln.strip()
+            if s and not s.startswith("#") and not s.lower().startswith("every:"):
+                out.add(s[5:].strip() if s.lower().startswith("then:") else s)
+        return out
+
+    have, out, keep = asks(mine), [], False
+    for ln in new.splitlines():
+        s = ln.strip()
+        if not s or s.startswith("#") or s.lower().startswith("every:"):
+            continue
+        follows = s.lower().startswith("then:")
+        q = s[5:].strip() if follows else s
+        if not follows:
+            keep = q not in have
+        if keep and q not in have:
+            out.append(s)
+            have.add(q)
+    return out
+
+
+def their_list(
+    folder: Path, given: str | None, house: Path | None, box: Path | None = None,
+    held: dict | None = None,
+) -> tuple[Path | None, str]:  # fmt: skip
     """The narrator's questions, in their folder: copied the first time from
-    --questions or the policy's own; never written over by another list."""
+    --questions or the policy's own; never written over by another list. A
+    list the person sealed with interview-prep in this box is added to it
+    instead: its questions not asked yet, at the end, and nothing else."""
     mine = folder / LIST
     if mine.is_file():
         if given and Path(given).resolve() != mine.resolve():
-            return (
-                None,
-                f"{mine} is this narrator's list already; it is never written over",
-            )
+            text = sealed_list(box, held, given) if box and held else None
+            if text is None:
+                return (
+                    None,
+                    f"{mine} is this narrator's list already; it is never written over",
+                )
+            now = mine.read_text(encoding="utf-8")
+            new = added(now, text)
+            if new:
+                head = f"# added from the list sealed in {Path(given).parent.name}"
+                mine.write_text(now.rstrip("\n") + "\n\n" + head + "\n"
+                                + "\n".join(new) + "\n", encoding="utf-8")  # fmt: skip
+            print(f"(their questions: {len(new)} added from the sealed list)")
         return mine, ""
     src = Path(given) if given else house
     if src is None:
@@ -1669,8 +1821,9 @@ def do_interview(act: str, o: dict) -> int:
         return refuse(f"{folder} is not a folder")
     house = policy_of(box).get("house", {})
     mine, why = their_list(
-        folder, o.get("--questions"), house_file(box, policy_of(box), "questions")
-    )
+        folder, o.get("--questions"), house_file(box, policy_of(box), "questions"),
+        box, held,
+    )  # fmt: skip
     if why:
         return refuse(why)
     script = held["memoir"].folder / "memoir.py"
