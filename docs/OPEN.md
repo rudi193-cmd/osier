@@ -260,6 +260,26 @@ are the owner's to take.
   0.2 s answer on 20,111 passages (the numbers in the runtime section,
   measured by `bench.py`).
 - **Show HN, then r/selfhosted, r/privacy, r/Python and r/LocalLLaMA.**
+- **What hasn't been tried yet** (2026-12-06), from a session that set up
+  installs the way an admin would and ran awkward files through the readers
+  (the findings are issues #8 to #14 and Willow #425 to #427). The posts
+  and the demo above lean on parts of this:
+  - **Anything past a seal.** Sealing is the person's, so the session
+    stopped at the proposal: an add-on a person added (`pdf`), `share
+    send`, `receive` and `who` on a real package, a key rotated, and
+    `--seen` kept by `receive` were never run end to end. That is the
+    second line, and the demo's `share` → `receive`; `scene.py` plays it
+    with made-up people, which is the place to start.
+  - **The organisation's own archive and the narrators.** `start
+    --archive`, `refresh`, a narrator's grants and withdrawals at `bring`,
+    and `provider` with the MCP door.
+  - **Other systems.** Everything ran on Linux under Python 3.13. CI runs
+    3.9 and 3.14 on Linux; nothing has run on Windows (its paths, a key's
+    file mode) or macOS (decomposed file names, a disk that ignores case),
+    or from zsh, fish or PowerShell with a space or an accent in a path.
+  - **At once, and at size.** Two `bring`s at once, an `ask` while a
+    `bring` runs, a disk that fills mid-mirror, and a pile past the 50,000
+    files the key check was timed on.
 - **Two or three case studies from `examples/`:** how a regulated team (a
   broker-dealer, a law firm) gets checkable answers without putting its
   files in one place.

@@ -264,3 +264,13 @@ def test_an_example_that_extends_itself_is_refused(org, tmp_path):
     got = run(HERE / "addons.py", "policy", "--to", tmp_path / "p.json", "--id", org["idf"],
               "--org", "X", "--base", a, "--now", TS)  # fmt: skip
     assert got.returncode == 2 and "a.json" in got.stderr
+
+
+def test_an_organisation_must_be_seen(tmp_path):
+    idf = tmp_path / "it"
+    run(SHARE, "id", "--to", idf)
+    for org in ["", "   ", "X​", "Хorg"]:
+        got = run(HERE / "addons.py", "policy", "--to", tmp_path / "p.json",
+                  "--id", idf, "--org", org, "--now", TS)  # fmt: skip
+        assert got.returncode == 2 and "organisation" in got.stderr, repr(org)
+        assert not (tmp_path / "p.json").exists()

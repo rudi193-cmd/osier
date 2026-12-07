@@ -63,6 +63,45 @@
   given the list sealed in the box adds its new questions to the end of
   the narrator's list, each once, and says how many; a list not sealed,
   or changed since its seal, is refused as before.
+- **Find what sits in the files before it leaves** (2026-12-06): Willow's
+  `secrets-audit` (writes nothing, no network, nothing to install) is in
+  base.json's base beside `pii-audit`: `privacy` hides secrets only in what
+  `ask` prints, and a sealed answer sent with `share` or passages sent by
+  `suggest --cloud` leave by other paths. `start`'s next steps now give
+  `run --box BOX secrets-audit` and `pii-audit` by name, with their lines,
+  instead of leaving them in a list; `run` already handed them `--box` by
+  their cards and scrubbed what they print, now tested.
+- **What hasn't been tried, before the launch** (2026-12-06): OPEN.md's
+  launch now lists what no one has run end to end yet: anything past a
+  seal (an added add-on, a package sent and received, a rotation), the
+  archive and the narrators, Windows, macOS and other shells, and two
+  runs at once or a pile at size.
+- **A name is held to what a reader sees** (2026-12-06): `registry.py add`,
+  `revoke` and `open`, and `addons.py policy --org`, tidy a name (NFC, one
+  space between words, trimmed) and refuse one that is empty, holds an
+  invisible character or mixes scripts; `add` refuses a name that reads the
+  same as one already in the registry, revoked or not ("ana", "Ana ",
+  fullwidth, zero-width, a Cyrillic "А"), so a look-alike can't take a
+  key's place without the exact name and `--replace`. A registry written
+  before still `check`s; it says `note:` for each older row that would be
+  refused now.
+- **`bring` holds up** (2026-12-06): two brings at once into one box no
+  longer lose a record of each other in `brought-in.json` (a bring now
+  takes the box's lock, kept beside it, and each file the runtime keeps
+  beside the box by reading and adding to it, `install.json`,
+  `held-from.json` and `weights.json` too, is read again under that lock);
+  every such file is written whole to a file of its own and renamed over,
+  so a failed write leaves it as it was. A full disk, or a reader that
+  crashes, ends in a plain refusal naming the cause, and the half-made
+  mirror is taken away, so the same bring runs again. On Windows the lock
+  is `msvcrt.locking`, not run here.
+- **A box laid inside the folder it reads is refused** (2026-12-06): the
+  kernel serves every file under a folder the box reads as the person's own,
+  so `BOX.runtime/` (the index, a reader's output) inside it would be read
+  back into itself. Every verb now refuses a box, or its runtime folder,
+  inside its pile or any source (`start`, inside the `--pile` it was given),
+  says why, and says to lay the box beside the folder. A box under a hidden
+  folder (`~/notes/.willow/box`) is skipped by the kernel's walk and works.
 - **Born 110 years back, or died, by the listing** (2026-12-05): a
   keeper's sealed listing (consent-register's `known`) may give the year
   its person was born or died; listed as died, or born 110 or more years
