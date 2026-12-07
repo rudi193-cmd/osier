@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Find what sits in the files before it leaves** (2026-12-06): Willow's
+  `secrets-audit` (writes nothing, no network, nothing to install) is in
+  base.json's base beside `pii-audit`: `privacy` hides secrets only in what
+  `ask` prints, and a sealed answer sent with `share` or passages sent by
+  `suggest --cloud` leave by other paths. `start`'s next steps now give
+  `run --box BOX secrets-audit` and `pii-audit` by name, with their lines,
+  instead of leaving them in a list; `run` already handed them `--box` by
+  their cards and scrubbed what they print, now tested.
 - **What hasn't been tried, before the launch** (2026-12-06): OPEN.md's
   launch now lists what no one has run end to end yet: anything past a
   seal (an added add-on, a package sent and received, a rotation), the

@@ -79,7 +79,7 @@ each add-on with its reason, all on this machine, nothing running, nothing
 to install beyond Python:
 
 - **the base**, what everyone at work uses: readers for office documents,
-  mail and calendars; `privacy` and `pii-audit`; the pages `digest`,
+  mail and calendars; `privacy`, `pii-audit` and `secrets-audit`; the pages `digest`,
   `coming-up`, `todo`, `people`, `minutes` and `stale-answers`; `decisions`,
   `retire` and `why-not`; `share` and `tip-pin`; `starter-words`; and the
   three the runtime runs to be fast, `index-cache`, `batch-ask` and
@@ -140,7 +140,8 @@ is made in 0.12 s.
   20,111 passages. No model is in it.
 - `run` runs any other add-on the install holds (todo, digest,
   secrets-audit, licenses, decisions…) by its card's command, checked as
-  `ask` is, with `--box` the install's and what it prints through privacy.
+  `ask` is (`start` names `secrets-audit` and `pii-audit` as the first
+  to run, before anything leaves), with `--box` the install's and what it prints through privacy.
 - Each passage `ask` prints says what it `lacks`: the question's words it
   doesn't hold. The kernel serves a passage holding half the words, which
   on a broad folder is often the ordinary half; `lacks` says so, and

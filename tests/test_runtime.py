@@ -347,6 +347,8 @@ def test_start_makes_an_install_from_the_policy_and_bring_needs_it_no_more(org):
               "--pile", tmp / "kept")  # fmt: skip
     assert got.returncode == 0, got.stderr
     assert "all holding" in got.stdout and "--reader office" in got.stdout
+    for n in ("secrets-audit", "pii-audit"):  # what sits in the files, before it leaves
+        assert f"runtime.py run --box {tmp / 'sam'} {n}\n" in got.stdout, got.stdout
     assert (tmp / "sam.key").is_file() and not (tmp / "sam-files").exists()
     assert oct((tmp / "sam-words.txt").stat().st_mode)[-3:] == "600"
     assert oct((tmp / "sam-id").stat().st_mode)[-3:] == "600"
@@ -389,7 +391,7 @@ def test_start_reads_several_folders_each_where_it_is_kept(org):
             run(HERE / "runtime.py", "ask", "--box", tmp / "sam", q).stdout
         )
         assert doc["served"][0]["where"].startswith(where), doc
-    for name in ("digest", "coming-up", "pii-audit", "stale-answers"):
+    for name in ("digest", "coming-up", "pii-audit", "secrets-audit", "stale-answers"):
         got = run(HERE / "runtime.py", "run", "--box", tmp / "sam", name)
         assert got.returncode in (0, 42) and "Traceback" not in got.stderr, (
             name,
@@ -584,6 +586,17 @@ def test_each_passage_says_the_question_words_it_lacks(org):
         run(KERNEL, "bite", "--box", org["box"], "does Harlow ship brass").stdout
     )
     assert [s["id"] for s in doc["served"]] == [s["id"] for s in slow["served"]]
+
+
+def test_run_secrets_audit_finds_the_secret_by_place_and_never_shows_it(org):
+    box = org["box"]
+    (org["tmp"] / "vault-a" / "wifi.md").write_text(
+        "# Wifi\n\nThe office password: hunter2-widgets\n"
+    )
+    assert bring(org, "notes", "vaults", "vault-a").returncode == 0
+    got = run(HERE / "runtime.py", "run", "--box", box, "secrets-audit")
+    assert got.returncode == 42, got.stderr  # a finding that wants the person
+    assert "wifi.md" in got.stdout and "hunter2" not in got.stdout + got.stderr
 
 
 def test_a_box_laid_inside_the_folder_it_reads_is_refused_by_every_verb(org):
