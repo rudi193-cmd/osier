@@ -6,6 +6,7 @@
   "calendar": "Reads .ics events and .vcf contacts as dated lines: meetings and who was in them.",
   "privacy": "Hides phone numbers, emails, card, bank and ID numbers and keys in what a question prints, and says what it hid; on the record.",
   "pii-audit": "Lists personal data sitting in the files, by file and line, so it is found before it is shared.",
+  "secrets-audit": "Lists passwords, keys and card numbers sitting in plain files, by file and line, never showing the value, so they are found before a sealed answer or a passage leaves: privacy hides them in what ask prints, this says where they are.",
   "digest": "One page of what the folder needs from the person: suggestions waiting, approvals gone stale, dates coming up.",
   "coming-up": "Dates written in the files in the next days: deadlines, renewals, filings.",
   "todo": "TODO, FIXME and 'need to' lines across the folder, oldest first.",

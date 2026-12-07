@@ -192,3 +192,81 @@ def test_a_reader_whose_seen_file_is_spoiled_is_named_no_one(tmp_path):
     assert got.returncode == 2
     kept = json.loads(names.read_text())
     assert kept["holds"] is False and kept["keys"] == {} and "seen" in kept["why"]
+
+
+def test_a_name_that_reads_the_same_is_never_bound_to_another_key(tmp_path):
+    """After Ana is revoked, no look-alike takes her place; the exact name is
+    still the registrar's to bind again."""
+    reg, idf, key = opened(tmp_path)
+    assert add(reg, idf, "Ana", ident(tmp_path / "a")).returncode == 0
+    b = ident(tmp_path / "b")
+    for name in ["ana", "ANA", "Ａna", "Ana​", "Аna", "Anа"]:
+        for more in ([], ["--replace", "--why", "x"]):
+            got = add(reg, idf, name, b, *more)
+            assert got.returncode == 2, (name, got.stdout)
+    revoked = run(HERE / "registry.py", "revoke", "--reg", reg, "--id", idf,
+                  "--name", "Ana", "--why", "left", "--now", TS)  # fmt: skip
+    assert revoked.returncode == 0
+    for name in ["ana", "Аna", "Ana​", "Ａna"]:
+        got = add(reg, idf, name, b)
+        assert got.returncode == 2, name
+    assert len(reg.read_text().splitlines()) == 3  # nothing was written
+    assert check(reg, key).returncode == 0
+
+
+def test_a_name_is_tidied_and_must_be_seen(tmp_path):
+    reg, idf, key = opened(tmp_path)
+    assert add(reg, idf, "  Ana   Lee ", ident(tmp_path / "a")).returncode == 0
+    listed = run(HERE / "registry.py", "list", "--reg", reg, "--registrar", key)
+    assert "Ana Lee " in listed.stdout and "  Ana" not in listed.stdout
+    b = ident(tmp_path / "b")
+    for bad in ["", "   ", "​", "Bo​", "Bа", "Bo‮", "бo"[:0]]:
+        got = add(reg, idf, bad, b)
+        assert got.returncode == 2 and "refused:" in got.stderr, repr(bad)
+    # one script is fine, and so are a hyphen, an apostrophe and Japanese
+    for i, ok in enumerate(["Mary-Jane O'Neil", "Ана", "田中さん"]):
+        assert add(reg, idf, ok, ident(tmp_path / f"k{i}")).returncode == 0, ok
+
+
+def test_revoke_finds_a_name_typed_with_stray_spaces(tmp_path):
+    reg, idf, key = opened(tmp_path)
+    assert add(reg, idf, "Ana", ident(tmp_path / "a")).returncode == 0
+    got = run(HERE / "registry.py", "revoke", "--reg", reg, "--id", idf,
+              "--name", " Ana ", "--why", "left", "--now", TS)  # fmt: skip
+    assert (
+        got.returncode == 0
+        and json.loads(reg.read_text().splitlines()[-1])["name"] == "Ana"
+    )
+    got = run(HERE / "registry.py", "revoke", "--reg", reg, "--id", idf,
+              "--name", "ana", "--why", "again", "--now", TS)  # fmt: skip
+    assert got.returncode == 2 and "reads the same as 'Ana'" in got.stderr
+
+
+def test_an_organisation_is_seen_too(tmp_path):
+    idf = tmp_path / "it"
+    ident(idf)
+    for org in ["", "   ", "Org​", "Oрg"]:
+        got = run(HERE / "registry.py", "open", "--to", tmp_path / "r.jsonl",
+                  "--id", idf, "--org", org, "--now", TS)  # fmt: skip
+        assert got.returncode == 2, repr(org)
+        assert not (tmp_path / "r.jsonl").exists()
+
+
+def test_a_registry_from_before_these_rules_still_holds(tmp_path):
+    """Rows already written, with look-alikes in them, still check; the
+    registrar is told, and the old spelling can still be revoked."""
+    reg, idf, key = opened(tmp_path)
+    seed, _ = registry.signer(idf)
+    rows, _ = registry.read(reg)
+    for i, name in enumerate(["Ana", "ana", "Ana​", ""]):
+        rows.append(registry.append(reg, seed, rows, kind="add", name=name or "x",
+                                    key=ident(tmp_path / f"k{i}"), ts=TS))  # fmt: skip
+    got = check(reg, key)
+    assert got.returncode == 0 and got.stdout.startswith("holds:")
+    assert (
+        got.stdout.count("note:") == 3
+        and "reads the same as 'Ana' at row 1" in got.stdout
+    )
+    old = run(HERE / "registry.py", "revoke", "--reg", reg, "--id", idf,
+              "--name", "Ana​", "--why", "left", "--now", TS)  # fmt: skip
+    assert old.returncode == 0 and check(reg, key).returncode == 0
