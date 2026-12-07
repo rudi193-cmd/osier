@@ -22,6 +22,18 @@ it and names the registrar's key. After it:
   another key without `--replace` (willow-gate's rule: a quiet swap is how
   an attacker installs their own), and the old key is then *replaced*, from
   that row on. A key bound to one name can't be bound to a second.
+- a name is held to what a reader sees. `add`, `revoke` and `open --org`
+  tidy what they are given (Unicode NFC, any run of spaces made one, the
+  ends trimmed) and refuse one that is empty, holds a control, zero-width or
+  other invisible character, or mixes scripts in one name (a Cyrillic "а"
+  among Latin letters). `add` also refuses a name that *reads the same* as
+  one the registry already holds in another spelling: the same once
+  compatibility forms, case, spacing and invisible characters are folded
+  ("ana", "Ana ", fullwidth "Ａna"), a revoked name's too, since a stranger's
+  key must not take a left colleague's place in a reader's eye. The spelling
+  the registry has is the one to use, and `--replace` moves that name and no
+  other. What it can't see is a look-alike wholly in another script ("Ана"),
+  which needs a confusables table, and two names differing only by an accent.
 - `revoke` ends a name's key from that row on, with the reason: someone
   left, or a key was seen.
 
@@ -30,6 +42,13 @@ with a laptop, read off a card): `--registrar KEY`. `check` holds every row
 to it: each signed by it, each linked to the last, and each obeying the two
 rules above when the rows are read again in order. A file someone else
 wrote, or one changed after, fails there.
+
+**Rows already on disk** are held to the rules they were written under: a
+registry that held before these name rules still `check`s. After its first
+line, `check` says `note:` for each row whose name or organisation is
+invisible, mixed-script or untidy, or reads the same as an earlier name, so
+the registrar can see it and `revoke` it. The refusals apply to what is
+written from now on.
 
 **A registry cut short** would hide a revoke: every row still checks, and
 the rows after are simply gone. So a reader keeps what they have seen:
@@ -76,6 +95,7 @@ import hashlib
 import json
 import os
 import sys
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -103,6 +123,41 @@ FLAGS = {
     "who": ({"--reg", "--registrar", "--package"}, {"--seen", "--names"}),
 }  # fmt: skip
 SWITCHES = {"--replace"}
+
+
+def tidy(s: str) -> str:
+    """What a person typed, as one spelling: NFC, spaces made one, trimmed."""
+    return " ".join(unicodedata.normalize("NFC", s).split())
+
+
+def fold(s: str) -> str:
+    """What a name reads as: compatibility forms, case and spacing folded,
+    and what can't be seen dropped."""
+    f = unicodedata.normalize("NFKC", s).casefold()
+    f = "".join(c for c in unicodedata.normalize("NFKC", f)
+                if not unicodedata.category(c).startswith("C"))  # fmt: skip
+    return " ".join(f.split())
+
+
+def script_of(ch: str) -> str:
+    word = unicodedata.name(ch, "UNKNOWN").split(" ")[0]
+    return "CJK" if word in {"CJK", "HIRAGANA", "KATAKANA"} else word
+
+
+def name_problem(s: str) -> str | None:
+    """Why S can't stand as a name or an organisation, or None."""
+    for ch in s:
+        if ch != " " and unicodedata.category(ch)[0] in "CZ":
+            return f"holds a character a reader can't see (U+{ord(ch):04X})"
+    if not s:
+        return "is empty"
+    if s != tidy(s):
+        return "isn't tidy: spaces at its ends or doubled, or not in NFC"
+    scripts = {script_of(c) for c in unicodedata.normalize("NFKC", s)
+               if unicodedata.category(c)[0] == "L"}  # fmt: skip
+    if len(scripts) > 1:
+        return f"mixes scripts ({', '.join(sorted(scripts)).lower()}) in one name"
+    return None
 
 
 def refuse(why: str) -> int:
@@ -153,6 +208,21 @@ class State:
         self.registrar = ""
         self.live: dict[str, tuple[str, int]] = {}  # name -> (key, row)
         self.keys: dict[str, dict] = {}  # key -> {name, row, ended, how, why}
+        self.spelt: dict[str, tuple[str, int]] = {}  # reads as -> (first spelling, row)
+        self.names: set[str] = set()  # every spelling a row has
+        self.notes: list[str] = []  # what an older row holds that a new one couldn't
+
+    def look(self, n: int, what: str, name: str) -> None:
+        """Note, without refusing, what the name rules would refuse in a row."""
+        bad = name_problem(name)
+        if bad:
+            self.notes.append(f"row {n}: the {what} {name!r} {bad}")
+        if what == "name":
+            was = self.spelt.setdefault(fold(name), (name, n))
+            if was[0] != name and name not in self.names:
+                self.notes.append(f"row {n}: the name {name!r} reads the same as "
+                                  f"{was[0]!r} at row {was[1]}")  # fmt: skip
+            self.names.add(name)
 
     def apply(self, row: dict) -> str | None:
         """Why this row breaks the rules, read after the rows before it."""
@@ -161,6 +231,7 @@ class State:
             if n != 0:
                 return f"row {n}: only the first row opens"
             self.org, self.registrar = row["org"], row["by"]
+            self.look(n, "organisation", row["org"])
             return None
         if n == 0:
             return "row 0 must open the registry"
@@ -178,6 +249,7 @@ class State:
                 self.keys[old].update(ended=n, how="replaced", why=row["why"])
             elif row["replace"]:
                 return f"row {n}: replace, but {name} is bound to nothing"
+            self.look(n, "name", name)
             self.live[name] = (key, n)
             self.keys[key] = {
                 "name": name,
@@ -254,7 +326,32 @@ def mine(reg: Path, seed: bytes) -> tuple[list[dict], State | None, str | None]:
     return rows, state, None
 
 
+def spelling(
+    state: State | None, raw: str, what: str = "name"
+) -> tuple[str, str | None]:
+    """(the name as it will be written, why it can't be). A spelling a row
+    already has stands as it is, so an older row can still be moved or
+    revoked; any other is tidied, held to the name rules, and refused if it
+    only reads the same as a name the registry holds."""
+    if state is not None and raw in state.names:
+        return raw, None
+    name = tidy(raw)
+    bad = name_problem(name)
+    if bad:
+        return raw, f"the {what} {raw!r} {bad}"
+    if state is not None and name not in state.names:
+        was = state.spelt.get(fold(name))
+        if was:
+            return raw, (f"the {what} {name!r} reads the same as {was[0]!r}, "
+                         f"at row {was[1]}; use that spelling")  # fmt: skip
+    return name, None
+
+
 def do_open(o: dict) -> int:
+    org, why = spelling(None, o["--org"], "organisation")
+    if why:
+        return refuse(why)
+    o = {**o, "--org": org}
     to = Path(o["--to"])
     if to.exists() or not to.parent.is_dir():
         return refuse(f"{to} must be new, in a folder that exists")
@@ -276,14 +373,17 @@ def do_add(o: dict) -> int:
     rows, state, why = mine(reg, seed)
     if why:
         return refuse(why)
-    trial = {"n": len(rows), "kind": "add", "name": o["--name"], "key": o["--key"],
+    name, why = spelling(state, o["--name"])
+    if why:
+        return refuse(why)
+    trial = {"n": len(rows), "kind": "add", "name": name, "key": o["--key"],
              "why": o.get("--why", ""), "replace": "--replace" in o}  # fmt: skip
     broke = state.apply(trial)
     if broke:
         return refuse(broke)
-    append(reg, seed, rows, kind="add", name=o["--name"], key=o["--key"],
+    append(reg, seed, rows, kind="add", name=name, key=o["--key"],
            why=o.get("--why", ""), replace="--replace" in o, ts=o.get("--now") or now())  # fmt: skip
-    print(f"row {len(rows)}: {o['--name']} is {o['--key']}")
+    print(f"row {len(rows)}: {name} is {o['--key']}")
     return ALIVE
 
 
@@ -295,14 +395,17 @@ def do_revoke(o: dict) -> int:
     rows, state, why = mine(reg, seed)
     if why:
         return refuse(why)
-    trial = {"n": len(rows), "kind": "revoke", "name": o["--name"], "key": "",
+    name, why = spelling(state, o["--name"])
+    if why:
+        return refuse(why)
+    trial = {"n": len(rows), "kind": "revoke", "name": name, "key": "",
              "why": o["--why"], "replace": False}  # fmt: skip
     broke = state.apply(trial)
     if broke:
         return refuse(broke)
-    append(reg, seed, rows, kind="revoke", name=o["--name"], why=o["--why"],
+    append(reg, seed, rows, kind="revoke", name=name, why=o["--why"],
            ts=o.get("--now") or now())  # fmt: skip
-    print(f"row {len(rows)}: {o['--name']} revoked: {o['--why']}")
+    print(f"row {len(rows)}: {name} revoked: {o['--why']}")
     return ALIVE
 
 
@@ -405,6 +508,8 @@ def do_check(o: dict) -> int:
     print(
         f"holds: {state.org}'s registry, {len(rows)} rows, {len(state.live)} standing"
     )
+    for note in state.notes:
+        print(f"note: {note}")
     return ALIVE
 
 

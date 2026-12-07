@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **What hasn't been tried, before the launch** (2026-12-06): OPEN.md's
+  launch now lists what no one has run end to end yet: anything past a
+  seal (an added add-on, a package sent and received, a rotation), the
+  archive and the narrators, Windows, macOS and other shells, and two
+  runs at once or a pile at size.
+- **A name is held to what a reader sees** (2026-12-06): `registry.py add`,
+  `revoke` and `open`, and `addons.py policy --org`, tidy a name (NFC, one
+  space between words, trimmed) and refuse one that is empty, holds an
+  invisible character or mixes scripts; `add` refuses a name that reads the
+  same as one already in the registry, revoked or not ("ana", "Ana ",
+  fullwidth, zero-width, a Cyrillic "А"), so a look-alike can't take a
+  key's place without the exact name and `--replace`. A registry written
+  before still `check`s; it says `note:` for each older row that would be
+  refused now.
 - **`bring` holds up** (2026-12-06): two brings at once into one box no
   longer lose a record of each other in `brought-in.json` (a bring now
   takes the box's lock, kept beside it, and each file the runtime keeps
