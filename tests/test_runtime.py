@@ -484,3 +484,49 @@ def test_each_passage_says_the_question_words_it_lacks(org):
         run(KERNEL, "bite", "--box", org["box"], "does Harlow ship brass").stdout
     )
     assert [s["id"] for s in doc["served"]] == [s["id"] for s in slow["served"]]
+
+
+def test_a_box_laid_inside_the_folder_it_reads_is_refused_by_every_verb(org):
+    tmp = org["tmp"]
+    pile = tmp / "files"
+    laid = pile / "box"  # a box in its pile: BOX.runtime would be read back
+    laid.mkdir()
+    (laid / "kernel.json").write_text(json.dumps({"pile": str(pile)}))
+    verbs = (["ask", "--box", laid, "what"], ["refresh", "--box", laid],
+             ["provider", "--box", laid], ["backup", "--box", laid, "--to", tmp / "bk"],
+             ["run", "--box", laid, "x"], ["bring", "--box", laid, "--reader", "r",
+              "--as", "l", "--from", tmp / "vault-a"])  # fmt: skip
+    for argv in verbs:
+        got = run(HERE / "runtime.py", *argv)
+        assert got.returncode == 2 and "lay the box beside" in got.stderr, argv
+    assert not (pile / "box.runtime").exists()
+    # start, which makes the box, is held to the pile it was given
+    got = run(HERE / "runtime.py", "start", "--box", pile / "box2", "--pile", pile,
+              "--policy", org["pol"], "--registrar", org["key"], "--key", tmp / "k2")  # fmt: skip
+    assert got.returncode == 2 and "lay the box beside" in got.stderr
+    assert not (pile / "box2").exists() and not (pile / "box2.runtime").exists()
+    # a source counts as much as the pile, and a link into the folder as the folder
+    (laid / "kernel.json").write_text(
+        json.dumps({"pile": str(tmp / "other"), "sources": {"v": str(pile)}})
+    )
+    assert (
+        "lay the box beside"
+        in run(HERE / "runtime.py", "refresh", "--box", laid).stderr
+    )
+
+
+def test_a_box_beside_its_folder_or_under_a_hidden_one_still_works(org):
+    import runtime
+
+    tmp = org["tmp"]
+    pile = tmp / "files"
+    hidden = pile / ".willow" / "box"
+    hidden.mkdir(parents=True)
+    (hidden / "kernel.json").write_text(json.dumps({"pile": str(pile)}))
+    assert runtime.in_reach(hidden) == ""
+    assert runtime.in_reach(org["box"]) == ""  # beside the pile
+    assert runtime.in_reach(tmp / "nothing-yet") == ""
+    got = run(HERE / "runtime.py", "provider", "--box", hidden)
+    assert (
+        "lay the box beside" not in got.stderr
+    )  # past the check, whatever it says next
