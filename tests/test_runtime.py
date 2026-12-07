@@ -3,6 +3,8 @@ a question is the kernel's own bite, answered from the kept index."""
 
 from __future__ import annotations
 
+import errno
+import io
 import json
 import subprocess
 import sys
@@ -104,6 +106,104 @@ def test_the_same_bringing_again_is_a_re_mirror_and_another_is_refused(org):
     assert got.returncode == 0 and "current" in got.stdout
     got = bring(org, "notes", "vaults", "vault-a")
     assert got.returncode == 2 and "from another bringing" in got.stderr
+
+
+def test_brings_at_once_into_one_box_are_all_recorded(org):
+    labels = [f"v{i}" for i in range(6)]
+
+    def argv(label):
+        return [sys.executable, HERE / "runtime.py", "bring", "--box", org["box"],
+                "--policy", org["pol"], "--registrar", org["key"],
+                "--reader", "notes", "--as", label,
+                "--from", org["tmp"] / "vault-a"]  # fmt: skip
+
+    procs = [subprocess.Popen(argv(x), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              text=True, stdin=subprocess.DEVNULL) for x in labels]  # fmt: skip
+    outs = [p.communicate() for p in procs]
+    assert [p.returncode for p in procs] == [0] * len(labels), outs
+    rows = json.loads((org["tmp"] / "box.runtime" / "brought-in.json").read_text())
+    assert sorted(r["as"] for r in rows) == sorted(labels)
+    assert not list((org["tmp"] / "box.runtime").glob("*.tmp"))
+    # every one is served, and every one can be redone
+    for x in labels:
+        assert bring(org, "notes", x, "vault-a").returncode == 0
+
+
+def test_writes_beside_the_box_at_once_keep_every_field(org):
+    box = org["box"]
+    (org["tmp"] / "box.runtime").mkdir(exist_ok=True)
+    (org["tmp"] / "box.runtime" / "install.json").write_text("{}\n")
+    code = ("import sys; sys.path.insert(0, sys.argv[1]); import runtime; from pathlib import Path;"
+            "runtime.remember(Path(sys.argv[2]), **{sys.argv[3]: 1})")  # fmt: skip
+    keys = [f"k{i}" for i in range(8)]
+    procs = [subprocess.Popen([sys.executable, "-c", code, str(HERE), str(box), k],
+                              stdin=subprocess.DEVNULL) for k in keys]  # fmt: skip
+    assert [p.wait() for p in procs] == [0] * len(keys)
+    got = json.loads((org["tmp"] / "box.runtime" / "install.json").read_text())
+    assert sorted(got) == keys
+
+
+def test_a_full_disk_is_a_plain_refusal_and_the_same_bring_runs_again(
+    org, monkeypatch, capsys
+):
+    import runtime
+
+    real_open, real_mkstemp = io.open, __import__("tempfile").mkstemp
+
+    def full(f=None, *a, **k):
+        if Path(str(f)).name.startswith("brought-in.json"):
+            raise OSError(errno.ENOSPC, "No space left on device", str(f))
+        return real_open(f, *a, **k)
+
+    def mkstemp_full(*a, **k):
+        if str(k.get("prefix", "")).startswith("brought-in.json"):
+            raise OSError(errno.ENOSPC, "No space left on device")
+        return real_mkstemp(*a, **k)
+
+    argv = ["bring", "--box", str(org["box"]), "--policy", str(org["pol"]),
+            "--registrar", org["key"], "--reader", "notes", "--as", "vaults",
+            "--from", str(org["tmp"] / "vault-a"), "--from", str(org["tmp"] / "vault-b")]  # fmt: skip
+    with monkeypatch.context() as m:
+        m.setattr(io, "open", full)
+        m.setattr("tempfile.mkstemp", mkstemp_full)
+        code = runtime.main(argv)  # no traceback: it returns
+    err = capsys.readouterr().err
+    assert (
+        code == 2
+        and "No space left on device" in err
+        and "run the same bring again" in err
+    )
+    runtime_dir = org["tmp"] / "box.runtime"
+    assert not (runtime_dir / "brought-in.json").exists()
+    assert not list(runtime_dir.glob("*.tmp"))
+    brought = org["tmp"] / "files" / "brought-in"
+    assert not brought.exists() or not any(
+        brought.iterdir()
+    )  # no mirror nothing records
+    assert runtime.main(argv) == 0  # room again: the same bring, not refused
+    rows = json.loads((runtime_dir / "brought-in.json").read_text())
+    assert [r["as"] for r in rows] == ["vaults"]
+
+
+def test_an_atomic_write_that_fails_part_way_leaves_the_file_as_it_was(
+    tmp_path, monkeypatch
+):
+    import runtime
+
+    f = tmp_path / "x.json"
+    f.write_text("old\n")
+
+    class Full(io.TextIOWrapper):
+        def write(self, s):
+            super().write(s[:3])
+            raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr("os.fdopen", lambda fd, mode, **k: Full(io.FileIO(fd, "w")))
+    with pytest.raises(OSError):
+        runtime.write_atomic(f, "new and longer\n")
+    assert f.read_text() == "old\n" and [p.name for p in tmp_path.iterdir()] == [
+        "x.json"
+    ]
 
 
 def test_only_a_reader_the_install_holds_is_run(org):
@@ -497,3 +597,47 @@ def test_run_secrets_audit_finds_the_secret_by_place_and_never_shows_it(org):
     got = run(HERE / "runtime.py", "run", "--box", box, "secrets-audit")
     assert got.returncode == 42, got.stderr  # a finding that wants the person
     assert "wifi.md" in got.stdout and "hunter2" not in got.stdout + got.stderr
+def test_a_box_laid_inside_the_folder_it_reads_is_refused_by_every_verb(org):
+    tmp = org["tmp"]
+    pile = tmp / "files"
+    laid = pile / "box"  # a box in its pile: BOX.runtime would be read back
+    laid.mkdir()
+    (laid / "kernel.json").write_text(json.dumps({"pile": str(pile)}))
+    verbs = (["ask", "--box", laid, "what"], ["refresh", "--box", laid],
+             ["provider", "--box", laid], ["backup", "--box", laid, "--to", tmp / "bk"],
+             ["run", "--box", laid, "x"], ["bring", "--box", laid, "--reader", "r",
+              "--as", "l", "--from", tmp / "vault-a"])  # fmt: skip
+    for argv in verbs:
+        got = run(HERE / "runtime.py", *argv)
+        assert got.returncode == 2 and "lay the box beside" in got.stderr, argv
+    assert not (pile / "box.runtime").exists()
+    # start, which makes the box, is held to the pile it was given
+    got = run(HERE / "runtime.py", "start", "--box", pile / "box2", "--pile", pile,
+              "--policy", org["pol"], "--registrar", org["key"], "--key", tmp / "k2")  # fmt: skip
+    assert got.returncode == 2 and "lay the box beside" in got.stderr
+    assert not (pile / "box2").exists() and not (pile / "box2.runtime").exists()
+    # a source counts as much as the pile, and a link into the folder as the folder
+    (laid / "kernel.json").write_text(
+        json.dumps({"pile": str(tmp / "other"), "sources": {"v": str(pile)}})
+    )
+    assert (
+        "lay the box beside"
+        in run(HERE / "runtime.py", "refresh", "--box", laid).stderr
+    )
+
+
+def test_a_box_beside_its_folder_or_under_a_hidden_one_still_works(org):
+    import runtime
+
+    tmp = org["tmp"]
+    pile = tmp / "files"
+    hidden = pile / ".willow" / "box"
+    hidden.mkdir(parents=True)
+    (hidden / "kernel.json").write_text(json.dumps({"pile": str(pile)}))
+    assert runtime.in_reach(hidden) == ""
+    assert runtime.in_reach(org["box"]) == ""  # beside the pile
+    assert runtime.in_reach(tmp / "nothing-yet") == ""
+    got = run(HERE / "runtime.py", "provider", "--box", hidden)
+    assert (
+        "lay the box beside" not in got.stderr
+    )  # past the check, whatever it says next

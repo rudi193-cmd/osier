@@ -251,6 +251,8 @@ bite, the box's record.
 
 from __future__ import annotations
 
+import contextlib
+import errno
 import hashlib
 import importlib.util
 import time
@@ -357,6 +359,73 @@ def beside(box: Path) -> Path:
     return d
 
 
+_LOCKS: dict[str, int] = {}  # the box locks this process holds, and how deep
+
+
+@contextlib.contextmanager
+def box_lock(box: Path):
+    """One writer at a time to what is kept beside the box, across processes
+    (flock on POSIX, msvcrt.locking on Windows; a lock file of its own, since
+    the files it guards are replaced). It may be taken again by the process
+    that holds it, so a verb can hold it for all it does and the helpers
+    inside still take it for their own write. Waits for the other."""
+    path = str(beside(box) / ".lock")
+    if _LOCKS.get(path):
+        _LOCKS[path] += 1
+        try:
+            yield
+        finally:
+            _LOCKS[path] -= 1
+        return
+    with open(path, "a+b") as fh:
+        try:
+            import fcntl
+        except ImportError:  # Windows
+            import msvcrt
+
+            fh.seek(0)
+            while True:
+                try:
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)
+                    break
+                except OSError:
+                    continue  # LK_LOCK gives up after ten tries: wait on
+        else:
+            fcntl.flock(fh, fcntl.LOCK_EX)
+        _LOCKS[path] = 1
+        try:
+            yield
+        finally:
+            del _LOCKS[path]
+            if os.name == "nt":
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+def write_atomic(f: Path, text: str) -> None:
+    """F holds TEXT whole or what it held before, never part: written to a
+    file of its own beside it, flushed to disk, then renamed over it. If the
+    write fails (a full disk) nothing of it is left and F is as it was."""
+    fd, tmp = tempfile.mkstemp(dir=f.parent, prefix=f.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, f)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp)
+        raise
+
+
+def say_why(e: OSError) -> str:
+    """What failed, in words: 'No space left on device', not a traceback."""
+    return e.strerror or errno.errorcode.get(e.errno or 0, "") or str(e)
+
+
 def keep_names(box: Path) -> str:
     """The registry checked again, and what it found kept beside the box
     for the Provider, which can't check it itself: who each key is, or
@@ -404,6 +473,32 @@ def read_places(cfg: dict) -> list[Path]:
     out += [Path(v).resolve() for v in cfg.get("sources", {}).values()
             if not v.startswith("@")]  # fmt: skip
     return out
+
+
+def in_reach(box: Path, reads: list[Path] | None = None) -> str:
+    """ "" when the box and its runtime folder (BOX.runtime) are clear of every
+    folder the box reads, else why not. READS is those folders; by default
+    the box's own kernel.json's pile and sources (read for those paths only,
+    never the key it names). The kernel serves every file under such a folder
+    as the person's own passage, so the index and a reader's output kept in
+    BOX.runtime would be read back into themselves. A hidden folder (a name
+    beginning with a dot) is skipped by the kernel's walk, so a box under
+    ~/notes/.willow/box is fine."""
+    if reads is None:
+        cfg = config(box)
+        reads = read_places(cfg) if cfg else []
+    mine = {"the box": box.resolve(),
+            "its runtime folder": box.parent.resolve() / (box.name + ".runtime")}  # fmt: skip
+    for folder in reads:
+        for what, at in mine.items():
+            if inside(at, folder) and not any(
+                part.startswith(".") for part in at.relative_to(folder).parts
+            ):
+                return (f"{what} ({at}) is inside {folder}, a folder this box reads, "
+                        "so what is kept there would be read back as the person's "
+                        "own files; lay the box beside that folder, not in it "
+                        "(or under a hidden folder, one whose name begins with a dot)")  # fmt: skip
+    return ""
 
 
 def brought(box: Path) -> list[dict]:
@@ -487,15 +582,16 @@ def keep_held_from(box: Path, under: str, reach: dict[str, str]) -> None:
     Model Context Provider, which can't read a grant: the files UNDER a
     mirror replaced by REACH, every other mirror's as it was."""
     f = beside(box) / HELD_FROM
-    try:
-        was = json.loads(f.read_text(encoding="utf-8"))["files"]
-    except (OSError, ValueError, KeyError, TypeError):
-        was = {}
-    now = {r: w for r, w in was.items() if not r.startswith(under + "/")}
-    now.update(reach)
-    tmp = f.with_suffix(".tmp")
-    tmp.write_text(json.dumps({"files": dict(sorted(now.items()))}, indent=1) + "\n")
-    tmp.replace(f)
+    with box_lock(box):  # read, change, write: no other writer between
+        try:
+            was = json.loads(f.read_text(encoding="utf-8"))["files"]
+        except (OSError, ValueError, KeyError, TypeError):
+            was = {}
+        now = {r: w for r, w in was.items() if not r.startswith(under + "/")}
+        now.update(reach)
+        write_atomic(
+            f, json.dumps({"files": dict(sorted(now.items()))}, indent=1) + "\n"
+        )
 
 
 def held_from(box: Path) -> dict[str, str] | None:
@@ -613,43 +709,66 @@ def do_bring(o: dict) -> int:
     this = {"reader": name, "as": label, "from": sorted(map(str, froms))}
     if opts:
         this["options"] = opts
+    # one bring at a time into a box: each reads what the others recorded,
+    # adds its own, and writes it whole, so none is lost
+    with box_lock(box):
+        return bring_in(box, cfg, held, script, name, label, froms, opts, this, mirror)
+
+
+def bring_in(box, cfg, held, script, name, label, froms, opts, this, mirror) -> int:
+    narrated = label == NARRATORS
     rows = brought(box)
     if mirror.exists() and this not in rows:
         return refuse(f"{mirror} is there already, from another bringing")
+    fresh = this not in rows  # then the mirror is this run's own: nothing was there
 
     # narrators' words are read beside the box first, and only what their
     # grants let out goes where the box reads
     stage = beside(box) / "narrators-stage" / f"{name}-{label}"
     to = stage if narrated else mirror
     shutil.rmtree(stage, ignore_errors=True)
-    made = not to.exists()
-    to.mkdir(parents=True, exist_ok=True)
-    codes, said, how = mirror_with(held, name, script, froms, opts, to)
-    if REFUSED in codes:
-        if made:  # only this run's own output is in it: none is left to block the next
-            shutil.rmtree(to)
-        return refuse(f"{name} refused: {'; '.join(said)}")
-    back: dict = {}
-    if narrated:
-        got = let_in(box, held, stage, mirror)
-        shutil.rmtree(stage.parent, ignore_errors=True)
-        if isinstance(got, str):
-            shutil.rmtree(mirror, ignore_errors=True)
-            return refuse(f"consent-register: {got}")
-        back = got[0]
-    if this not in rows:
-        (beside(box) / "brought-in.json").write_text(
-            json.dumps(rows + [this], indent=1) + "\n"
-        )
-    if ALIVE not in codes:
-        print(f"{name} found nothing to read in {', '.join(f.name for f in froms)}")
-        return ESCALATE
-    print(f"brought in {len(froms)} folder{'s' * (len(froms) > 1)} with {name}"
-          f"{' ' + how if how else ''}, to {mirror}")  # fmt: skip
-    if narrated:
-        held_back(box, back, mirror, Path(cfg["pile"]).resolve())
-    print(f"index: {keep_index(box)}")
-    return ESCALATE if back else ALIVE
+    recorded = False
+    try:
+        to.mkdir(parents=True, exist_ok=True)
+        codes, said, how = mirror_with(held, name, script, froms, opts, to)
+        bad = [c for c in codes if c not in (ALIVE, ESCALATE)]
+        if bad:
+            if (
+                fresh or narrated
+            ):  # only this run's own output is in it: none is left to block the next
+                shutil.rmtree(to, ignore_errors=True)
+            return refuse(f"{name} {'refused' if REFUSED in codes else 'failed'}: "
+                          f"{'; '.join(said) or 'exit ' + str(bad[0])}")  # fmt: skip
+        back: dict = {}
+        if narrated:
+            got = let_in(box, held, stage, mirror)
+            shutil.rmtree(stage.parent, ignore_errors=True)
+            if isinstance(got, str):
+                shutil.rmtree(mirror, ignore_errors=True)
+                return refuse(f"consent-register: {got}")
+            back = got[0]
+        if fresh:
+            write_atomic(beside(box) / "brought-in.json",
+                         json.dumps(rows + [this], indent=1) + "\n")  # fmt: skip
+            recorded = True
+        if ALIVE not in codes:
+            print(f"{name} found nothing to read in {', '.join(f.name for f in froms)}")
+            return ESCALATE
+        print(f"brought in {len(froms)} folder{'s' * (len(froms) > 1)} with {name}"
+              f"{' ' + how if how else ''}, to {mirror}")  # fmt: skip
+        if narrated:
+            held_back(box, back, mirror, Path(cfg["pile"]).resolve())
+        print(f"index: {keep_index(box)}")
+        return ESCALATE if back else ALIVE
+    except OSError as e:
+        if not recorded:  # nothing recorded, so nothing left: the same bring runs again
+            if fresh:
+                shutil.rmtree(mirror, ignore_errors=True)
+            shutil.rmtree(stage.parent, ignore_errors=True)
+        kept = ("; the bringing is recorded, bring again to finish it" if recorded
+                else "; nothing was kept, run the same bring again")  # fmt: skip
+        return refuse(f"couldn't finish bringing in: {say_why(e)}"
+                      f" ({getattr(e, 'filename', None) or 'writing'}){kept}")  # fmt: skip
 
 
 # ── start ────────────────────────────────────────────────────────────────────
@@ -974,28 +1093,35 @@ def install(box: Path, policy: Path | None = None, registrar: str | None = None)
     Given both, it is written, the first time; the registrar never changes
     after (a new one is a new install), the policy may, signed by it."""
     f = beside(box) / "install.json"
-    try:
-        was = json.loads(f.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        was = None
+
+    def read():
+        try:
+            return json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+
+    was = read()
     if policy is None:
         return was, None
-    if was and was.get("registrar") != registrar:
-        return (
-            None,
-            "this box's install has another registrar; a new one is a new install",
-        )
-    now = {**(was or {}), "policy": str(policy.resolve()), "registrar": registrar}
-    if now != was:
-        f.write_text(json.dumps(now, indent=1) + "\n")
+    with box_lock(box):  # read again under the lock: another may have written
+        was = read()
+        if was and was.get("registrar") != registrar:
+            return (
+                None,
+                "this box's install has another registrar; a new one is a new install",
+            )
+        now = {**(was or {}), "policy": str(policy.resolve()), "registrar": registrar}
+        if now != was:
+            write_atomic(f, json.dumps(now, indent=1) + "\n")
     return now, None
 
 
 def remember(box: Path, **fields) -> None:
     """Add to what the install keeps (its share identity, its registry)."""
     f = beside(box) / "install.json"
-    was = json.loads(f.read_text(encoding="utf-8"))
-    f.write_text(json.dumps({**was, **fields}, indent=1) + "\n")
+    with box_lock(box):
+        was = json.loads(f.read_text(encoding="utf-8"))
+        write_atomic(f, json.dumps({**was, **fields}, indent=1) + "\n")
 
 
 def checked(box: Path):
@@ -1150,8 +1276,17 @@ def weights_sha(box: Path, f: Path) -> str:
         for block in iter(lambda: fh.read(1 << 20), b""):
             h.update(block)
     kept = kept if isinstance(kept, dict) else {}
-    kept[str(f)] = {"details": details(st), "sha256": h.hexdigest(), "at": at}
-    kept_at.write_text(json.dumps(kept, indent=1) + "\n")
+    with box_lock(box):  # others' entries, read again, are not lost
+        try:
+            kept = json.loads(kept_at.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            kept = {}
+        kept = kept if isinstance(kept, dict) else {}
+        kept[str(f)] = {"details": details(st), "sha256": h.hexdigest(), "at": at}
+        try:
+            write_atomic(kept_at, json.dumps(kept, indent=1) + "\n")
+        except OSError:
+            pass  # only a cache: the hash is right, and is read again next time
     return h.hexdigest()
 
 
@@ -1694,6 +1829,16 @@ def main(argv: list[str]) -> int:
             f"Willow isn't the pinned one ({off[0]}); python willow_pin.py check"
         )
     verb, rest = argv[0], argv[1:]
+    if (
+        "--box" in rest[:-1]
+    ):  # every verb names its box; none runs from one in its files
+        box = Path(rest[rest.index("--box") + 1])
+        reads = None
+        if verb == "start" and "--pile" in rest[:-1]:
+            reads = [Path(rest[rest.index("--pile") + 1]).resolve()]
+        stuck = in_reach(box, reads)
+        if stuck:
+            return refuse(stuck)
     if verb == "backup":
         if len(rest) != 4 or rest[0] != "--box" or rest[2] != "--to":
             return refuse("usage: runtime.py backup --box BOX --to FOLDER")
