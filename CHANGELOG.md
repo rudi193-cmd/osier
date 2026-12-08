@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The trial's two Marisols** (2026-12-08): Willow's money hour met the shop;
+  two people named Marisol, one registry, a decision sent to the wrong one;
+  six findings in docs/TRIAL-toy-store.md (47 to 52).
 - **The trial's van** (2026-12-08): a false history, signed by a dealer
   outside the organisation, carried through a decision and a bank draw,
   then corrected and the dealer revoked; eight findings in

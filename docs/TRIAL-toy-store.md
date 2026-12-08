@@ -203,6 +203,39 @@ What it showed:
     (Nestor's `add_pair` returns the existing sealed row for a draft; the
     conflicting-draft check covers only a draft already there.)
 
+## The two Marisols
+
+Played after the van: Willow's money-hour demo (copied into play, Willow
+unchanged) met the shop. Neil joins Teo Marinescu's monthly money call as
+her new client; there, Marisol Archuleta, who keeps her grandmother Femia's
+ofrenda, orders a wooden puzzle cube, sealed. The shop already has a
+Marisol: Marisol Vega, on the register, registered at row 3 as "Marisol",
+and her nephew is the registrar.
+
+47. Neil asked his box "who is Marisol" and "what did Marisol order". Every
+    answer was Marisol Vega's register lines; "on: Jun, Marisol, Neil … 8
+    puzzle cube" reads like an answer to the second. The order itself is a
+    received package, which no question finds (6, with a cost).
+48. The registry held twice: "Marisol" was refused (bound already), and
+    "marisol" as reading the same as row 3. The first refusal says "it
+    doesn't say replace", and `--replace` is what a hurried registrar
+    reaches for. On a copy of the registry, before the full name was
+    added: `add --name Marisol --replace` moved an employee's name to an
+    outside customer's key, with no reason asked for, and every package
+    Marisol Vega ever sent now reads "replaced at row 8 ()".
+49. Nothing in osier sends by name, so a person does: `list` shows keys cut
+    to 12 characters, the names file has them whole, and Theo took the first
+    name that starts "Marisol". Row 3. Marisol Vega received a decision
+    about a stranger's grandmother's ofrenda, "steady", and it read fine.
+50. "For" names the addressee and keeps no one out. Marisol Archuleta's box
+    said `not-for-you` and printed the whole answer: a package is signed,
+    not sealed shut.
+51. The resend to Archuleta `--replaces` the misdirected one, and says so to
+    her. Marisol Vega, who got the wrong one, is never told.
+52. With Teo's minutes brought in, `people` makes one Marisol of two: "in 8
+    files, 2023-03-06 to 2027-01-24". Neil's own sealed decision says
+    "Marisol's puzzle cube": the ambiguity is in signed text now.
+
 ## Mistakes of the trial's own
 
 A register log written two weeks into the future (it filled `coming-up`);
