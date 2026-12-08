@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **The pin holds what its add-ons reach** (2026-12-08): `share` and
+  `openai-compatible` load privacy's code by path, and the pin didn't name
+  privacy, so its files weren't held to their hashes, and a copy of the
+  pinned files alone (a bundle, as ratatosk's rat now makes) would have
+  failed. Privacy is pinned, at the same Willow commit, and `repin`
+  refuses a pin missing an add-on a pinned one reaches, naming it to
+  `--add`; `tests/test_willow_pin.py` holds the pin to it. Rat's first
+  bundle found the gap (batch-ask reaching `todo`).
 - **On Willow main** (2026-12-07): Willow's pin moves from the branch
   commit the last round was built on to Willow main, where that work
   merged (Willow #439): the same kernel and add-ons, now on main's

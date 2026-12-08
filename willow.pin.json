@@ -12,6 +12,7 @@
     "openai-compatible",
     "parallel-read",
     "persona-card",
+    "privacy",
     "share",
     "test-shards",
     "todo"
@@ -49,6 +50,8 @@
     "adapters/deps/in-process/requirements-floor.txt": "250e905d91f5c349f112fcdae79dc8ad2096abc3fa53e4de6e904592bf885d08",
     "adapters/deps/in-process/requirements.txt": "8cb04c31c192920d8018c570e474c48feadc4ffb1876c0a20f2cc66b893e870a",
     "adapters/stdlib/test-shards/README.md": "2343c736baa39630036fe0cd496252f063fad5d9c7f371136a31b7e291906a12",
-    "adapters/stdlib/test-shards/shards.py": "843505fd16d149e9b93d9f5418bb378f68afd30b05bfb19e381342112c2907a2"
+    "adapters/stdlib/test-shards/shards.py": "843505fd16d149e9b93d9f5418bb378f68afd30b05bfb19e381342112c2907a2",
+    "adapters/stdlib/privacy/README.md": "a746627618ed637353cc5ec54c47af94e85d8146d27a9166588a7fff14ce7b0b",
+    "adapters/stdlib/privacy/privacy.py": "71dd1ee4a2eb7ecb65b9bff57b3821f0329755abaec9ae5e412333c9968cf189"
   }
 }
