@@ -460,7 +460,7 @@ def test_receive_checks_the_package_and_whose_keys_signed_it(org):
         "--package",
         tmp / "ines.pkg",
     )
-    assert got.returncode == 0 and "good" in got.stdout and "Ines" in got.stdout, (
+    assert got.returncode == 0 and "holds" in got.stdout and "Ines" in got.stdout, (
         got.stdout
     )
     # what the check found is kept beside the install, for the Provider
