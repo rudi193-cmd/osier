@@ -1925,6 +1925,12 @@ def do_backup(box: Path, to: Path) -> int:
     print(f"the box: {made.group(0) if made else got.stdout.strip()}")
     print(f"beside it: {zip_to.name} ({', '.join(f.name for f in files)})")
     print("neither holds your seal key or your share identity: keep those apart")
+    cfg = config(box)
+    folders = read_places(cfg) if cfg else []
+    if folders:  # the files are the person's, where they live: say so
+        print("nor your files, which stay where they are; back these up yourself:")
+        for f in folders:
+            print(f"  {f}")
     return ALIVE
 
 

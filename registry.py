@@ -1,7 +1,8 @@
 """registry.py: who a share key belongs to, as a registrar says. Python 3.9+.
 
     python registry.py open   --to REG --id IDFILE --org NAME [--now TS]
-    python registry.py add    --reg REG --id IDFILE --name NAME --key KEY [--replace] [--why TEXT] [--now TS]
+    python registry.py add    --reg REG --id IDFILE --name NAME --key KEY [--replace] [--why TEXT]
+                              [--outside WHAT] [--now TS]
     python registry.py revoke --reg REG --id IDFILE --name NAME --why TEXT [--now TS]
     python registry.py check  --reg REG --registrar KEY [--seen FILE] [--names FILE]
     python registry.py list   --reg REG --registrar KEY [--seen FILE] [--names FILE]
@@ -36,6 +37,13 @@ it and names the registrar's key. After it:
   which needs a confusables table, and two names differing only by an accent.
 - `revoke` ends a name's key from that row on, with the reason: someone
   left, or a key was seen.
+- `add --outside WHAT` binds a party outside the organisation, by what they
+  are to it ("supplier", "auditor", "the bank"): most of what a business
+  receives comes from outside, and "no one this registry names" says
+  nothing of a supplier the registrar already knows. They are held to the
+  same rules as a person, and `who` says it: `Birchwood, outside
+  (supplier), the key registered at row 4`. Only such a row carries the
+  field, so a registry with none is the same bytes as before it.
 
 **The reader's one trust** is the registrar's key, met once (handed over
 with a laptop, read off a card): `--registrar KEY`. `check` holds every row
@@ -114,9 +122,10 @@ ALIVE, ESCALATE, REFUSED = 0, 42, 2
 MARK = b"osier-registry/1\x1f"  # what a row's signature is over
 KINDS = {"open", "add", "revoke"}
 ROW = {"n", "kind", "org", "name", "key", "why", "replace", "ts", "prev", "by", "sig"}
+OUTSIDE = "outside"  # an add only, and only when said: a party outside the organisation
 FLAGS = {
     "open": ({"--to", "--id", "--org"}, {"--now"}),
-    "add": ({"--reg", "--id", "--name", "--key"}, {"--replace", "--why", "--now"}),
+    "add": ({"--reg", "--id", "--name", "--key"}, {"--replace", "--why", "--outside", "--now"}),
     "revoke": ({"--reg", "--id", "--name", "--why"}, {"--now"}),
     "check": ({"--reg", "--registrar"}, {"--seen", "--names"}),
     "list": ({"--reg", "--registrar"}, {"--seen", "--names"}),
@@ -250,6 +259,10 @@ class State:
             elif row["replace"]:
                 return f"row {n}: replace, but {name} is bound to nothing"
             self.look(n, "name", name)
+            if OUTSIDE in row:
+                bad = name_problem(row[OUTSIDE])
+                if bad:
+                    return f"row {n}: what {name} is to the organisation {bad}"
             self.live[name] = (key, n)
             self.keys[key] = {
                 "name": name,
@@ -258,6 +271,8 @@ class State:
                 "how": "",
                 "why": "",
             }
+            if OUTSIDE in row:
+                self.keys[key][OUTSIDE] = row[OUTSIDE]
             return None
         if kind == "revoke":
             if name not in self.live:
@@ -276,8 +291,9 @@ def problems(rows: list[dict], registrar: str) -> tuple[State, list[str]]:
     for i, row in enumerate(rows):
         if (
             not isinstance(row, dict)
-            or row.keys() != ROW
+            or row.keys() not in (ROW, ROW | {OUTSIDE})
             or row.get("kind") not in KINDS
+            or (OUTSIDE in row and row["kind"] != "add")
         ):
             return state, out + [f"row {i} is not a registry row"]
         if row["n"] != i:
@@ -376,14 +392,22 @@ def do_add(o: dict) -> int:
     name, why = spelling(state, o["--name"])
     if why:
         return refuse(why)
+    outside = {}
+    if "--outside" in o:
+        outside = {OUTSIDE: tidy(o["--outside"])}
+        bad = name_problem(outside[OUTSIDE])
+        if bad:
+            return refuse(f"--outside {o['--outside']!r} {bad}")
     trial = {"n": len(rows), "kind": "add", "name": name, "key": o["--key"],
-             "why": o.get("--why", ""), "replace": "--replace" in o}  # fmt: skip
+             "why": o.get("--why", ""), "replace": "--replace" in o, **outside}  # fmt: skip
     broke = state.apply(trial)
     if broke:
         return refuse(broke)
     append(reg, seed, rows, kind="add", name=name, key=o["--key"],
-           why=o.get("--why", ""), replace="--replace" in o, ts=o.get("--now") or now())  # fmt: skip
-    print(f"row {len(rows)}: {name} is {o['--key']}")
+           why=o.get("--why", ""), replace="--replace" in o, ts=o.get("--now") or now(),
+           **outside)  # fmt: skip
+    said = f", outside ({outside[OUTSIDE]})" if outside else ""
+    print(f"row {len(rows)}: {name}{said} is {o['--key']}")
     return ALIVE
 
 
@@ -521,7 +545,8 @@ def do_list(o: dict) -> int:
         said = (
             f"{k['how']} at row {k['ended']}: {k['why']}" if k["ended"] else "standing"
         )
-        print(f"{k['name']:12} {share.short(key)}  row {k['row']}, {said}")
+        out = f" (outside: {k[OUTSIDE]})" if OUTSIDE in k else ""
+        print(f"{k['name']:12} {share.short(key)}  row {k['row']}, {said}{out}")
     return ALIVE
 
 
@@ -540,7 +565,7 @@ def named(state: State, layer: dict) -> tuple[str, bool]:
         return (f"two people: its rotations run through keys registered to "
                 f"{' and '.join(sorted(names))}"), False  # fmt: skip
     i, k = found[-1]
-    who = k["name"]
+    who = k["name"] + (f", outside ({k[OUTSIDE]})" if OUTSIDE in k else "")
     if line[i] == key:
         said = f"{who}, the key registered at row {k['row']}"
     else:

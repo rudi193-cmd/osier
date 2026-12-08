@@ -403,6 +403,8 @@ def test_backup_keeps_the_box_and_what_is_beside_it_never_a_secret(walker, tmp_p
     with zipfile.ZipFile(mine) as z:
         assert z.namelist() == ["install.json"]
     assert any(usb.glob("willow-backup-*.zip"))
+    pile = json.loads((walker["box"] / "kernel.json").read_text())["pile"]
+    assert "nor your files" in got.stdout and str(Path(pile).resolve()) in got.stdout
     got = rt("backup", "--box", walker["box"], "--to", walker["box"].parent)
     assert got.returncode == 2 and "share identity" in got.stderr
     got = rt("backup", "--box", walker["box"], "--to", tmp_path / "nowhere")

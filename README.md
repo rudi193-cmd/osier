@@ -40,6 +40,9 @@ signed so a reader can check it without trusting the file:
   so a look-alike can't take a key's place; registries written before still
   check, with a `note:` for each such row;
 - `revoke` ends a key, with the reason, for someone who left;
+- `add --outside WHAT` names a party outside the organisation (a supplier,
+  an auditor, the bank) under the same rules, so a package from them reads
+  as `Birchwood, outside (supplier)` and not as no one;
 - a reader holds the whole file to the registrar's key, met once, and
   keeps how much of it they have seen, so a copy cut short to hide a
   revoke doesn't hold; and asks `who` of a package: for each layer, the
@@ -81,7 +84,7 @@ to install beyond Python:
 - **the base**, what everyone at work uses: readers for office documents,
   mail and calendars; `privacy`, `pii-audit` and `secrets-audit`; the pages `digest`,
   `coming-up`, `todo`, `people`, `minutes` and `stale-answers`; `decisions`,
-  `retire` and `why-not`; `share` and `tip-pin`; `starter-words`; and the
+  `retire` and `why-not`; `share`, `tip-pin` and `backup`; `starter-words`; and the
   three the runtime runs to be fast, `index-cache`, `batch-ask` and
   `parallel-read`;
 - **allowed by default**, for a person to add by their seal: readers for

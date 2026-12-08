@@ -13,7 +13,6 @@
  },
  "allow": {
   "forecasts": "A prediction written before an outcome and settled by seal, for a contest decided by a call made in advance.",
-  "backup": "The record in one zip, checked before it is kept, never beside the key.",
   "restore-drill": "A backup restored into scratch and verified there."
  }
 }

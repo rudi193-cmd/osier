@@ -17,6 +17,7 @@
   "retire": "Sets aside an approved answer that no longer holds, only when the person seals it: the way back from a yes.",
   "why-not": "When the answer is 'not enough to say', which words found nothing and what file would have answered, so nothing is made up to fill the gap.",
   "share": "A sealed answer sent to a colleague, checkable by them and by whoever they pass it to, never the folder: how answers travel between people.",
+  "backup": "The box and its record in one zip, every byte and the chain checked before it is kept, never beside the key: losing a person's record is the worst thing that can happen to it. The files stay where they are; backup says which to keep yourself.",
   "tip-pin": "Where the record ends, written where willow can't reach, so rows cut off the end are caught; a chain alone catches an edit, not a cut.",
   "starter-words": "A first-day words list (owes = invoice, outstanding), so a question in one word finds a file that uses another.",
   "index-cache": "Keeps the box's index between questions and rebuilds it only when a file moved; indexed-bite and the runtime's bring use it.",

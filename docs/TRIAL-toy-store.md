@@ -136,6 +136,20 @@ and want a decision rather than a fix.
 38. **By design?** The registry names only the organisation's people: a
     supplier is always "no one this registry names".
 
+## Decided, 2026-12-08
+
+The seven marked **By design?**, with the owner:
+
+| | Decided | Where |
+|---|---|---|
+| 22 | Keep a reopen condition the person's call, but warn when a reopen comes before it is met | Willow's `decisions` |
+| 26 | A proposal citing nothing says so on purpose, and isn't filed under the last bite | Willow's kernel |
+| 31 | The seal page gets "send back": a decline that carries a note to whoever proposed it; the kernel's decline stays final | the Provider's seal page |
+| 35 | Backup is in the work base | here: base.json |
+| 36 | Backup names the folders it leaves out | here: runtime.py backup |
+| 37 | Still to talk over: keep the row as evidence, and change its word | here or Willow's `share` |
+| 38 | The registrar may name a party outside the organisation | here: registry.py add --outside |
+
 ## Mistakes of the trial's own
 
 A register log written two weeks into the future (it filled `coming-up`);

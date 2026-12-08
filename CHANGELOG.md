@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **Backup is in the work base** (2026-12-08): losing a person's record is
+  the worst that can happen to it, and the toy-store trial needed IT to
+  re-sign the policy before its owner could back up. It is local and needs
+  nothing installed. The prize-draws example, which only allowed it, no
+  longer names it.
+- **Backup says which files it leaves out** (2026-12-08): the files are the
+  person's and stay where they are, and `runtime.py backup` now names each
+  folder the box reads, to keep yourself; the trial's owner thought a 15 KB
+  zip held his shop.
+- **A party outside the organisation** (2026-12-08): `registry.py add
+  --outside WHAT` binds a supplier, an auditor or the bank to their key
+  under the same rules as a person, and `who` and `list` say so. Only such a
+  row carries the field: a registry without one is the same bytes, and
+  checks as before. A registry with one doesn't check under an osier from
+  before this, and the Provider shows the name without "outside" until it
+  learns the field.
 - **A trial played as a game** (2026-12-08): a made-up toy store run on
   the work base from Dec 8 to Christmas Eve, colleagues' sealed answers and
   the Provider's seal page included; 38 things that broke, seven marked as

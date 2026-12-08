@@ -270,3 +270,53 @@ def test_a_registry_from_before_these_rules_still_holds(tmp_path):
     old = run(HERE / "registry.py", "revoke", "--reg", reg, "--id", idf,
               "--name", "Ana​", "--why", "left", "--now", TS)  # fmt: skip
     assert old.returncode == 0 and check(reg, key).returncode == 0
+
+
+def test_a_party_outside_is_named_as_outside(tmp_path):
+    reg, idf, key = opened(tmp_path)
+    supplier = ident(tmp_path / "birchwood")
+    got = add(reg, idf, "Birchwood", supplier, "--outside", "supplier")
+    assert got.returncode == 0 and "Birchwood, outside (supplier)" in got.stdout
+    assert add(reg, idf, "Ana", ident(tmp_path / "a")).returncode == 0
+    assert check(reg, key).returncode == 0
+    listed = run(HERE / "registry.py", "list", "--reg", reg, "--registrar", key).stdout
+    assert "(outside: supplier)" in listed
+    rows, _ = registry.read(reg)
+    state, bad = registry.problems(rows, key)
+    assert not bad
+    said, stands = registry.named(state, {"from": supplier, "rotations": [], "ts": TS})
+    assert (
+        stands and said == "Birchwood, outside (supplier), the key registered at row 1"
+    )
+    said, _ = registry.named(state, {"from": rows[2]["key"], "rotations": [], "ts": TS})
+    assert said == "Ana, the key registered at row 2"
+    names = tmp_path / "names.json"
+    run(
+        HERE / "registry.py",
+        "check",
+        "--reg",
+        reg,
+        "--registrar",
+        key,
+        "--names",
+        names,
+    )
+    assert json.loads(names.read_text())["keys"][supplier]["outside"] == "supplier"
+
+
+def test_outside_is_only_an_adds_and_held_to_the_name_rules(tmp_path):
+    reg, idf, key = opened(tmp_path)
+    b = ident(tmp_path / "b")
+    got = add(reg, idf, "Birchwood", b, "--outside", "sup​plier")
+    assert got.returncode == 2 and "can't see" in got.stderr
+    got = add(reg, idf, "Birchwood", b, "--outside", "  ")
+    assert got.returncode == 2 and "is empty" in got.stderr
+    assert not reg.read_text().strip().count("\n")  # nothing written past the open
+    assert add(reg, idf, "Ana", ident(tmp_path / "a")).returncode == 0
+    rows = [json.loads(line) for line in reg.read_text().splitlines()]
+    assert "outside" not in rows[1]  # a row without it is the bytes it always was
+    rows[0]["outside"] = "supplier"  # on an open: no registry row
+    bad = tmp_path / "bad.jsonl"
+    bad.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    got = check(bad, key)
+    assert got.returncode == 42 and "row 0 is not a registry row" in got.stdout
