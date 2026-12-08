@@ -10,6 +10,11 @@
   refuses a pin missing an add-on a pinned one reaches, naming it to
   `--add`; `tests/test_willow_pin.py` holds the pin to it. Rat's first
   bundle found the gap (batch-ask reaching `todo`).
+- **The grove, written down** (2026-12-08): docs/OPEN.md's "The grove"
+  holds the tiers being settled (osier, specialty stacks, sub-stacks),
+  what the houses share counted against osier's base, the pins as they
+  stand, the pin tool's three copies, and Willow #87 as the grove's map.
+  Nothing built.
 - **On Willow main** (2026-12-07): Willow's pin moves from the branch
   commit the last round was built on to Willow main, where that work
   merged (Willow #439): the same kernel and add-ons, now on main's

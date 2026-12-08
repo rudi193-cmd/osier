@@ -225,6 +225,104 @@ above: fewer of the 20 served, and the 9 of 10 kept. AGENTS.md forbids
 loosening the rule for recall. Tightening it is a decision for Willow, not
 for this repo. `python tools/noise.py BOX` measures it again.
 
+## The grove: tiers, and what pins to what
+
+Talked through 2026-12-08, and still being settled by the owner: nothing
+below is built, and nothing here moves until it is. Willow keeps all of
+its add-ons; nothing is carved out of it. Things grow from it, a grove:
+
+```
+Willow: the kernel and every add-on
+ └─ osier: runs any personal thing
+     ├─ specialty stacks: one per kind of folder (an archive, intake,
+     │   a choir, a smallholding, work …)
+     │   └─ sub-stacks: one very specific project each (NASA, the
+     │       Squirrel, a county historical society …)
+```
+
+**What the houses share, counted 2026-12-08** from the base files of
+NASA (nasa-archive), the Squirrel and the Intake Desk in safe-app-store,
+against osier's base.json:
+
+- **All three: 21 add-ons.** 7 are in osier's base (people, privacy,
+  digest, why-not, batch-ask, index-cache, stale-answers); 14 are not:
+  consent-register, place-names, interview-prep, timeline, first-mention,
+  fuzzy-dates, nicknames, on-this-day, contradictions, kept-clash,
+  what-changed, box-health, persona-card, seals-waiting.
+- **NASA and the Squirrel only: 14 more**, the keeping and the telling:
+  backup, fixity, format-rot, three-two-one, restore-drill, ro-crate,
+  turns, narrator-review, memoir, print, fuzzy-people, duplicates,
+  clauses, json-paths.
+- **One house each:** gather and web-pages (NASA), family-tree (the
+  Squirrel), claim-check (the Desk).
+- **What every house drops from osier's base: 10** (office, mail,
+  calendar, minutes, todo, decisions, indexed-bite, pii-audit, retire,
+  secrets-audit); the Desk drops 5 more.
+
+So the archive is a specialty stack in all but name: the 21 and the
+keeping set, with NASA and the Squirrel as its sub-stacks, and a county
+historical society (Seward County, Nebraska) the general case of which
+each is one house. The Desk shares the archive's 21 and none of its
+keeping: its own specialty stack (intake, in front of the archive), or a
+sub-stack of the archive. **The owner's call.**
+
+**What doesn't fit the shape yet:**
+
+- **osier's base is written for work**, not for any personal thing: its
+  `about` says "what everyone at work uses", and it leads with the 10
+  every house drops. At the top, its base may want to be the general
+  personal set, and work a specialty stack beside the archive.
+- **Bases don't layer.** `--base` names one whole file, so each house's
+  base is complete on its own and the middle tier exists only as copied
+  lines, each house's reworded ("a member's archive", "the family's
+  archive"). Two ways: (a) the specialty stack ships its base, each house
+  keeps its own whole file, and a check holds that the shared add-ons
+  match (no osier change; each house keeps its wording); or (b) osier
+  lets one base extend another, so a house lists only what it adds (less
+  copying; a change here, and the house takes the specialty's wording
+  unless it says its own line). (a) is cheaper first.
+- **Each tier would pin the one above**: a sub-stack its specialty stack,
+  a specialty stack osier, osier Willow. Today the houses pin osier
+  directly.
+
+**The pins as they stand (2026-12-08):**
+
+```
+Willow main 7df727e9 (newest; nothing pins it yet)
+ ├─ 3c69b8dd ◄─ osier main 2db0c0c ◄─ NASA, the Squirrel, the Desk
+ │                └─ provider.pin.json ─► Model-Context-Provider c66848ec
+ ├─ 3c69b8dd ◄─ Model-Context-Provider main
+ └─ f8e298ef ◄─ ratatosk (rat/), on Willow's branch ccr-5e837b98-2gc3sk
+```
+
+- Ratatosk alone is pinned off Willow's main, to a branch with no pull
+  request. It is promoted in safe-app-store (its own repo, on PyPI as
+  willow-ratatosk) and grows from Willow, not from osier.
+- A Willow merge ripples down: osier and the Provider repin, then the
+  houses. Willow squash-merges, so a pin to a branch's commit must move
+  after the merge.
+- **The pin tool is in three copies**: this repo's willow_pin.py, the
+  Provider's, and ratatosk's rat/willow_pin.py (which adds `bundle`). The
+  houses' osier.pin.json, checked by house_check.py, is the same job one
+  tier down. One change ("pin what an add-on reaches") was made three
+  times on 2026-12-08, on branches with no pull request yet. Where one
+  tool should live is open: not osier (Ratatosk would come to depend on
+  it), not Willow (the check would live in what it checks), not Ratatosk
+  (an agent's runtime); perhaps its own small repo, each user pinning the
+  tool's own hash. **The owner's call.**
+
+**Show your stack (Willow #87) as the grove's map.** #87 collects stacks:
+its seeds in Willow's stack/examples (choir, smallholding, teacher,
+reporter, maintainer, foster …) are specialty stacks, and a stack posted
+there for one choir is a sub-stack. stack-share pins each add-on's card
+by its sha256 but says nothing of what a stack grows from. A line
+"grows from: osier at a commit, the archive stack at a commit" would let
+each comment on #87 name its parent, so someone with a historical
+society's folder finds the archive stack and the houses grown from it.
+That line is a Willow add-on change, to wait until the tiers settle.
+stack-share prints only what was sealed, so a house's page comes from
+its keeper's machine by their seal; posting on #87 is the owner's.
+
 ## The launch
 
 Planned 2026-12-05. The steps that go outside (the release, the posts)
