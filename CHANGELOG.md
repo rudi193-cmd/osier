@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **docs/OPEN.md: a proposal that cites nothing** (2026-12-08). Finding 26
+  of the toy-store trial, written down as an open question for Willow's
+  kernel: what happens now, why it isn't built here, the three things to
+  decide first, and its test.
 - **The trial's two Marisols** (2026-12-08): Willow's money hour met the shop;
   two people named Marisol, one registry, a decision sent to the wrong one;
   six findings in docs/TRIAL-toy-store.md (47 to 52).

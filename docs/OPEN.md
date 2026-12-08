@@ -192,6 +192,36 @@ See [TRIAL-software-company.md](TRIAL-software-company.md).
 - A question about something the files don't hold can still get passages
   that share half its words; see "The half rule", below.
 
+## A proposal that cites nothing
+
+From the toy-store trial ([TRIAL-toy-store.md](TRIAL-toy-store.md), finding
+26), decided on 2026-12-08 as Willow's kernel's to change: a proposal citing
+nothing should say so on purpose, and not be filed under the last bite.
+
+- **What happens now.** The kernel's door takes exactly `{path, data, cites,
+  claim}` and checks only that each cite was served by the last bite. An
+  empty `cites` passes, and the proposal is filed under that bite's
+  question (`bite_row`, then `bite_key` on the seal), a question it never
+  used. Only the person's seal stops it.
+- **Why it isn't built here.** It is the kernel's door, and so the
+  maintainer's: the row's shape, `door()`, `propose` and `seal`
+  (`proposed_under`) in `kernel.py`, the five ports (C#, Go, Java, Rust,
+  TypeScript), the vectors, and the clause the door answers to
+  (CONST-0-3), which an agent doesn't edit by hand. Nothing here changes
+  `kernel.py` (AGENTS.md).
+- **What has to be decided first:**
+  1. How a proposal says it cites nothing on purpose: a field in the row (a
+     fifth key, which every port's door must know), or a flag to `propose`.
+  2. What a seal on one stands on, since `seal` refuses a proposal with no
+     question to file it under: no question at all, a question the proposal
+     names itself, or the person's own words at the seal.
+  3. Whether an empty `cites` without that mark is then refused at the
+     door, which would change what passes today for everyone.
+- **Its test**, once decided: an uncited proposal without the mark is
+  refused or said to be uncited; with it, it is filed under no bite, and
+  `answers` (and `stale-answers`) never offer it as an answer to that bite's
+  question.
+
 ## The half rule
 
 Measured 2026-12-02 on the software company trial box (17,443 passages):
