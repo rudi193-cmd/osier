@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **The pin holds what its add-ons reach** (2026-12-08): `share` and
+  `openai-compatible` load privacy's code by path, and the pin didn't name
+  privacy, so its files weren't held to their hashes, and a copy of the
+  pinned files alone (a bundle, as ratatosk's rat now makes) would have
+  failed. Privacy is pinned, at the same Willow commit, and `repin`
+  refuses a pin missing an add-on a pinned one reaches, naming it to
+  `--add`; `tests/test_willow_pin.py` holds the pin to it. Rat's first
+  bundle found the gap (batch-ask reaching `todo`).
 - **The grove, written down** (2026-12-08): docs/OPEN.md's "The grove"
   holds the tiers being settled (osier, specialty stacks, sub-stacks),
   what the houses share counted against osier's base, the pins as they
