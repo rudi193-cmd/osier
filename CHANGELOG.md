@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The trial's van** (2026-12-08): a false history, signed by a dealer
+  outside the organisation, carried through a decision and a bank draw,
+  then corrected and the dealer revoked; eight findings in
+  docs/TRIAL-toy-store.md (39 to 46).
 - **Backup is in the work base** (2026-12-08): losing a person's record is
   the worst that can happen to it, and the toy-store trial needed IT to
   re-sign the policy before its owner could back up. It is local and needs

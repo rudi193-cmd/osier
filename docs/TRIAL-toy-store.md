@@ -150,7 +150,62 @@ The seven marked **By design?**, with the owner:
 | 37 | Still to talk over: keep the row as evidence, and change its word | here or Willow's `share` |
 | 38 | The registrar may name a party outside the organisation | here: registry.py add --outside |
 
+## The van: a signature on something false
+
+Played after the season, Jan 4 to Jan 11, to see what a false signature costs.
+Big Ed sells used cars on Big Jim Motors' lot, the made-up dealer of Nestor's
+`demo/big_jim.py` (Nestor at `d94a5c7`). Ed registered here at row 5 as
+`--outside "used car dealer"`.
+
+1. **At the lot.** The machine drafted the van's disclosure ("one owner, never
+   in a flood, 48,112 miles, clean title"), and Ed sealed it on the desk as
+   verifier `ed` without checking it. From then on, the desk served it as
+   verified.
+2. **At the shop.** Ed signed the same words in his box and sent them to Neil.
+   Neil received them ("Big Ed, outside (used car dealer)"), signed a decision
+   that repeated them, sent it to the bank to draw $11,500, and forwarded
+   Ed's package with it.
+3. **The garage's report**, Jan 11: a salvage title (flood), and an odometer
+   rolled back from 131,400.
+
+What it showed:
+
+39. Every check held, and every check said yes to the lie. The signatures were
+    real and the chain was whole. A signature says who stands behind an
+    answer. It doesn't say the answer is true, and nothing on any page says
+    so.
+40. `stale-answers` said 0 stale after the report came in (23 again). The
+    decision cites only Ed's email, and that email hadn't changed.
+41. The correction's card said "Allowing writes it to decisions/van.md", the
+    same words as on the false decision's card. It never said that this
+    replaces something Neil had already signed (28, now with a cost). The
+    "Sign: writes X" button from the vocabulary work must say "replaces"
+    when it does.
+42. Neil's first correction had its own wrong date, and was signed too.
+    Asking the same question again returned that signed answer word for word
+    (`state: sealed`), with no passages served, so a fix can't be cited under
+    the question that was answered wrong. The fix needed a reworded question.
+43. Neil's false decision stays on his record, signed, for good: 7 seals, the
+    chain holds. The file holds only the latest correction. Nothing marks the
+    old seal "found false"; only replacing it says so.
+44. The registrar revoked Ed (row 7, with the reason). `who` on Ed's package,
+    and on the layer Neil forwarded, now says "but revoked at row 7 (…); the
+    layer says it was signed …, by its sender's own clock". Neil's own layer
+    shows nothing against him, and his key is still "steady" at the bank.
+    The bank's only sign is the replacing package.
+45. `send --replaces` takes a package's id, not the file. `receive` still
+    says "good", not "holds".
+46. On Nestor's desk, Big Jim could stop the lie being served:
+    `reject` holds for every query on the car's key. He couldn't put the
+    truth there. Drafting the correction onto the sealed key returned the
+    sealed row, and the demo printed it as "~ draft queued", amber, showing
+    the old false text. The correction was lost, and the queue stayed empty.
+    (Nestor's `add_pair` returns the existing sealed row for a draft; the
+    conflicting-draft check covers only a draft already there.)
+
 ## Mistakes of the trial's own
 
 A register log written two weeks into the future (it filled `coming-up`);
-lines put in the wrong table of the generator; and the `$22` above.
+lines put in the wrong table of the generator; the `$22` above; and a
+correction signed with the wrong purchase date (42), which had to be
+replaced in its turn.
