@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **On Willow main** (2026-12-07): Willow's pin moves from the branch
+  commit the last round was built on to Willow main, where that work
+  merged (Willow #439): the same kernel and add-ons, now on main's
+  history, so the pin's commit doesn't disappear when the branch goes.
 - **A withdrawal where the words were kept reaches the box** (2026-12-06):
   a folder of narrators' words may carry `.standing.json`, the files its
   own keeper still lets leave it; `bring --as narrators` and `refresh`
