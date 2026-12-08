@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **A trial played as a game** (2026-12-08): a made-up toy store run on
+  the work base from Dec 8 to Christmas Eve, colleagues' sealed answers and
+  the Provider's seal page included; 38 things that broke, seven marked as
+  maybe meant, and what held (docs/TRIAL-toy-store.md).
 - **On Willow main** (2026-12-07): Willow's pin moves from the branch
   commit the last round was built on to Willow main, where that work
   merged (Willow #439): the same kernel and add-ons, now on main's

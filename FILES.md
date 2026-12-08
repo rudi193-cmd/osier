@@ -36,6 +36,7 @@ forge_check.py                    asks Willow's forge each example's questions a
 tools/noise.py                    how much a box serves for questions it can't answer (the half rule)
 docs/OPEN.md                      what isn't done, and what waits on Willow
 docs/TRIAL-software-company.md    the software company example run end to end on Willow's own repo
+docs/TRIAL-toy-store.md           a made-up toy store played for a season: 38 things that broke, and what held
 examples/README.md                the examples by kind of business, and what to know before using one
 examples/questions.json           each example's questions, and the add-on each should reach
 tests/test_check.py               check.py: the parts, a pass remembered, a commit checked as committed, the hook
