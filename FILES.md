@@ -22,7 +22,7 @@ ruff.toml                         lint rules: Willow's, for Python 3.9
 .github/dependabot.yml            weekly updates for the workflow's actions
 .github/pull_request_template.md  what a pull request says: the change, the lines, the evidence
 check.py                          the check a change is held to: the pin, ruff, the tests in parts, a pass remembered (Model-Context-Provider's, copied unchanged)
-willow_pin.py                     the Willow this runs on, held to its pin; repin and follow move it (Model-Context-Provider's, unchanged)
+willow_pin.py                     the Willow this runs on, held to its pin; repin and follow move it (Model-Context-Provider's, the same file)
 willow.pin.json                   the pin: Willow's commit and every file of what runs, by SHA-256
 registry.py                       the registrar's signed list of whose key is whose: open, bind, rotate, revoke, who
 addons.py                         the catalog read from Willow's cards, the signed policy, and a person adding an add-on by their seal
@@ -39,6 +39,7 @@ docs/TRIAL-software-company.md    the software company example run end to end on
 examples/README.md                the examples by kind of business, and what to know before using one
 examples/questions.json           each example's questions, and the add-on each should reach
 tests/test_check.py               check.py: the parts, a pass remembered, a commit checked as committed, the hook
+tests/test_willow_pin.py          the pin names every add-on a pinned one loads by path
 tests/test_addons.py              the catalog, the policy, local first, and adding by seal
 tests/test_registry.py            the registry's rules
 tests/test_runtime.py             start, bring, ask, run, suggest, receive
