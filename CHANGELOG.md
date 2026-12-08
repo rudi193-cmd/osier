@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **On Willow main again** (2026-12-08): the pin moves to Willow `ae127dc`, where #448, #449 and #450 merged. `share` now prints `holds` where it printed `good` (the record still keeps `good`), so `test_runtime.py` looks for the new word.
 - **The pin holds what its add-ons reach** (2026-12-08): `share` and
   `openai-compatible` load privacy's code by path, and the pin didn't name
   privacy, so its files weren't held to their hashes, and a copy of the
