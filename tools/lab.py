@@ -230,6 +230,46 @@ def static(corpus, question, top=10):
     return list(np.argsort(-(mat @ (q / nq)))[:top])
 
 
+MODELS = {}
+
+
+def embedder(name):
+    """(encode passages, encode a question) for a model: 'm2v:ID' or 'fe:ID'."""
+    if name in MODELS:
+        return MODELS[name]
+    kind, _, mid = name.partition(":")
+    if kind == "m2v":
+        from model2vec import StaticModel
+
+        m = StaticModel.from_pretrained(mid)
+        pair = (lambda t: m.encode(t), lambda t: m.encode([t])[0])
+    else:
+        from fastembed import TextEmbedding
+
+        m = TextEmbedding(mid)
+        pair = (
+            lambda t: np.array(list(m.passage_embed(t))),
+            lambda t: np.array(list(m.query_embed([t])))[0],
+        )
+    MODELS[name] = pair
+    return pair
+
+
+def dense(corpus, question, model, top=10):
+    key = ("dense", model)
+    enc, encq = embedder(model)
+    if key not in corpus.cache:
+        mat = np.asarray(enc([r[2] for r in corpus.rows]), dtype=np.float32)
+        nrm = np.linalg.norm(mat, axis=1)
+        nrm[nrm == 0] = 1
+        corpus.cache[key] = mat / nrm[:, None]
+    q = np.asarray(encq(question), dtype=np.float32)
+    nq = np.linalg.norm(q)
+    if nq == 0:
+        return []
+    return list(np.argsort(-(corpus.cache[key] @ (q / nq)))[:top])
+
+
 def rrf(*lists, k=60):
     sc = {}
     for lst in lists:
@@ -285,6 +325,45 @@ METHODS = {
     "rrf(fts5,static)": lambda c, q: rrf(fts5(c, q), static(c, q)),
     "rrf(fts5,lsa,static)": lambda c, q: rrf(fts5(c, q), lsa(c, q), static(c, q)),
     "agree10(fts5,static)": lambda c, q: agree(fts5(c, q), static(c, q), 10),
+    "potion8": lambda c, q: dense(c, q, "m2v:minishlab/potion-base-8M"),
+    "rrf(fts5,potion8)": lambda c, q: rrf(
+        fts5(c, q), dense(c, q, "m2v:minishlab/potion-base-8M")
+    ),
+    "agree20(fts5,potion8)": lambda c, q: agree(
+        fts5(c, q, top=20), dense(c, q, "m2v:minishlab/potion-base-8M", top=20), 20
+    ),
+    "potion32": lambda c, q: dense(c, q, "m2v:minishlab/potion-base-32M"),
+    "rrf(fts5,potion32)": lambda c, q: rrf(
+        fts5(c, q), dense(c, q, "m2v:minishlab/potion-base-32M")
+    ),
+    "agree20(fts5,potion32)": lambda c, q: agree(
+        fts5(c, q, top=20), dense(c, q, "m2v:minishlab/potion-base-32M", top=20), 20
+    ),
+    "potion-ret": lambda c, q: dense(c, q, "m2v:minishlab/potion-retrieval-32M"),
+    "rrf(fts5,potion-ret)": lambda c, q: rrf(
+        fts5(c, q), dense(c, q, "m2v:minishlab/potion-retrieval-32M")
+    ),
+    "agree20(fts5,potion-ret)": lambda c, q: agree(
+        fts5(c, q, top=20),
+        dense(c, q, "m2v:minishlab/potion-retrieval-32M", top=20),
+        20,
+    ),
+    "bge-small": lambda c, q: dense(c, q, "fe:BAAI/bge-small-en-v1.5"),
+    "rrf(fts5,bge-small)": lambda c, q: rrf(
+        fts5(c, q), dense(c, q, "fe:BAAI/bge-small-en-v1.5")
+    ),
+    "agree20(fts5,bge-small)": lambda c, q: agree(
+        fts5(c, q, top=20), dense(c, q, "fe:BAAI/bge-small-en-v1.5", top=20), 20
+    ),
+    "minilm": lambda c, q: dense(c, q, "fe:sentence-transformers/all-MiniLM-L6-v2"),
+    "rrf(fts5,minilm)": lambda c, q: rrf(
+        fts5(c, q), dense(c, q, "fe:sentence-transformers/all-MiniLM-L6-v2")
+    ),
+    "agree20(fts5,minilm)": lambda c, q: agree(
+        fts5(c, q, top=20),
+        dense(c, q, "fe:sentence-transformers/all-MiniLM-L6-v2", top=20),
+        20,
+    ),
     "rrf(fts5,lsa)": lambda c, q: rrf(fts5(c, q), lsa(c, q)),
     "agree5(fts5,lsa)": lambda c, q: agree(fts5(c, q), lsa(c, q)),
     "agree5(fts5,lsa-grams)": lambda c, q: agree(fts5(c, q), lsa(c, q, grams=True)),
