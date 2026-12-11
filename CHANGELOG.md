@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Public data to play with** (2026-12-11): `tools/beir_demo.py` makes folders,
+  answer keys and unanswerable questions from three BEIR sets on Hugging Face
+  (SciFact, NFCorpus, FiQA), and `tools/finders.py` takes `--key` and a key's
+  `controls_by_demo`, so the same finders are scored on questions nobody here
+  wrote. The data is made into a scratch folder, never into the repo.
 - **The best gate so far is a finder** (2026-12-11): `tools/finders.py` takes
   `lab:NAME` steps, tools/lab.py's methods asked of the passages Willow's
   `batch-ask` indexes, so `pile-rungs/words>lab:agree10(fts5,potion32)` (the

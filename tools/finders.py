@@ -1,11 +1,11 @@
 """Which of Willow's search cards finds the planted answer, and which say nothing when they should.
 
     python tools/finders.py --willow CHECKOUT --demos DIR [--finder NAME ...]
-        [--top 5] [--by-demo] [--detail]
+        [--key KEY] [--top 5] [--by-demo] [--detail]
 
 DIR holds Willow's persona demos (hollis, bernadette, corwin, teodora, odile),
 each with its generated `life/` folder (`python make_life.py` in the demo).
-finders_key.json says, for each persona question, the plain-text files the
+finders_key.json (or `--key`: tools/beir_demo.py makes one from public data) says, for each persona question, the plain-text files the
 demo's PLANTED.md names as its evidence, and holds questions nothing in a
 persona's files answers (Willow's demo/blackout controls).
 
@@ -182,7 +182,7 @@ def run(willow, demos, finder, top, key, by_demo):
         for r in rows:
             if r["files"]:
                 jobs.append((demo, life, r["question"], set(r["files"])))
-        for q in key["controls"]:
+        for q in key.get("controls_by_demo", {}).get(demo, key["controls"]):
             jobs.append((demo, life, q, None))
     with ThreadPoolExecutor(max_workers=4) as pool:
         done = list(pool.map(lambda j: chain(steps, j[1], top, j[2]), jobs))
@@ -210,6 +210,9 @@ def main(argv):
     ap.add_argument(
         "--vectors", help="a spaCy model folder, for lab methods that read its vectors"
     )
+    ap.add_argument(
+        "--key", default=str(KEY), help="another answer key (beir_demo.py's)"
+    )
     ap.add_argument("--top", type=int, default=5)
     ap.add_argument("--by-demo", action="store_true")
     ap.add_argument(
@@ -231,7 +234,7 @@ def main(argv):
         import lab
 
         lab.VECTORS["path"] = a.vectors
-    key = json.loads(KEY.read_text(encoding="utf-8"))
+    key = json.loads(Path(a.key).read_text(encoding="utf-8"))
     print(
         f"{'finder':44} {'demo':11} {'n':>3} {'hit@1':>6} {'hit@' + str(a.top):>6} "
         f"{'nothing':>8}   controls served"
