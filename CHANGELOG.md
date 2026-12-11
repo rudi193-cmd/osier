@@ -2,11 +2,14 @@
 
 ## Unreleased
 
-- **`latent` made sparse, as a patch for Willow** (2026-12-11):
-  `docs/willow-latent-sparse.patch`. Same ranking, so the same answers
-  (97 of 97 demo questions identical), 5,071 passages in 1.6 s instead of 27 s,
-  and 55,903 in 8 s where the dense one refuses anything past about 8,000.
-  Needs scipy as well as numpy. Not applied here: `latent` is Willow's.
+- **`latent` made sparse, and reading words better, as two patches for
+  Willow** (2026-12-11): `docs/willow-latent-sparse.patch` gives the same
+  answers (97 of 97 demo questions identical), 5,071 passages in 1.6 s instead
+  of 27 s, and 55,903 in 8 s where the dense one refuses anything past about
+  8,000; it needs scipy as well as numpy. `docs/willow-latent-words.patch`, on
+  top, drops the kernel's common words, counts a word 1 + log n and adds a
+  passage's path words: first places 13 to 20 and the top five 20 to 27 on the
+  persona demos. Not applied here: `latent` is Willow's.
 - **Retrieval lab** (2026-12-11): `tools/lab.py` and `docs/RETRIEVAL.md`.
   On the persona demos, with the kernel first, a gate where the kernel serves
   nothing (BM25 from SQLite FTS5 and static word vectors agreeing in their top

@@ -56,10 +56,36 @@ the old dense bound and are rewritten for the new one; that, `ADDONS.md`
 (regenerated) and the card's `needs`, `floor` and table are the rest of the
 diff. Willow's `readme`, `similar` and `latent` tests pass: 135.
 
-What it doesn't change: dense `latent` scored 13 first and 20 in the top five
-here, and the sparse one the same. My own sparse LSA in `lab.py` scored 28
-because it drops stopwords, stems and keeps character n-grams out; those are
-the next thing to try inside `latent`.
+### Then: reading the words better (patch 2)
+
+[willow-latent-words.patch](willow-latent-words.patch), on top of the first. The
+sparse `latent` still scored 13 first and 20 in the top five, because it read
+every word, "the" and "by" included, once each however often, and not the
+folder a passage sits in. Tried inside it, on the 37 questions:
+
+| reading | first | top 5 | of the 6 the kernel leaves empty |
+|---|---:|---:|---:|
+| every word (before) | 13 | 20 | 3 |
+| + drop the kernel's common words (`FUNCTION`) | 12 | 24 | 4 |
+| + a sublinear count, 1 + log n | | 26 | |
+| + the path's words (the folder's name) | **20** | **27** | 4 |
+| + the kernel's `stem` | 12 to 16 | 24 to 27 | 2 to 3 |
+| 50 / 100 / 300 dimensions instead of 200 | | 21 / 25 / 25 | |
+
+The path was the biggest change to first places (12 to 20): "Dad" is in the
+folder name, not in the care log, and the kernel counts it the same way.
+Stemming didn't help and hurt the hard questions, so it isn't in. The rest
+were picked after seeing these numbers, and the differences are a few
+questions each; the reasons are old ones (stopwords, sublinear tf), not new.
+
+Where that leaves things: `latent` alone is now about the kernel's own level
+(20 first, 27 in the top five, 24 of 60 unanswerable questions served, against
+35 before). It makes a worse partner for a gate, though: kernel first, else
+`pile-rank` and `latent` agreeing in their top 10, gives 27 first, 31 in the top
+five and serves 24 of 60 controls, where the old `latent` gave 13: reading words
+the way BM25 does made them agree on filler too. The BM25 and `potion-base-32M`
+gate above (26, 31, 12) is still the better one. At 55,903 passages the
+build is now 10 s (7.9 s before), 0.6 s to answer from a kept space.
 
 ## What an agent found (a Sonnet agent's survey, 2026-12-11)
 
