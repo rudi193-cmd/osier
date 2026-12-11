@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Fused ranker as a finder** (2026-12-11): `lab:rrf(fts5,potion-ret)` is a
+  default in `tools/finders.py`: 67 first, 90 in the top five on the public
+  data (best seen), 30 in the top five on the persona demos; it never refuses.
+
 - **Public data to play with** (2026-12-11): `tools/beir_demo.py` makes folders,
   answer keys and unanswerable questions from three BEIR sets on Hugging Face
   (SciFact, NFCorpus, FiQA), and `tools/finders.py` takes `--key` and a key's

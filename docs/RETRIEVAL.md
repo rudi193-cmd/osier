@@ -114,6 +114,14 @@ NFCorpus has about 53 relevant files a question, so its top-5 is easy.
 The persona-demo choices (gate, latent settings) were made on those
 questions, so this is the first test they have not seen.
 
+### The fused ranker as a finder
+
+`lab:rrf(fts5,potion-ret)` (BM25 and `potion-retrieval-32M`, rank fusion), now a
+default finder. Persona demos: 21 first, 30 top 5, served 60 of 60
+unanswerable. With the kernel first: 26 / 31 and 60 of 60. Public data: 67 / 90
+alone; kernel first drops it to 55 / 78. So: best ranker on both, but it never
+refuses; the kernel-first gate is still the only thing here that refuses at all.
+
 ## What an agent found (a Sonnet agent's survey, 2026-12-11)
 
 Its model-card licences are from memory (huggingface.co wasn't reachable), and
