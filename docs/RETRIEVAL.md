@@ -30,6 +30,37 @@ about a $640 balance) and a few misspellings. Latent's real limit is size: a
 dense passages-by-terms matrix, refused above about 8,000 passages, 86 s to
 build at 8,000. A real box of 20,000 passages is refused.
 
+## Latent made sparse (2026-12-11)
+
+`latent` is Willow's, so the change is a patch for Willow, not code here:
+[willow-latent-sparse.patch](willow-latent-sparse.patch) applies to Willow at
+the pin (`git apply`). It swaps the dense passages-by-terms matrix for a scipy
+sparse one and the full SVD for scipy's sparse `svds` (the 200 largest
+singular values, from a fixed start). A matrix of 64 MiB dense or less keeps
+numpy's full SVD, since it is exact there and `svds` can't cut a matrix as
+small as two passages. The bound moves from the dense matrix (512 MiB, about
+8,000 passages) to what the sparse SVD needs (2 GiB, about 100,000 passages).
+
+| passages | before | after | peak memory after |
+|---:|---|---|---:|
+| 5,071 | 27 s | 1.6 s | 0.16 GiB |
+| 18,555 | refused | 3.1 s | 0.31 GiB |
+| 55,903 | refused | 7.9 s | 0.80 GiB |
+
+A kept space answers 3 questions in 0.6 s at 56,000 passages. Quality is the
+same, not better: the old and new lists agree on all 97 demo questions and on
+the 5,071-passage index, and Willow's 29 `latent` tests pass both ways (with
+the sparse path forced on the tiny test corpora too), plus a new one that ranks
+the same passages the same order by either SVD. Three of Willow's tests pinned
+the old dense bound and are rewritten for the new one; that, `ADDONS.md`
+(regenerated) and the card's `needs`, `floor` and table are the rest of the
+diff. Willow's `readme`, `similar` and `latent` tests pass: 135.
+
+What it doesn't change: dense `latent` scored 13 first and 20 in the top five
+here, and the sparse one the same. My own sparse LSA in `lab.py` scored 28
+because it drops stopwords, stems and keeps character n-grams out; those are
+the next thing to try inside `latent`.
+
 ## What an agent found (a Sonnet agent's survey, 2026-12-11)
 
 Its model-card licences are from memory (huggingface.co wasn't reachable), and

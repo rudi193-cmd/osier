@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **`latent` made sparse, as a patch for Willow** (2026-12-11):
+  `docs/willow-latent-sparse.patch`. Same ranking, so the same answers
+  (97 of 97 demo questions identical), 5,071 passages in 1.6 s instead of 27 s,
+  and 55,903 in 8 s where the dense one refuses anything past about 8,000.
+  Needs scipy as well as numpy. Not applied here: `latent` is Willow's.
 - **Retrieval lab** (2026-12-11): `tools/lab.py` and `docs/RETRIEVAL.md`.
   On the persona demos, with the kernel first, a gate where the kernel serves
   nothing (BM25 from SQLite FTS5 and static word vectors agreeing in their top

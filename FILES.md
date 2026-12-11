@@ -39,6 +39,7 @@ tools/finders_key.json            its answer key: each persona question's plante
 tools/lab.py                      a place to try retrieval ideas on the demos' passages side by side: FTS5, sparse LSA, static vectors, fusion
 docs/OPEN.md                      what isn't done, and what waits on Willow
 docs/RETRIEVAL.md                 notes on finding more: what was measured, what an agent found, what was tried
+docs/willow-latent-sparse.patch   a patch for Willow's latent: sparse TF-IDF and SVD, 56,000 passages in 8 s (applies at the pin)
 docs/TRIAL-software-company.md    the software company example run end to end on Willow's own repo
 examples/README.md                the examples by kind of business, and what to know before using one
 examples/questions.json           each example's questions, and the add-on each should reach

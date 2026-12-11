@@ -1,0 +1,301 @@
+diff --git a/ADDONS.md b/ADDONS.md
+index f838a08..bf8e866 100644
+--- a/ADDONS.md
++++ b/ADDONS.md
+@@ -714,7 +714,7 @@ Each writes plain text into a mirror folder the kernel searches, so your origina
+   Uses sort. *new* `no-install` `offline` `category` `sorted` · near: sort, sort-ask, pii-audit
+ - <a id="latent"></a>[**latent**](adapters/deps/latent/) \
+   Finds code by meaning, not just matching words, using scan's index: a question reaches code that says the same thing another way. \
+-  Needs numpy; BSD-3-Clause. Uses batch-ask. *new* `needs-install` `offline` `index` `scan` · near: batch-ask, indexed-bite, index-cache
++  Needs numpy, scipy; BSD-3-Clause. Uses batch-ask. *new* `needs-install` `offline` `index` `scan` · near: batch-ask, indexed-bite, index-cache
+ - <a id="misquote"></a>[**misquote**](adapters/stdlib/misquote/) \
+   A quote that is almost in your files: the closest passage, and the words it adds, drops or changes, so a misquote shows as one. \
+   *new* `no-install` `offline` `quote` `dropped` · near: quotes, quote-check, stale-answers
+diff --git a/adapters/deps/latent/README.md b/adapters/deps/latent/README.md
+index db67dc4..ef73c61 100644
+--- a/adapters/deps/latent/README.md
++++ b/adapters/deps/latent/README.md
+@@ -3,9 +3,9 @@ section: Finding things
+ line: Finds code by meaning, not just matching words, using scan's index: a question reaches code that says the same thing another way.
+ source: new
+ added: 2026-10-24
+-version: 0.2.0
+-needs: numpy; BSD-3-Clause
+-floor: numpy 2.1.0; the 2020 rule names 1.19, which has no wheel for Python 3.13 (the version the deps CI job runs), and 2.1.0 is the first that does
++version: 0.3.0
++needs: numpy, scipy; BSD-3-Clause
++floor: numpy 2.1.0, scipy 1.14.1; the 2020 rule names numpy 1.19, which has no wheel for Python 3.13 (the version the deps CI job runs), and 2.1.0 is the first that does; scipy 1.14.1 is the first with 3.13 wheels
+ writes: to
+ network: none
+ role: tools
+@@ -88,44 +88,44 @@ it put the fix's code in the top three more often than BM25 did
+ (demo/php2shell): 84% against 80% over the four releases, and 94% against 88%
+ on the two CVEs disclosed after any model was trained.
+ 
+-**How:** builds the TF-IDF matrix of the passages, L2-normalises each row,
+-keeps up to 200 SVD dimensions (fewer when there are fewer passages or
+-terms), and ranks by cosine to the question in that reduced space. The same
+-index and question give the same order every run.
+-
+-**How big:** the matrix is dense, passages × terms × 8 bytes, and it is
+-built for every run that has no kept space to read (once for all of
+-`--questions`), so a big index costs minutes and gigabytes each time it is
+-built. latent refuses (exit 2), before allocating anything, an index whose
+-matrix would pass **512 MiB**, saying how many passages and terms it holds
+-and the memory it would need. On a 4-core, 15 GiB machine, over a scan index
+-of willow's own repo, the build took (each question after it took well under a second):
+-
+-| passages | terms | matrix | time | peak memory |
+-|---:|---:|---:|---:|---:|
+-| 2,000 | 5,546 | 0.08 GiB | 4 s | 0.6 GiB |
+-| 4,000 | 6,661 | 0.20 GiB | 17 s | 1.4 GiB |
+-| 6,000 | 7,778 | 0.35 GiB | 42 s | 2.5 GiB |
+-| 8,000 | 8,745 | 0.52 GiB | 86 s | 3.8 GiB |
+-| 12,000 | 9,918 | 0.89 GiB | 224 s | 6.0 GiB (now refused) |
+-
+-Peak memory runs about seven times the matrix, and time grows with the
+-square of the passages. Before the bound, on the same size of machine and
+-scan indexes repo-pile built over public repositories' code, 21,897 passages
+-took 34 minutes and 9.7 GB for one question, and 60,031 (47,257 terms, a
+-21.1 GiB matrix) stopped on numpy's allocation error. To ask a big index, rank only what
+-changed with `--changed-from`, or only what a word search found with
+-`--only`; the bound counts what both leave. Or index less.
+-
+-**Needs:** numpy, pinned in `requirements.txt` and floored in
++**How:** builds the TF-IDF matrix of the passages (sparse: a passage holds a few
++dozen of the thousands of terms), L2-normalises each row, keeps up to 200 SVD
++dimensions (fewer when there are fewer passages or terms), and ranks by cosine
++to the question in that reduced space. A matrix of 64 MiB dense or less is
++cut by numpy's full SVD, exactly; a larger one by scipy's sparse SVD of its
++200 largest singular values, from a fixed start, so the same index and
++question give the same order every run. The two cut the same space: the tests
++rank the same passages in the same order by either.
++
++**How big:** built for every run that has no kept space to read (once for all
++of `--questions`). On a 4-core, 15 GiB machine, over scan indexes of willow's
++own files (the same as the dense version's table, which it replaces):
++
++| passages | terms | time | peak memory | the dense version |
++|---:|---:|---:|---:|---|
++| 5,071 | | 1.6 s | 0.16 GiB | 27 s |
++| 18,555 | 11,579 | 3.1 s | 0.31 GiB | refused (1.6 GiB matrix) |
++| 51,303 | | 7.3 s | | refused |
++| 55,903 | | 7.9 s | 0.80 GiB | refused |
++
++A space kept with `--to` answers three questions in 0.6 s at 56,000 passages
++(a 150 MB file). latent refuses (exit 2), before allocating anything, an index
++whose sparse SVD would take more than **2 GiB** of working memory
++(`working_bytes`: its Lanczos basis, the factors it returns and the matrix),
++saying how many passages and terms it holds and the memory it would need;
++that is about 100,000 passages of prose at 200 dimensions. To ask a bigger
++index, rank only what changed with `--changed-from`, or only what a word
++search found with `--only`; the bound counts what both leave. Or index less.
++
++**Needs:** numpy and scipy, pinned in `requirements.txt` and floored in
+ `requirements-floor.txt`; tested at both.
+ 
+ **Uses:** scan's `Index` and `passages`, and the kernel's `words` and `echo`.
+ 
+ **Exit codes:** 0 something ranked; 42 nothing shared a sense, or the index
+ held too little; 2 refused (a bad command line, not an index, numpy
+-missing, an `--only` FILE that names no passage of the index, a matrix
+-past 512 MiB, or a `--to` that is not a kept space or has no folder — never
++or scipy missing, an `--only` FILE that names no passage of the index, a build
++past 2 GiB, or a `--to` that is not a kept space or has no folder — never
+ a quiet skip). With `--questions`, 0 when any
+ question ranked something.
+ 
+diff --git a/adapters/deps/latent/latent.py b/adapters/deps/latent/latent.py
+index 98fbc4f..faed673 100644
+--- a/adapters/deps/latent/latent.py
++++ b/adapters/deps/latent/latent.py
+@@ -65,10 +65,21 @@ import kernel  # noqa: E402
+ import scan  # noqa: E402
+ 
+ COMPONENTS = 200  # SVD dimensions kept; capped by the passages and terms there are
+-#: The most the dense TF-IDF matrix may take (passages x terms x 8 bytes). Past
+-#: it a question is refused before anything is allocated: the SVD's time grows
+-#: past minutes and its memory to several times the matrix (the card's numbers).
+-LIMIT = 2**29  # 512 MiB: about 8,000 passages of code, 85 s and 3.8 GiB a question
++#: The most working memory a build may take. The TF-IDF matrix is sparse (a
++#: passage holds a few dozen of the thousands of terms), so what is bounded is
++#: what the sparse SVD needs: see `working_bytes`. Past it a question is
++#: refused before anything is allocated.
++LIMIT = 2**31  # 2 GiB: about 100,000 passages of prose at 200 dimensions
++#: A matrix this small is cut by the dense SVD, exactly (and svds can't take a
++#: matrix whose rank is about all it has): n x m x 8 bytes, at most 64 MiB.
++DENSE = 2**26
++
++
++def working_bytes(n: int, m: int, nnz: int, k: int) -> int:
++    """What the sparse SVD takes for n passages, m terms, nnz nonzero weights
++    and k dimensions: its Lanczos basis (2k+1 vectors of n or m numbers), the
++    factors it returns (k of each), and the matrix itself."""
++    return (n + m) * (3 * k + 1) * 8 + nnz * 16
+ 
+ 
+ def gib(b: int) -> str:
+@@ -128,8 +139,11 @@ def space(ix: "scan.Index", lacked: set | None, only: set | None = None):
+     """The LSA space of the index's passages (those `lacked` doesn't hold, and
+     only those in `only`, if given): the kept passages, each term's column,
+     its idf, the right factor V and the passages projected into the reduced
+-    space."""
++    space. The TF-IDF matrix is sparse; a small one is cut by the dense SVD,
++    a large one by the sparse SVD of its `k` largest singular values."""
+     import numpy as np
++    from scipy import sparse
++    from scipy.sparse.linalg import svds
+ 
+     idxs = chosen(ix, lacked, only)
+     toks = [kernel.words(ix.pile[i]["text"]) for i in idxs]
+@@ -142,23 +156,39 @@ def space(ix: "scan.Index", lacked: set | None, only: set | None = None):
+     n, m = len(idxs), len(terms)
+     if n < 2 or m < 2:
+         return idxs, col, None, None, None
+-    if n * m * 8 > LIMIT:
++    k = max(2, min(COMPONENTS, n - 1, m - 1))
++    rows, cols, vals = [], [], []
++    for r, t in enumerate(toks):
++        counts: dict[int, float] = {}
++        for w in t:
++            counts[col[w]] = counts.get(col[w], 0.0) + 1.0
++        rows += [r] * len(counts)
++        cols += counts.keys()
++        vals += counts.values()
++    nnz = len(vals)
++    dense = n * m * 8 <= DENSE or min(n, m) <= k  # (k is forced up to 2 on two)
++    if not dense and working_bytes(n, m, nnz, k) > LIMIT:
+         raise ValueError(
+-            f"{n} passages and {m} terms need a {gib(n * m * 8)} matrix, and its "
+-            f"SVD several times that; latent's bound is {gib(LIMIT)}. Rank fewer "
+-            "passages: --changed-from, --only, or an index of less"
++            f"{n} passages and {m} terms need about "
++            f"{gib(working_bytes(n, m, nnz, k))} to cut, and latent's bound is "
++            f"{gib(LIMIT)}. Rank fewer passages: --changed-from, --only, or an "
++            "index of less"
+         )
+     idf = np.array([np.log((n + 1) / (df[w] + 1)) + 1.0 for w in terms])
+-    tfidf = np.zeros((n, m), dtype=np.float64)
+-    for r, t in enumerate(toks):
+-        for w in t:
+-            tfidf[r, col[w]] += 1.0
+-    tfidf *= idf
+-    norm = np.linalg.norm(tfidf, axis=1, keepdims=True)
+-    tfidf /= np.where(norm == 0, 1.0, norm)
+-    k = max(2, min(COMPONENTS, n - 1, m - 1))
+-    _, s, vt = np.linalg.svd(tfidf, full_matrices=False)
+-    return idxs, col, idf, vt[:k], tfidf @ vt[:k].T
++    tfidf = sparse.csr_matrix((vals, (rows, cols)), shape=(n, m), dtype=np.float64)
++    tfidf = tfidf @ sparse.diags(idf)
++    norm = np.sqrt(np.asarray(tfidf.multiply(tfidf).sum(axis=1)).ravel())
++    tfidf = sparse.diags(1.0 / np.where(norm == 0, 1.0, norm)) @ tfidf
++    tfidf = sparse.csr_matrix(tfidf)
++    if dense:
++        _, s, vt = np.linalg.svd(tfidf.toarray(), full_matrices=False)
++        vt = vt[:k]
++    else:
++        # a fixed start, so the same index gives the same space every run
++        v0 = np.random.default_rng(0).standard_normal(min(n, m))
++        _, s, vt = svds(tfidf, k=k, v0=v0)
++        vt = vt[np.argsort(-s)]
++    return idxs, col, idf, vt, np.asarray(tfidf @ vt.T)
+ 
+ 
+ #: What a kept space is called inside its file. A space kept under another
+@@ -304,6 +334,11 @@ def main(argv: list[str]) -> int:
+     except ImportError:
+         print("refused: latent needs numpy (pip install numpy)", file=sys.stderr)
+         return kernel.REFUSED
++    try:
++        import scipy  # noqa: F401
++    except ImportError:
++        print("refused: latent needs scipy (pip install scipy)", file=sys.stderr)
++        return kernel.REFUSED
+     try:
+         ix = scan.Index(Path(opts["--index"]))
+         lacked = only = None
+diff --git a/adapters/deps/latent/requirements-floor.txt b/adapters/deps/latent/requirements-floor.txt
+index 4aa4996..afb7327 100644
+--- a/adapters/deps/latent/requirements-floor.txt
++++ b/adapters/deps/latent/requirements-floor.txt
+@@ -1 +1,2 @@
+ numpy==2.1.0
++scipy==1.14.1
+diff --git a/adapters/deps/latent/requirements.txt b/adapters/deps/latent/requirements.txt
+index c853fa8..2bddfe3 100644
+--- a/adapters/deps/latent/requirements.txt
++++ b/adapters/deps/latent/requirements.txt
+@@ -1 +1,2 @@
+ numpy==2.5.3
++scipy==1.18.1
+diff --git a/adapters/deps/latent/test_latent.py b/adapters/deps/latent/test_latent.py
+index d35fc4c..10b8c89 100644
+--- a/adapters/deps/latent/test_latent.py
++++ b/adapters/deps/latent/test_latent.py
+@@ -142,26 +142,50 @@ def test_past_the_bound_it_refuses_before_allocating(tmp_path, monkeypatch, caps
+     ix = index(tmp_path, "big", CORPUS)
+     texts = [c["text"] for c in scan.passages(ix)]
+     n, m = len(texts), len({w for t in texts for w in kernel.words(t)})
++    nnz = sum(len(set(kernel.words(t))) for t in texts)
++    k = max(2, min(latent.COMPONENTS, n - 1, m - 1))
++    need = latent.working_bytes(n, m, nnz, k)
++    monkeypatch.setattr(latent, "DENSE", 0)  # this small, it would be cut dense
+     argv = ["rank", "--index", str(ix), "outstanding invoice payment"]
+     # exactly at the bound it still ranks
+-    monkeypatch.setattr(latent, "LIMIT", n * m * 8)
++    monkeypatch.setattr(latent, "LIMIT", need)
+     assert latent.main(argv) == 0
+     capsys.readouterr()
+     # one byte under, it refuses, naming the passages and the memory; gib()
+     # is made exact here, since this small a matrix rounds to 0.0 GiB
+-    monkeypatch.setattr(latent, "LIMIT", n * m * 8 - 1)
++    monkeypatch.setattr(latent, "LIMIT", need - 1)
+     monkeypatch.setattr(latent, "gib", lambda b: f"<{b} bytes>")
+     assert latent.main(argv) == 2
+     err = capsys.readouterr().err
+     assert err.startswith("refused") and f"{n} passages and {m} terms" in err
+-    assert f"need a <{n * m * 8} bytes> matrix" in err
+-    assert f"bound is <{n * m * 8 - 1} bytes>" in err
++    assert f"need about <{need} bytes>" in err
++    assert f"bound is <{need - 1} bytes>" in err
+ 
+ 
+-def test_the_bound_is_the_cards():
++def test_the_bounds_are_the_cards():
+     import latent
+ 
+-    assert latent.LIMIT == 2**29  # 512 MiB, as the card says
++    assert latent.LIMIT == 2**31  # 2 GiB of working memory, as the card says
++    assert latent.DENSE == 2**26  # a matrix of 64 MiB or less is cut dense
++
++
++def test_sparse_and_dense_cut_the_same_space(tmp_path, monkeypatch):
++    """The same passages ranked the same order by either SVD."""
++    import latent
++    import scan
++
++    ix = index(tmp_path, "same", CORPUS)
++    questions = [
++        "payment",
++        "invoice",
++        "outstanding invoice payment",
++        "weather",
++        "money",
++    ]
++    dense = [[c["id"] for c in latent.rank(scan.Index(ix), q, 4)] for q in questions]
++    monkeypatch.setattr(latent, "DENSE", 0)
++    sparse = [[c["id"] for c in latent.rank(scan.Index(ix), q, 4)] for q in questions]
++    assert sparse == dense and any(dense)
+ 
+ 
+ def test_gib_says_gibibytes():
+@@ -336,7 +360,8 @@ def test_the_bound_counts_only_what_only_kept(tmp_path, monkeypatch, capsys):
+     f.write_text(
+         ids["the client owed money"] + "\n" + ids["the client paid money"] + "\n"
+     )
+-    monkeypatch.setattr(latent, "LIMIT", 2 * 5 * 8)  # two passages, five terms
++    monkeypatch.setattr(latent, "DENSE", 0)  # this small, it would be cut dense
++    monkeypatch.setattr(latent, "LIMIT", 1000)  # fits two passages, not the index
+     assert latent.main(["rank", "--index", str(ix), "client money"]) == 2
+     assert "--only" in capsys.readouterr().err
+     assert (
