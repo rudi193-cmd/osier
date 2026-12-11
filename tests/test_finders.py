@@ -58,15 +58,38 @@ def test_key_has_questions_with_files_and_controls():
     assert rows and all({"need", "question", "files"} <= set(r) for r in rows)
 
 
-def test_a_chain_asks_the_next_step_only_when_the_one_before_served_nothing(
-    monkeypatch,
-):
+def test_a_chain_asks_the_next_step_only_when_the_one_before_served_nothing():
+    seen = []
+
+    def step(name, files):
+        def one(life, top, question):
+            seen.append(name)
+            return files
+
+        return one
+
+    got = finders.chain(
+        [step("a", []), step("b", ["f"]), step("c", ["g"])], "L", 5, "q"
+    )
+    assert got == ["f"] and seen == ["a", "b"]
+
+
+def test_a_lab_step_is_a_method_of_lab_and_a_wrong_name_is_refused(tmp_path):
+    pytest.importorskip("scipy")
+    with pytest.raises(SystemExit):
+        finders.Lab(tmp_path, "no-such-method")
+
+
+def test_a_step_reads_a_card_and_keeps_only_the_rung_asked(tmp_path, monkeypatch):
+    card = tmp_path / "adapters" / "stdlib" / "x"
+    card.mkdir(parents=True)
+    (card / "README.md").write_text("    python adapters/stdlib/x/x.py --from F Q\n")
     seen = []
 
     def fake(script, life, top, question, rung=None):
-        seen.append(script)
-        return (["f"] if script == "b" else []), "x"
+        seen.append((script.name, rung, top))
+        return ["f"], "populated"
 
     monkeypatch.setattr(finders, "ask", fake)
-    assert finders.chain([("a", None), ("b", None), ("c", None)], "L", 5, "q") == ["f"]
-    assert seen == ["a", "b"]
+    got = finders.step(tmp_path, "x/words")("L", 5, "q")
+    assert got == ["f"] and seen == [("x.py", "words", 5)]

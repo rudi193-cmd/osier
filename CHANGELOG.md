@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The best gate so far is a finder** (2026-12-11): `tools/finders.py` takes
+  `lab:NAME` steps, tools/lab.py's methods asked of the passages Willow's
+  `batch-ask` indexes, so `pile-rungs/words>lab:agree10(fts5,potion32)` (the
+  kernel first, then SQLite BM25 and Model2Vec `potion-base-32M` agreeing in
+  their top ten where it serves nothing) is scored beside the cards: 26 first,
+  31 in the top five, 12 of 60 unanswerable questions served, against the
+  kernel's 23, 27 and 2.
 - **`latent` made sparse, and reading words better, as two patches for
   Willow** (2026-12-11): `docs/willow-latent-sparse.patch` gives the same
   answers (97 of 97 demo questions identical), 5,071 passages in 1.6 s instead

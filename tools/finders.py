@@ -17,6 +17,14 @@ is the kernel's own word match as pile-rungs reports it. `A>B` asks B only
 when A served nothing: `pile-rungs/words>pile-rank` is the kernel first, and
 the folder's BM25 only where the kernel has nothing.
 
+`lab:NAME` is one of tools/lab.py's methods, asked of the demo's passages as
+Willow's batch-ask card indexes them (run by its command, into a scratch
+folder): `pile-rungs/words>lab:agree10(fts5,potion32)` is the kernel first,
+and where it serves nothing, only the passages that SQLite's BM25 and the
+Model2Vec `potion-base-32M` vectors both put in their top ten (docs/RETRIEVAL.md,
+the best gate so far). That needs numpy, scipy and model2vec, and the model
+fetched once by the person; the cards alone need none of them.
+
 Per finder it prints, over the questions with evidence: how often a planted
 file is the first passage (hit@1) or in the first N (hit@N), and how often it
 served nothing; and over the controls, how many it served anything for. A
@@ -25,10 +33,14 @@ only as a place to look. Nothing here is written to any box.
 """
 
 import argparse
+import atexit
 import json
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -86,10 +98,52 @@ def ask(script, life, top, question, rung=None):
     return files, state
 
 
+class Lab:
+    """A tools/lab.py method asked of a demo's passages. The passages are the
+    ones batch-ask's card indexes (its own command, into a scratch folder), so
+    they are the kernel's own, not a reading of the folder made here."""
+
+    def __init__(self, willow, method):
+        sys.path.insert(0, str(HERE))
+        import lab
+
+        if method not in lab.METHODS:
+            raise SystemExit(f"lab:{method}: not a method of tools/lab.py")
+        self.lab, self.method, self.scan = lab, method, command(willow, "batch-ask")
+        self.scratch = Path(tempfile.mkdtemp(prefix="finders-"))
+        atexit.register(shutil.rmtree, self.scratch, ignore_errors=True)
+        self.corpora, self.lock = {}, threading.Lock()
+
+    def __call__(self, life, top, question):
+        with self.lock:
+            c = self.corpora.get(life)
+            if c is None:
+                to = self.scratch / life.parent.name
+                subprocess.run(
+                    [sys.executable, str(self.scan), "index", "--from", str(life)]
+                    + ["--to", str(to)],
+                    capture_output=True, check=True,
+                )  # fmt: skip
+                c = self.corpora[life] = self.lab.Corpus(
+                    self.lab.load(self.scratch, life.parent.name)
+                )
+            got = self.lab.METHODS[self.method](c, question)[:top]
+            return [c.rows[i][0] for i in got]
+
+
+def step(willow, part):
+    """One step of a finder: a function (life, top, question) -> files served."""
+    if part.startswith("lab:"):
+        return Lab(willow, part[4:])
+    name, _, rung = part.partition("/")
+    script = command(willow, name)
+    return lambda life, top, question: ask(script, life, top, question, rung or None)[0]
+
+
 def chain(steps, life, top, question):
     """The first step that serves anything: `A>B` asks B only when A served nothing."""
-    for script, rung in steps:
-        files = ask(script, life, top, question, rung)[0]
+    for one in steps:
+        files = one(life, top, question)
         if files:
             return files
     return []
@@ -119,10 +173,7 @@ def score(rows, top):
 
 
 def run(willow, demos, finder, top, key, by_demo):
-    steps = []
-    for part in finder.split(">"):
-        name, _, rung = part.partition("/")
-        steps.append((command(willow, name), rung or None))
+    steps = [step(willow, part) for part in finder.split(">")]
     jobs = []
     for demo, rows in key["demos"].items():
         life = Path(demos) / demo / "life"
@@ -152,7 +203,12 @@ def main(argv):
         "--demos", required=True, help="a folder of the persona demos, life/ made"
     )
     ap.add_argument(
-        "--finder", action="append", help="a card name, or NAME/RUNG; repeatable"
+        "--finder",
+        action="append",
+        help="a card name, NAME/RUNG, lab:NAME, or steps joined by >; repeatable",
+    )
+    ap.add_argument(
+        "--vectors", help="a spaCy model folder, for lab methods that read its vectors"
     )
     ap.add_argument("--top", type=int, default=5)
     ap.add_argument("--by-demo", action="store_true")
@@ -160,10 +216,24 @@ def main(argv):
         "--detail", action="store_true", help="one line a question, by finder"
     )
     a = ap.parse_args(argv)
-    finders = a.finder or ["pile-rungs/words", "pile-rank", "pile-rungs"]
+    finders = a.finder
+    if not finders:
+        finders = ["pile-rungs/words", "pile-rank", "pile-rungs/words>pile-rank"]
+        try:
+            import model2vec  # noqa: F401
+            import scipy  # noqa: F401
+
+            finders.append("pile-rungs/words>lab:agree10(fts5,potion32)")
+        except ImportError:
+            print("(numpy, scipy and model2vec not all here: no lab gate)\n")
+    if a.vectors:
+        sys.path.insert(0, str(HERE))
+        import lab
+
+        lab.VECTORS["path"] = a.vectors
     key = json.loads(KEY.read_text(encoding="utf-8"))
     print(
-        f"{'finder':20} {'demo':11} {'n':>3} {'hit@1':>6} {'hit@' + str(a.top):>6} "
+        f"{'finder':44} {'demo':11} {'n':>3} {'hit@1':>6} {'hit@' + str(a.top):>6} "
         f"{'nothing':>8}   controls served"
     )
     details = {}
@@ -172,7 +242,7 @@ def main(argv):
         details[f] = res.pop("detail")
         for demo, s in res.items():
             print(
-                f"{f:20} {demo:11} {s['n']:>3} {s['hit1']:>6} {s['hitN']:>6} "
+                f"{f:44} {demo:11} {s['n']:>3} {s['hit1']:>6} {s['hitN']:>6} "
                 f"{s['nothing']:>8}   {s['controls_served']} of {s['controls']}"
             )
     if a.detail:

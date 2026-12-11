@@ -75,7 +75,9 @@ class Corpus:
 def fts5(corpus, question, top=10, tokenizer="porter unicode61"):
     db = corpus.cache.get(("fts", tokenizer))
     if db is None:
-        db = sqlite3.connect(":memory:")
+        db = sqlite3.connect(
+            ":memory:", check_same_thread=False
+        )  # finders.py asks under a lock
         db.execute(f"create virtual table t using fts5(x, tokenize='{tokenizer}')")
         db.executemany(
             "insert into t(rowid, x) values (?, ?)",
@@ -396,6 +398,9 @@ METHODS = {
     ),
     "rrf(fts5,rerank-bge)": lambda c, q: rrf(
         fts5(c, q), rerank(c, q, "fe:BAAI/bge-small-en-v1.5", cands20(c, q))
+    ),
+    "agree10(fts5,potion32)": lambda c, q: agree(
+        fts5(c, q, top=10), dense(c, q, POTION32, top=10), 10
     ),
     "rrf(fts5,lsa)": lambda c, q: rrf(fts5(c, q), lsa(c, q)),
     "agree5(fts5,lsa)": lambda c, q: agree(fts5(c, q), lsa(c, q)),

@@ -183,5 +183,14 @@ against 0.6 s for all of Model2Vec. A reranker can't pass the recall of its
 candidate list, and on this key it moved good orderings more than it fixed bad
 ones. Not worth it here; it might be on a key with many more vocabulary gaps.
 
+The gate is in the harness: `python tools/finders.py --willow CHECKOUT --demos DIR
+--finder 'pile-rungs/words>lab:agree10(fts5,potion32)'` (it is a default finder
+when numpy, scipy and model2vec are there). Run so, through Willow's own
+`batch-ask` index and the kernel's word rung, it gives the lab's numbers: 26
+first, 31 in the top five, 2 left empty, 12 of 60 unanswerable questions
+served. By folder: Hollis 4 of 7 in the top five, Bernadette 7 of 9, Corwin
+9 of 9, Teodora 7 of 8, Odile 4 of 4; the controls it serves are 2, 2, 2, 6
+and 0 of 12.
+
 Next: more folders with an answer key (a bigger one built the same way);
 making `latent` sparse so it has no cap; adding the winning gate to finders.py.
