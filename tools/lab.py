@@ -412,6 +412,50 @@ METHODS = {
 }
 
 
+PR = "m2v:minishlab/potion-retrieval-32M"
+
+
+def fused_in_both(c, q, n):
+    """The fused order, kept to passages both rankers hold in their top n."""
+    a, b = fts5(c, q, top=n), dense(c, q, PR, top=n)
+    both = set(a) & set(b)
+    return [i for i in rrf(a, dense(c, q, PR)) if i in both]
+
+
+def covered(c, q, ids, need):
+    """ids only if the best passage holds `need` of the question's terms."""
+    qt = set(terms(q))
+    if not ids or not qt:
+        return []
+    have = set(terms(c.rows[ids[0]][2]))
+    return ids if len(qt & have) / len(qt) >= need else []
+
+
+METHODS.update(
+    {
+        f"fusegate{n}": (lambda n: lambda c, q: fused_in_both(c, q, n))(n)
+        for n in (5, 10, 20, 50)
+    }
+)
+METHODS.update(
+    {
+        f"fusecover{int(f * 100)}": (
+            lambda f: lambda c, q: covered(c, q, rrf(fts5(c, q), dense(c, q, PR)), f)
+        )(f)
+        for f in (0.3, 0.5, 0.7)
+    }
+)
+METHODS.update(
+    {
+        f"fusegate{n}+cover{int(f * 100)}": (
+            lambda n, f: lambda c, q: covered(c, q, fused_in_both(c, q, n), f)
+        )(n, f)
+        for n in (10, 20)
+        for f in (0.3, 0.5)
+    }
+)
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--idx", required=True)

@@ -228,6 +228,8 @@ def main(argv):
 
             finders.append("pile-rungs/words>lab:agree10(fts5,potion32)")
             finders.append("lab:rrf(fts5,potion-ret)")
+            finders.append("lab:fusegate20")
+            finders.append("pile-rungs/words>lab:fusegate20")
         except ImportError:
             print("(numpy, scipy and model2vec not all here: no lab gate)\n")
     if a.vectors:

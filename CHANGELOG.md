@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **A stack with a "nothing found"** (2026-12-11): `fusegate20` in
+  tools/lab.py, a default finder: BM25 and `potion-retrieval-32M` fused, kept
+  to passages both hold in their top 20. 116 of 157 questions in the top five
+  (old gate 104) and 59 of 120 unanswerable served (ungated 120, old gate 54).
+
 - **Fused ranker as a finder** (2026-12-11): `lab:rrf(fts5,potion-ret)` is a
   default in `tools/finders.py`: 67 first, 90 in the top five on the public
   data (best seen), 30 in the top five on the persona demos; it never refuses.

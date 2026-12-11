@@ -122,6 +122,31 @@ unanswerable. With the kernel first: 26 / 31 and 60 of 60. Public data: 67 / 90
 alone; kernel first drops it to 55 / 78. So: best ranker on both, but it never
 refuses; the kernel-first gate is still the only thing here that refuses at all.
 
+### The stack that fills the purpose (2026-12-11)
+
+Purpose: a ranker that finds the file on a person's own folder, and says
+nothing when it has no answer. `fusegate20` (tools/lab.py): rank by fusing BM25
+(FTS5) with `potion-retrieval-32M`, but serve only passages that both hold in
+their own top 20. Sweep: window 5 / 10 / 20 / 50; question-term coverage of the
+best passage (30 / 50 / 70%) was tried alone and with the gate and only
+removed right answers along with the wrong ones.
+
+First / top 5 / nothing / unanswerable served of 60:
+
+| | public (120 q) | persona (37 q) |
+|---|---|---|
+| `fusegate20` | 67 / 90 / 4 / 44 | 21 / 26 / 2 / 15 |
+| kernel, else `fusegate20` | 55 / 78 / 4 / 48 | 26 / 31 / 1 / 15 |
+| kernel, else agree10 (old gate) | 49 / 73 / 9 / 42 | 26 / 31 / 2 / 12 |
+| fused, no gate | 67 / 90 / 0 / 60 | 21 / 30 / 0 / 60 |
+
+Across all 157 questions `fusegate20` alone has the most top-5 hits (116, against
+109 and 104) and serves 59 of 120 unanswerable ones (old gate 54, ungated 120).
+The kernel first only pays on the small persona folders. Still open: it serves
+about half the unanswerable questions; those are other questions' topics in the
+same words, which a bag-of-words gate cannot tell apart. The window was chosen
+on these same questions.
+
 ## What an agent found (a Sonnet agent's survey, 2026-12-11)
 
 Its model-card licences are from memory (huggingface.co wasn't reachable), and
