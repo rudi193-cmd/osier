@@ -39,6 +39,9 @@ tools/finders_key.json            its answer key: each persona question's plante
 tools/beir_demo.py                makes folders, questions and answers from public BEIR data (SciFact, NFCorpus, FiQA) for finders.py; the data stays out of the repo
 tools/lab.py                      a place to try retrieval ideas on the demos' passages side by side: FTS5, sparse LSA, static vectors, fusion
 tools/ask-questions/README.md     questions rat's boxes were asked, and what the kernel served (see its README)
+tools/ask-questions/indexes/research/chunks.jsonl  the research box's passages (64,080), as batch-ask scan.py index wrote them: public arXiv papers as text, aider pages, SWE-bench and HumanEvalPack rows, notes on papers
+tools/ask-questions/indexes/research/copies.tsv  its passages held more than once
+tools/ask-questions/indexes/research/index.json  its counts and hashes
 tools/ask-questions/answers/run-code/001-fair-merge.md  from rat's boxes: see tools/ask-questions/README.md
 tools/ask-questions/answers/run-code/002-fair-merge.md  from rat's boxes: see tools/ask-questions/README.md
 tools/ask-questions/answers/run-code/003-fair-merge.md  from rat's boxes: see tools/ask-questions/README.md

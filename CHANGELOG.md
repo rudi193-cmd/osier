@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **rat's research box index** (2026-12-11): tools/ask-questions/indexes/research,
+  64,080 passages, for lab.py on rat's questions. The code box (about 1 GB of
+  text) is not copied.
+
 - **Judge probed on rat's questions** (2026-12-11): over 240 questions with
   recorded kernel answers it would refuse the ones about rat itself and serve
   the on-topic ones; the boxes are not here, so no stack run (RETRIEVAL.md).
