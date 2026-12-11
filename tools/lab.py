@@ -415,11 +415,14 @@ METHODS = {
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--idx", required=True)
+    ap.add_argument(
+        "--key", default=str(KEY), help="another answer key (beir_demo.py's)"
+    )
     ap.add_argument("--vectors", help="a spaCy model folder whose vocab has vectors")
     ap.add_argument("--methods", help="semicolon list; default all")
     a = ap.parse_args(argv)
     VECTORS["path"] = a.vectors
-    key = json.loads(KEY.read_text(encoding="utf-8"))
+    key = json.loads(Path(a.key).read_text(encoding="utf-8"))
     names = a.methods.split(";") if a.methods else list(METHODS)
     corpora = {d: Corpus(load(a.idx, d)) for d in key["demos"]}
     print(
@@ -440,7 +443,7 @@ def main(argv):
                 none += not got
                 h1 += bool(files) and files[0] in r["files"]
                 h5 += any(f in r["files"] for f in files)
-            for q in key["controls"]:
+            for q in key.get("controls_by_demo", {}).get(demo, key["controls"]):
                 cn += 1
                 cs += bool(fn(c, q)[:5])
         print(

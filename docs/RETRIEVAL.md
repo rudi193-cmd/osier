@@ -87,6 +87,33 @@ the way BM25 does made them agree on filler too. The BM25 and `potion-base-32M`
 gate above (26, 31, 12) is still the better one. At 55,903 passages the
 build is now 10 s (7.9 s before), 0.6 s to answer from a kept space.
 
+## Public data (BEIR: SciFact, NFCorpus, FiQA; 2026-12-11)
+
+120 questions (40 per set) and 60 unanswerable ones taken from the other sets;
+`tools/beir_demo.py` makes the folders (about 1,500 to 3,000 files each).
+First place / top five / served nothing / unanswerable served of 60:
+
+| finder | first | top 5 | nothing | controls |
+|---|---|---|---|---|
+| kernel (`pile-rungs/words`) | 37 | 48 | 44 | 17 |
+| `pile-rank` | 56 | 80 | 2 | 55 |
+| kernel, else `pile-rank` | 48 | 74 | 2 | 55 |
+| gate (kernel, else FTS5 and potion32 agree) | 49 | 73 | 9 | 42 |
+
+Same passages, one method each (`tools/lab.py --key`): FTS5 59 / 86, sparse LSA
+41 / 63, potion32 53 / 78, potion-retrieval-32M 61 / 84, RRF(fts5, potion32)
+60 / 87, RRF(fts5, potion-retrieval-32M) 67 / 90 (no method refuses: 54 to 60
+of 60 served), agree10(fts5, potion32) 57 / 81 with 38 of 60 served.
+
+Reading: these are long natural questions, so the kernel's half rule serves
+nothing for 44 of 120 and kernel-first loses to a ranker alone. The gate
+still halves nothing here (42 against 55 served), where on the persona
+demos it halved them. Fusing BM25 with a retrieval-tuned static model is the
+best ranker on both kinds of data; no method here says "I don't know" well.
+NFCorpus has about 53 relevant files a question, so its top-5 is easy.
+The persona-demo choices (gate, latent settings) were made on those
+questions, so this is the first test they have not seen.
+
 ## What an agent found (a Sonnet agent's survey, 2026-12-11)
 
 Its model-card licences are from memory (huggingface.co wasn't reachable), and
