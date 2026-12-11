@@ -16,6 +16,13 @@
   the top-to-second score ratio and the share of the question's words a
   passage holds were each looked at and none separates the four recoveries
   from the filler: both hold one word, a rare name or a common one.
+  Willow's `synonyms` with WordNet (Ubuntu's `wordnet-base`) was run on the
+  same 37 questions: 5 got any suggestion ("jeweler" for "jeweller", "behind"
+  for "butt", "doing" for "come"), and none of the 6 questions the kernel
+  leaves empty did. Read as a words list (the word swapped, not added) it
+  moved no planted file into the top five; added to the question it broke the
+  kernel's half rule. Those questions fail because their words never meet in
+  one passage, or are misspelt, not because a word is missing from the files.
 - **On Willow main again** (2026-12-08): the pin moves to Willow `ae127dc`, where #448, #449 and #450 merged. `share` now prints `holds` where it printed `good` (the record still keeps `good`), so `test_runtime.py` looks for the new word. The Provider pin moves from `c66848e` to `88c4f22`, its main on the same Willow (Provider #30), which reads what `share` says now.
 - **The pin holds what its add-ons reach** (2026-12-08): `share` and
   `openai-compatible` load privacy's code by path, and the pin didn't name
