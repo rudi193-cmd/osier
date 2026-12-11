@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Which search card finds the planted answer** (2026-12-11): `tools/finders.py`
+  runs Willow's `pile-rank` and `pile-rungs` (and any card with a `--from FOLDER
+  --top N QUESTION` usage line, its command read from the card) over the five
+  persona demos' 37 questions with planted evidence, and over 12 questions nothing
+  answers. First run: the kernel's word match finds a planted file in the top five
+  27 times and serves 2 of 12 controls; `pile-rank` 30 times and serves 26.
+  Nothing served by the kernel changes; `python tools/finders.py --help`.
 - **On Willow main again** (2026-12-08): the pin moves to Willow `ae127dc`, where #448, #449 and #450 merged. `share` now prints `holds` where it printed `good` (the record still keeps `good`), so `test_runtime.py` looks for the new word. The Provider pin moves from `c66848e` to `88c4f22`, its main on the same Willow (Provider #30), which reads what `share` says now.
 - **The pin holds what its add-ons reach** (2026-12-08): `share` and
   `openai-compatible` load privacy's code by path, and the pin didn't name

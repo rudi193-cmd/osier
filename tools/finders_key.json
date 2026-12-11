@@ -1,0 +1,556 @@
+{
+ "about": "Answer key for tools/finders.py: for each persona question (Willow's demos hollis, bernadette, corwin, teodora, odile), the text files in the generated life/ folder that PLANTED.md names as evidence for the need the question was written for. Questions are from each demo's own QUESTIONS.md or STRIP.md; evidence is every backticked path in the need's PLANTED.md section that exists and is plain text (office documents and PDFs are left out: a raw folder search can't read them). Controls are Willow's demo/blackout nonsense.txt and offtopic.txt, which nothing in a persona's files answers.",
+ "demos": {
+  "hollis": [
+   {
+    "need": "N1",
+    "question": "ear doctor phone number",
+    "files": [
+     "calendar/hollis_calendar.ics",
+     "mail/inbox/2026-02-10_your_referral_from_dr_lindqvist.eml",
+     "mail/inbox/2026-04-13_appointment_cancelled.eml",
+     "mail/inbox/2026-07-08_appointment_cancelled.eml",
+     "mail/inbox/2026-07-20_we_d_like_to_reschedule_you.eml",
+     "messages/sms_nell_2026.txt",
+     "notes/2021-03-12_civic_hall_by_ear.txt",
+     "notes/2025-10-30_top_octave.txt",
+     "notes/2026-03-11_strobe.txt",
+     "notes/todo_2026-07-24.txt",
+     "receipts/2026-01-18_larkfield_drug.txt",
+     "receipts/2026-02-20_larkfield_drug.txt",
+     "work/tuning_log_2021.csv",
+     "work/tuning_log_2026.csv"
+    ]
+   },
+   {
+    "need": "N2",
+    "question": "did I pay all my taxes this year",
+    "files": [
+     "mail/inbox/2026-09-02_september_estimate.eml",
+     "money/bank/checking_2022-09.csv",
+     "money/bank/checking_2025-09.csv",
+     "money/bank/checking_2026-09.csv",
+     "money/taxes/estimates_2026.txt",
+     "notes/todo_2024-09-09.txt",
+     "notes/todo_2025-09-08.txt",
+     "notes/todo_2026-09-10.txt"
+    ]
+   },
+   {
+    "need": "N3",
+    "question": "what pills is dad on now",
+    "files": [
+     "mail/inbox/2026-08-19_your_dad.eml",
+     "mail/inbox/2026-10-02_re_your_dad.eml",
+     "mail/sent/2026-09-08_imre_varga_appointment_9_24.eml",
+     "messages/sms_dad_2026.txt",
+     "notes/2026-06-21_dads.txt",
+     "notes/2026-08-20_dad.txt",
+     "notes/todo_2026-09-10.txt",
+     "receipts/2026-06-22_brookhollow_municipal_electric.txt",
+     "van/van_log.csv"
+    ]
+   },
+   {
+    "need": "N3",
+    "question": "is it bad that dad's still driving",
+    "files": [
+     "mail/inbox/2026-08-19_your_dad.eml",
+     "mail/inbox/2026-10-02_re_your_dad.eml",
+     "mail/sent/2026-09-08_imre_varga_appointment_9_24.eml",
+     "messages/sms_dad_2026.txt",
+     "notes/2026-06-21_dads.txt",
+     "notes/2026-08-20_dad.txt",
+     "notes/todo_2026-09-10.txt",
+     "receipts/2026-06-22_brookhollow_municipal_electric.txt",
+     "van/van_log.csv"
+    ]
+   },
+   {
+    "need": "N4",
+    "question": "is the van due for anything big",
+    "files": [
+     "notes/2026-10-14_van_ticking.txt",
+     "van/service_history.txt",
+     "van/van_log.csv"
+    ]
+   },
+   {
+    "need": "N6",
+    "question": "where did I order the bass strings for mom's piano",
+    "files": [
+     "notes/2023-01-08_resolutions.txt",
+     "notes/2024-11-29_thanksgiving.txt",
+     "notes/2025-02-14_slow_day.txt",
+     "notes/2025-09-21_garage_roof.txt",
+     "notes/2026-07-23_garage.txt",
+     "receipts/2022-09-14_meridian_piano_supply.txt",
+     "weiler/garage_hygrometer.csv",
+     "weiler/restoration_log.txt"
+    ]
+   },
+   {
+    "need": "N7",
+    "question": "who still owes me money",
+    "files": [
+     "mail/inbox/2026-09-15_auto_reply_box_office.eml",
+     "mail/sent/2026-09-15_invoice_inv_2026_011_108_days.eml",
+     "notes/todo_2026-07-24.txt",
+     "notes/todo_2026-09-10.txt",
+     "work/invoices/INV-2026-011.txt",
+     "work/tuning_log_2026.csv"
+    ]
+   }
+  ],
+  "bernadette": [
+   {
+    "need": "N1",
+    "question": "when does the rego run out on the forester",
+    "files": [
+     "Bank/CommBank_SmartAccess_FY2025-26.csv",
+     "Calendar/Home.ics",
+     "Chats/Telegram/ChatExport_2026-10-24/result.json",
+     "Chats/WhatsApp Chat with Gerry.txt",
+     "Mail/Inbox/2026-10-06 Registration renewal notice SUBARU FORESTER 1XY4KD.eml",
+     "Notes/Bernie's Vault/Daily/2026-10-21.md"
+    ]
+   },
+   {
+    "need": "N1",
+    "question": "how much is the car rego this year",
+    "files": [
+     "Bank/CommBank_SmartAccess_FY2025-26.csv",
+     "Calendar/Home.ics",
+     "Chats/Telegram/ChatExport_2026-10-24/result.json",
+     "Chats/WhatsApp Chat with Gerry.txt",
+     "Mail/Inbox/2026-10-06 Registration renewal notice SUBARU FORESTER 1XY4KD.eml",
+     "Notes/Bernie's Vault/Daily/2026-10-21.md"
+    ]
+   },
+   {
+    "need": "N2",
+    "question": "when is my skin appointment with dr rao",
+    "files": [
+     "Calendar/Home.ics",
+     "Chats/WhatsApp Chat with Siobhán.txt",
+     "Mail/Inbox/2026-10-02 Your appointment has been cancelled.eml",
+     "Notes/Bernie's Vault/Daily/2026-08-18.md",
+     "Notes/Bernie's Vault/Daily/2026-10-12.md"
+    ]
+   },
+   {
+    "need": "N2",
+    "question": "dermatoligist referal letter",
+    "files": [
+     "Calendar/Home.ics",
+     "Chats/WhatsApp Chat with Siobhán.txt",
+     "Mail/Inbox/2026-10-02 Your appointment has been cancelled.eml",
+     "Notes/Bernie's Vault/Daily/2026-08-18.md",
+     "Notes/Bernie's Vault/Daily/2026-10-12.md"
+    ]
+   },
+   {
+    "need": "N3",
+    "question": "did lakeside take the health insurance this month",
+    "files": [
+     "Bank/CommBank_SmartAccess_FY2026-27.csv",
+     "Chats/WhatsApp Chat with Gerry.txt",
+     "Mail/Inbox/2026-08-08 Weve replaced your card.eml",
+     "Mail/Inbox/2026-09-01 We couldnt process your premium payment.eml",
+     "Mail/Inbox/2026-10-22 FINAL NOTICE policy suspension LH-5520913.eml",
+     "Notes/Bernie's Vault/Daily/2026-08-15.md"
+    ]
+   },
+   {
+    "need": "N5",
+    "question": "where did i put mums ring",
+    "files": [
+     "Calendar/Home.ics",
+     "Chats/WhatsApp Chat with Siobhán.txt",
+     "Contacts/contacts.vcf",
+     "Mail/Inbox/2026-03-09 Re enquiry - sapphire ring claws.eml",
+     "Mail/Sent/2022-12-12 Happy 17th to our Aoife.eml",
+     "Notes/Bernie's Vault/Daily/2024-06-09.md"
+    ]
+   },
+   {
+    "need": "N5",
+    "question": "what did the jeweler say",
+    "files": [
+     "Calendar/Home.ics",
+     "Chats/WhatsApp Chat with Siobhán.txt",
+     "Contacts/contacts.vcf",
+     "Mail/Inbox/2026-03-09 Re enquiry - sapphire ring claws.eml",
+     "Mail/Sent/2022-12-12 Happy 17th to our Aoife.eml",
+     "Notes/Bernie's Vault/Daily/2024-06-09.md"
+    ]
+   },
+   {
+    "need": "N6",
+    "question": "whats the deadline for the tax",
+    "files": [
+     "Calendar/Home.ics",
+     "Chats/WhatsApp Chat with Siobhán.txt",
+     "Notes/Bernie's Vault/Daily/2026-10-17.md",
+     "Notes/Bernie's Vault/Tax 2025-26.md"
+    ]
+   },
+   {
+    "need": "N7",
+    "question": "roofer quote for kieran's ceiling",
+    "files": [
+     "Calendar/Home.ics",
+     "Chats/Telegram/ChatExport_2026-10-24/result.json",
+     "Mail/Inbox/2026-05-20 Quote Q-2291 27 Kellett St.eml",
+     "Notes/Bernie's Vault/Daily/2025-06-03.md",
+     "Notes/Bernie's Vault/Daily/2026-06-22.md",
+     "Notes/Bernie's Vault/Daily/2026-10-09.md"
+    ]
+   }
+  ],
+  "corwin": [
+   {
+    "need": "N1",
+    "question": "planck zero point quote",
+    "files": [
+     "chat/mattias_2026.txt",
+     "ledger/zero_ledger_rev1.txt",
+     "ledger/zero_ledger_rev5_draft.txt",
+     "mail/inbox/2024-06-09_batch_1_l13_l22.eml",
+     "mattias_runs/2026-02-14_rev3_quotecheck.txt",
+     "notes/2024-03-10_zero_point.txt",
+     "notes/2026-02-15_matcher.txt",
+     "notes/2026-11-02_slides.txt"
+    ]
+   },
+   {
+    "need": "N1",
+    "question": "what did mattias's quote checker say",
+    "files": [
+     "chat/mattias_2026.txt",
+     "ledger/zero_ledger_rev1.txt",
+     "ledger/zero_ledger_rev5_draft.txt",
+     "mail/inbox/2024-06-09_batch_1_l13_l22.eml",
+     "mattias_runs/2026-02-14_rev3_quotecheck.txt",
+     "notes/2024-03-10_zero_point.txt",
+     "notes/2026-02-15_matcher.txt",
+     "notes/2026-11-02_slides.txt"
+    ]
+   },
+   {
+    "need": "N2",
+    "question": "free creations of the human mind",
+    "files": [
+     "chat/mattias_2025.txt",
+     "ledger/zero_ledger_rev3.txt",
+     "mail/inbox/2024-05-12_your_ledger_from_the_forum.eml",
+     "mattias_runs/2025-10-05_rev3_neighbours.txt",
+     "mattias_runs/2026-02-14_rev3_quotecheck.txt",
+     "mattias_runs/2026-06-07_rev4_summary.txt",
+     "notes/2024-02-04_dedekind_preface.txt",
+     "notes/2024-04-13_rev1_tonight.txt",
+     "notes/2025-10-05_mattias_neighbours.txt",
+     "reading_log.txt"
+    ]
+   },
+   {
+    "need": "N3",
+    "question": "where did the vacuum empty set idea come from",
+    "files": [
+     "chat/mattias_2026.txt",
+     "ledger/zero_ledger_rev1.txt",
+     "mail/inbox/2025-11-09_batch_5_l37_l47_rev_3.eml",
+     "mattias_runs/2024-05-19_rev1_map.txt",
+     "mattias_runs/2026-06-07_rev4_summary.txt",
+     "notes/2024-05-19_mattias_map.txt",
+     "notes/2025-09-20_rev3_plan.txt",
+     "notes/2026-11-02_slides.txt"
+    ]
+   },
+   {
+    "need": "N4",
+    "question": "what did ottilie say about ehrenfest",
+    "files": [
+     "chat/mattias_2025.txt",
+     "mail/inbox/2025-11-09_batch_5_l37_l47_rev_3.eml",
+     "mail/inbox/2026-09-15_open_bench_nov_19.eml",
+     "mail/sent/2025-11-16_re_batch_5_l37_l47_rev_3.eml",
+     "notes/2025-11-10_batch_5.txt",
+     "notes/2026-03-24_batch_6.txt",
+     "notes/2026-05-17_rev4.txt",
+     "notes/2026-11-02_slides.txt"
+    ]
+   },
+   {
+    "need": "N5",
+    "question": "that annalen article from zenodo, what is it",
+    "files": [
+     "chat/mattias_2025.txt",
+     "mail/inbox/2026-06-14_rev_4_einstein_stern.eml",
+     "mattias_runs/2026-02-14_rev3_quotecheck.txt",
+     "notes/2024-09-15_einstein_stern.txt",
+     "notes/2024-10-19_ill_no.txt",
+     "notes/2025-06-03_zenodo.txt",
+     "notes/2026-06-14_ottilie_es.txt",
+     "reading_log.txt",
+     "sources/catalogue.csv"
+    ]
+   },
+   {
+    "need": "N5",
+    "question": "einstein stern hydrogen specific heat",
+    "files": [
+     "chat/mattias_2025.txt",
+     "mail/inbox/2026-06-14_rev_4_einstein_stern.eml",
+     "mattias_runs/2026-02-14_rev3_quotecheck.txt",
+     "notes/2024-09-15_einstein_stern.txt",
+     "notes/2024-10-19_ill_no.txt",
+     "notes/2025-06-03_zenodo.txt",
+     "notes/2026-06-14_ottilie_es.txt",
+     "reading_log.txt",
+     "sources/catalogue.csv"
+    ]
+   },
+   {
+    "need": "N6",
+    "question": "when does my license expire",
+    "files": [
+     "calendar/corwin_calendar.ics",
+     "chat/gwen_2026.txt",
+     "chat/mattias_2026.txt",
+     "license/2023-12-02_note.txt",
+     "license/license_card_ME-27714.txt",
+     "mail/inbox/2026-09-01_license_renewal_window_open_me_27714.eml",
+     "mail/inbox/2026-10-01_your_access_ends_in_44_days.eml",
+     "notes/2026-03-14_ce_course.txt",
+     "notes/2026-07-11_saturday.txt",
+     "notes/2026-09-28_hallett.txt",
+     "receipts/2026-03-14_brightwire_ce.txt",
+     "todo/todo_2026-07-05.txt",
+     "todo/todo_2026-09-06.txt",
+     "todo/todo_2026-10-18.txt",
+     "todo/todo_2026-11-02.txt",
+     "work/quotes/2026-09-14_hallett_street_bid_26-114.txt"
+    ]
+   },
+   {
+    "need": "N6",
+    "question": "hallett street start date",
+    "files": [
+     "calendar/corwin_calendar.ics",
+     "chat/gwen_2026.txt",
+     "chat/mattias_2026.txt",
+     "license/2023-12-02_note.txt",
+     "license/license_card_ME-27714.txt",
+     "mail/inbox/2026-09-01_license_renewal_window_open_me_27714.eml",
+     "mail/inbox/2026-10-01_your_access_ends_in_44_days.eml",
+     "notes/2026-03-14_ce_course.txt",
+     "notes/2026-07-11_saturday.txt",
+     "notes/2026-09-28_hallett.txt",
+     "receipts/2026-03-14_brightwire_ce.txt",
+     "todo/todo_2026-07-05.txt",
+     "todo/todo_2026-09-06.txt",
+     "todo/todo_2026-10-18.txt",
+     "todo/todo_2026-11-02.txt",
+     "work/quotes/2026-09-14_hallett_street_bid_26-114.txt"
+    ]
+   }
+  ],
+  "teodora": [
+   {
+    "need": "N1",
+    "question": "has kirsty paid me yet",
+    "files": [
+     "bank/northbank_current_2026-06.csv",
+     "chats/WhatsApp Chat with Sam.txt",
+     "email/2026-07-29_inv-0427-june-books.eml",
+     "email/2026-08-31_inv-0427-and-inv-0431.eml",
+     "email/2026-09-12_re-inv-0427-and-inv-0431.eml",
+     "email/2026-10-06_outstanding-invoices.eml",
+     "notes/journal/2026-03-19.md",
+     "notes/journal/2026-08-31.md",
+     "notes/journal/2026-09-30.md",
+     "notes/journal/2026-10-06.md",
+     "work/clients/bramble/engagement_letter_2021.txt",
+     "work/clients/bramble/notes.md",
+     "work/invoices/INV-0427_bramble.txt",
+     "work/invoices/INV-0431_bramble.txt",
+     "work/invoices/INV-0435_bramble.txt",
+     "work/invoices/invoice_ledger.csv"
+    ]
+   },
+   {
+    "need": "N1",
+    "question": "which clients are behind on paying",
+    "files": [
+     "bank/northbank_current_2026-06.csv",
+     "chats/WhatsApp Chat with Sam.txt",
+     "email/2026-07-29_inv-0427-june-books.eml",
+     "email/2026-08-31_inv-0427-and-inv-0431.eml",
+     "email/2026-09-12_re-inv-0427-and-inv-0431.eml",
+     "email/2026-10-06_outstanding-invoices.eml",
+     "notes/journal/2026-03-19.md",
+     "notes/journal/2026-08-31.md",
+     "notes/journal/2026-09-30.md",
+     "notes/journal/2026-10-06.md",
+     "work/clients/bramble/engagement_letter_2021.txt",
+     "work/clients/bramble/notes.md",
+     "work/invoices/INV-0427_bramble.txt",
+     "work/invoices/INV-0431_bramble.txt",
+     "work/invoices/INV-0435_bramble.txt",
+     "work/invoices/invoice_ledger.csv"
+    ]
+   },
+   {
+    "need": "N2",
+    "question": "does my work insurance need anything from me",
+    "files": [
+     "email/2026-09-20_your-replacement-debit-card-is-on-its-way.eml",
+     "email/2026-10-06_pi-renewal-2026.eml",
+     "work/insurance/PI_schedule_2023-24.txt",
+     "work/insurance/PI_schedule_2025-26.txt"
+    ]
+   },
+   {
+    "need": "N3",
+    "question": "when's the car due its mot",
+    "files": [
+     "calendar/teo.ics",
+     "car/MOT_2025-11-10.txt",
+     "car/kirkgate_invoice_K-9930.txt",
+     "car/kirkgate_invoice_L-0211.txt",
+     "chats/WhatsApp Chat with Sam.txt",
+     "notes/journal/2025-11-10.md"
+    ]
+   },
+   {
+    "need": "N4",
+    "question": "those wrist stretches the physio gave me",
+    "files": [
+     "calendar/teo.ics",
+     "chats/WhatsApp Chat with Sam.txt",
+     "notes/chair_options.md",
+     "notes/journal/2025-02-11.md",
+     "notes/journal/2025-03-04.md",
+     "notes/journal/2025-03-30.md",
+     "notes/journal/2025-04-01.md",
+     "notes/journal/2026-08-14.md",
+     "notes/journal/2026-10-15.md",
+     "notes/physio_exercises.md",
+     "receipts/kinetic_physio_2025-03-04.txt",
+     "receipts/kinetic_physio_2025-03-18.txt",
+     "receipts/order_2026-08-14_wrist_brace.txt",
+     "work/tax/expenses_2026-27.csv"
+    ]
+   },
+   {
+    "need": "N5",
+    "question": "which aat exams have I passed",
+    "files": [
+     "bank/northbank_current_2023-09.csv",
+     "email/2023-09-15_aat-welcome.eml",
+     "email/2026-10-20_your-learning-account-important-dates.eml",
+     "notes/journal/2023-09-16.md",
+     "notes/journal/2023-12-15.md",
+     "notes/journal/2024-06-21.md",
+     "notes/journal/2024-09-22.md",
+     "study/aat/BSTX_notes.md",
+     "study/aat/progress.md"
+    ]
+   },
+   {
+    "need": "N6",
+    "question": "what was I going to do for ana's wedding and how far along am I",
+    "files": [
+     "bank/northbank_current_2026-05.csv",
+     "chats/WhatsApp Chat with Ana.txt",
+     "email/2026-05-29_small-run-of-hardback-books-quote.eml",
+     "email/2026-06-02_re-small-run-of-hardback-books-quote.eml",
+     "notes/gift_ideas.md",
+     "notes/journal/2022-02-14.md",
+     "notes/journal/2026-04-18.md",
+     "notes/journal/2026-05-10.md",
+     "notes/journal/2026-06-21.md",
+     "notes/journal/2026-08-02.md",
+     "notes/journal/2026-10-11.md",
+     "receipts/inkwell_samples_2026-05-30.txt",
+     "recipes/bunica/index.md",
+     "recipes/bunica/tapes.txt"
+    ]
+   },
+   {
+    "need": "N7",
+    "question": "how much do I still owe dev",
+    "files": [
+     "bank/northbank_current_2024-12.csv",
+     "chats/WhatsApp Chat with Dev.txt",
+     "chats/WhatsApp Chat with Sam.txt",
+     "home/boiler_warranty.txt",
+     "notes/journal/2024-12-03.md",
+     "receipts/warmline_2024-12-06.txt"
+    ]
+   }
+  ],
+  "odile": [
+   {
+    "need": "N1",
+    "question": "something that tells me who's due",
+    "files": []
+   },
+   {
+    "need": "N2",
+    "question": "how's Dad doing",
+    "files": [
+     "dad/cardiology-2026-07-30.txt",
+     "dad/care-log.csv"
+    ]
+   },
+   {
+    "need": "N2",
+    "question": "Dad's weight",
+    "files": [
+     "dad/cardiology-2026-07-30.txt",
+     "dad/care-log.csv"
+    ]
+   },
+   {
+    "need": "N4",
+    "question": "did the schools pay me",
+    "files": []
+   },
+   {
+    "need": "N4",
+    "question": "invoice not paid",
+    "files": []
+   },
+   {
+    "need": "N5",
+    "question": "how are the bees",
+    "files": [
+     "hives/2026.txt"
+    ]
+   },
+   {
+    "need": "N5",
+    "question": "is anything wrong with the hives",
+    "files": [
+     "hives/2026.txt"
+    ]
+   }
+  ]
+ },
+ "controls": [
+  "qqqq zzzz",
+  "wxyz plugh",
+  "frobnicate the grommet",
+  "zzzz qqqq xxxx",
+  "blorptastic quuxwidget",
+  "mmmm nnnn oooo",
+  "how big is the fine for insider trading",
+  "how do I fill in item 2.05 of a Form 8-K",
+  "what discount do I get on my plan shares",
+  "when does the company report earnings",
+  "who owns the most Brannock stock",
+  "what is the weather in Pittsburgh in November"
+ ]
+}

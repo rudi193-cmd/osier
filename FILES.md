@@ -34,6 +34,8 @@ base.json                         the work base: what everyone runs and what a p
 scene.py                          the whole story with made-up people: a registry, packages sent, a key rotated and revoked
 forge_check.py                    asks Willow's forge each example's questions and says which reach their add-on
 tools/noise.py                    how much a box serves for questions it can't answer (the half rule)
+tools/finders.py                  scores Willow's search cards (pile-rank, pile-rungs…) on the persona demos' planted answers, and on questions nothing answers
+tools/finders_key.json            its answer key: each persona question's planted evidence files, and the controls
 docs/OPEN.md                      what isn't done, and what waits on Willow
 docs/TRIAL-software-company.md    the software company example run end to end on Willow's own repo
 examples/README.md                the examples by kind of business, and what to know before using one
@@ -50,6 +52,7 @@ tests/test_house_check.py         house_check: the pin, the base, the house's ow
 tests/test_bench.py               bench's t-test, its comparison, and a timed run
 tests/test_forge_check.py         forge_check reads a forge report, and every question names its example's add-ons
 tests/test_files.py               holds FILES.md to the folder
+tests/test_finders.py             finders.py: a card's command read from the card, the scoring, the key's shape
 examples/accounting.json          A bookkeeping or accounting practice
 examples/broker-dealer.json       A broker-dealer or investment adviser under SEC and FINRA rules
 examples/closed-site.json         A defence contractor or any air-gapped site
