@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **`tools/ask_run.py`** (2026-12-11): runs BM25, `fusegate20` and `judge-7` on
+  the question lines of tools/ask-questions over one batch-ask index, so the
+  stack can be run where the boxes are.
+
 - **Judge probed on rat's questions** (2026-12-11): over 240 questions with
   recorded kernel answers it would refuse the ones about rat itself and serve
   the on-topic ones; the boxes are not here, so no stack run (RETRIEVAL.md).

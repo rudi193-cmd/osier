@@ -93,3 +93,18 @@ def test_a_step_reads_a_card_and_keeps_only_the_rung_asked(tmp_path, monkeypatch
     monkeypatch.setattr(finders, "ask", fake)
     got = finders.step(tmp_path, "x/words")("L", 5, "q")
     assert got == ["f"] and seen == [("x.py", "words", 5)]
+
+
+def test_ask_run_reads_question_lines_and_groups(tmp_path):
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import ask_run
+
+    f = tmp_path / "q.md"
+    f.write_text(
+        '## g\n# Want: x\n- fair-merge -- --box {box} "one?"\nnot a line\n'
+        '- fair-merge -- --box {box} "two"\n',
+        encoding="utf-8",
+    )
+    assert list(ask_run.questions([f])) == [("q.md", "g", "one?"), ("q.md", "g", "two")]
