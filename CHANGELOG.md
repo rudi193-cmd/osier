@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Pointers from rat's boxes** (2026-12-11): docs/RETRIEVAL.md names the
+  papers (BLAgent, RRF plus a cross-encoder on LoCoMo, Lost in the Middle,
+  RepoCoder) and the 229 recorded questions another session's boxes hold,
+  as a third key to try.
+
 - **A judge on top of the fused ranker** (2026-12-11): `judge-7` in
   tools/lab.py, a default finder: a MiniLM cross-encoder reads the fused top
   five with the question and anything under -7 is not served. 110 of 157 in

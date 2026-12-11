@@ -282,3 +282,49 @@ and 0 of 12.
 
 Next: more folders with an answer key (a bigger one built the same way);
 making `latent` sparse so it has no cap; adding the winning gate to finders.py.
+
+## What another session's boxes hold for this (2026-12-11)
+
+A session building `rat` (a local-model runtime made of Willow add-ons) asked
+its own boxes, with the kernel, what bears on this page. Nothing below was
+measured with lab.py yet. Where things are is that session's container, not
+this repository: the paths are `/home/user/...` there.
+
+**Papers** (in its research box, `/home/user/boxes/research`, built from 109
+arXiv PDFs on code agents, read as text under `/home/user/research/read/pdf`):
+
+- **BLAgent** (arXiv 2605.17965), agentic RAG for file-level bug
+  localization on SWE-bench: BM25 entity search, then a graph walk, then
+  file to function. Its own findings (its Table 13): the first retriever's
+  recall bounds the whole pipeline; rewriting the bug report into
+  retrieval-friendly queries adds a signal of its own; an agent's rerank
+  helps at every top-k; a bigger model adds little; most failures are at
+  the localization stages. Its task is "planted file first / in the top 5"
+  under another name.
+- **arXiv 2602.00887**: a RAG pipeline of reciprocal rank fusion then a
+  cross-encoder reranker, evaluated on LoCoMo memory retrieval: the same
+  shape as `fusegate20` then `judge-7`, on a memory benchmark.
+- **Lost in the Middle** (arXiv 2307.03172): a model reads the start of its
+  context best, so rerank to put the right passage first, or cut the list.
+  An argument for serving fewer passages, as the gate and the judge do.
+- **RepoCoder** (arXiv 2303.12570): iterative retrieval, with an oracle
+  (perfect retrieval) as the ceiling to measure a finder against;
+  **arXiv 2409.09030** compares sparse and dense retrieval for code.
+
+**Questions with answers already recorded**, a third key to try the stack on
+(no planted file, so hit is judged by reading, not counted):
+
+- `/home/user/code-stacks/ask/research.md`: about 126 short questions of the
+  research box; `code.md` and `code-rest.md`: about 103 of a code box
+  (SWE-agent, aider, Agentless and others' source). The kernel's answers are
+  in the `run-*` and `run2-*` files beside them.
+- What they show: many kernel hits are the same words on another topic
+  (Agentless's questions mostly), which is what `judge-7` is for; 9 of the
+  first 23 code questions found nothing, and long questions find nothing
+  (the half rule), as with 44 of BEIR's 120.
+
+**Two things in Willow a fused finder meets:** `fair-merge` takes turns by
+folder name in alphabetical order, so a fusion over folders inherits that
+order; and `rat first FOLDER QUESTION` (in rat, not yet pushed anywhere)
+shows the kernel's passages when no model runs, which is where a finder
+like `fusegate20` would sit.
