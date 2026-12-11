@@ -40,6 +40,8 @@ tools/ask_run.py                  runs BM25, fusegate20 and judge-7 on a file of
 tools/beir_demo.py                makes folders, questions and answers from public BEIR data (SciFact, NFCorpus, FiQA) for finders.py; the data stays out of the repo
 tools/lab.py                      a place to try retrieval ideas on the demos' passages side by side: FTS5, sparse LSA, static vectors, fusion
 tools/ask-questions/README.md     questions rat's boxes were asked, and what the kernel served (see its README)
+tools/ask-questions/runs/code_run.jsonl  the stack (fts5, fusegate20, judge-7) on rat's 194 code questions over the code box, passages cut to 200 characters
+tools/ask-questions/runs/code_run.md  how code_run.jsonl was made: what was indexed, counts, timings
 tools/ask-questions/answers/run-code/001-fair-merge.md  from rat's boxes: see tools/ask-questions/README.md
 tools/ask-questions/answers/run-code/002-fair-merge.md  from rat's boxes: see tools/ask-questions/README.md
 tools/ask-questions/answers/run-code/003-fair-merge.md  from rat's boxes: see tools/ask-questions/README.md

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The stack on rat's code questions** (2026-12-11): tools/ask-questions/runs,
+  194 questions over the code box's 1.49 million passages; fusegate20 served
+  nothing for 86, judge-7 for 25.
+
 - **`tools/ask_run.py`** (2026-12-11): runs BM25, `fusegate20` and `judge-7` on
   the question lines of tools/ask-questions over one batch-ask index, so the
   stack can be run where the boxes are.
