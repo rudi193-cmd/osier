@@ -355,3 +355,39 @@ lifted from notes, not questions, which is a different test from BEIR's.
 To run the whole stack, the boxes' `chunks.jsonl` indexes (Willow's
 `batch-ask`) are needed here, or lab.py has to be run in the session that
 holds them.
+
+### The stack on rat's questions, run (2026-12-11)
+
+Research box: its public parts only (64,080 passages, the index on branch
+`claude/rat-indexes`), run here. Code box: 1,490,248 passages, run in the rat
+session's container with `tools/ask_run.py`. Outputs: `tools/ask-questions/
+runs/research_run.jsonl` (126 questions) and `code_run.jsonl` (194). No planted
+files, so nothing is scored; the numbers are how often each finder serves
+nothing, and what a reading shows.
+
+| | research (126) | code (194) |
+|---|---|---|
+| BM25 served nothing | 0 | 0 |
+| `fusegate20` served nothing | 16 | 86 |
+| `judge-7` served nothing | 4 | 25 |
+| median ms: BM25 / gate / judge | 11 / 26 / 159 | 161 / 360 / 376 |
+
+Reading samples (5 to 6 of each kind, by eye):
+
+- Where `judge-7` refuses (4 and 25 questions) it is right every time I read:
+  sentences about rat itself ("rat's seat ends most failing sittings on the
+  same action a fourth time") that no paper or source answers.
+- Where it serves and the gate refused, it is mostly wrong: "They are small"
+  gets a HumanEval problem, "One command, one model, one folder" gets the word
+  "Command" from a leaderboard page. These questions are fragments with no
+  topic, and a cross-encoder scores a fragment against a similar fragment.
+- Where its top passage differs from BM25's (about two thirds of the time), it
+  is sometimes better and often not; I would not call it a win.
+
+So on this kind of question (statements and fragments lifted from notes, many
+with no answer in the box) -7 is too lenient: it refuses 4 of 126 and 25 of
+194, where the same cut-off refused 52 of 60 on BEIR's unanswerable questions.
+It should be re-set on labelled questions of this kind: reading and labelling
+about 60 of them by hand (answered / not, and which passage) would do.
+Timing at 1.5 million passages: 28 s to get ready, 0.16 s a question for BM25,
+0.38 s with the judge.

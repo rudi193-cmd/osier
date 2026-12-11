@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The stack run on rat's questions** (2026-12-11): 126 research and 194 code
+  questions (code over 1.49 million passages, 0.38 s a question with the judge).
+  `judge-7` refuses the questions about rat itself, rightly, but serves too
+  readily on fragments (4 of 126 refused); its cut-off needs re-setting on
+  labelled questions of this kind.
+
 - **`tools/ask_run.py`** (2026-12-11): runs BM25, `fusegate20` and `judge-7` on
   the question lines of tools/ask-questions over one batch-ask index, so the
   stack can be run where the boxes are.
