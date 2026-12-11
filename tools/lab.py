@@ -270,6 +270,27 @@ def dense(corpus, question, model, top=10):
     return list(np.argsort(-(corpus.cache[key] @ (q / nq)))[:top])
 
 
+def rerank(corpus, question, model, cands, top=10):
+    """Order a short candidate list by a slower model; only the candidates are embedded."""
+    enc, encq = embedder(model)
+    cache = corpus.cache.setdefault(("rer", model), {})
+    need = [i for i in cands if i not in cache]
+    if need:
+        mat = np.asarray(enc([corpus.rows[i][2] for i in need]), dtype=np.float32)
+        mat /= np.maximum(np.linalg.norm(mat, axis=1), 1e-9)[:, None]
+        cache.update(zip(need, mat))
+    q = np.asarray(encq(question), dtype=np.float32)
+    q /= max(np.linalg.norm(q), 1e-9)
+    return sorted(cands, key=lambda i: -float(cache[i] @ q))[:top]
+
+
+POTION32 = "m2v:minishlab/potion-base-32M"
+
+
+def cands20(c, q):
+    return rrf(fts5(c, q, top=30), dense(c, q, POTION32, top=30))[:20]
+
+
 def rrf(*lists, k=60):
     sc = {}
     for lst in lists:
@@ -363,6 +384,18 @@ METHODS = {
         fts5(c, q, top=20),
         dense(c, q, "fe:sentence-transformers/all-MiniLM-L6-v2", top=20),
         20,
+    ),
+    "rerank-bge(cands20)": lambda c, q: rerank(
+        c, q, "fe:BAAI/bge-small-en-v1.5", cands20(c, q)
+    ),
+    "rerank-minilm(cands20)": lambda c, q: rerank(
+        c, q, "fe:sentence-transformers/all-MiniLM-L6-v2", cands20(c, q)
+    ),
+    "rrf(fts5,potion32,lsa)": lambda c, q: rrf(
+        fts5(c, q), dense(c, q, POTION32), lsa(c, q)
+    ),
+    "rrf(fts5,rerank-bge)": lambda c, q: rrf(
+        fts5(c, q), rerank(c, q, "fe:BAAI/bge-small-en-v1.5", cands20(c, q))
     ),
     "rrf(fts5,lsa)": lambda c, q: rrf(fts5(c, q), lsa(c, q)),
     "agree5(fts5,lsa)": lambda c, q: agree(fts5(c, q), lsa(c, q)),

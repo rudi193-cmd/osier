@@ -72,6 +72,10 @@ All on the same 37 questions and 60 controls; `python tools/lab.py --idx DIR
 | **static word vectors** (spaCy `en_core_web_md`, CC0 vectors, idf-weighted mean) | 18 | 23 | 55 | best top-1 of any ranker besides the kernel; recovers 4 of the 6 questions the kernel leaves empty, among them "dermatoligist referal letter" and "how much do I still owe dev", at rank 1 |
 | RRF of FTS5 and static vectors | 17 | 31 | 55 | 5 of the 6 hard ones, and serves everything |
 | in both FTS5's and static vectors' top 10 | 15 | 21 | 8 | quiet, loses recall |
+| **Model2Vec `potion-base-32M`** (MIT, verified on its model page) | 15 | **32** | 60 of 60 | best single ranker in the top five; 0.6 s for all five folders, no GPU, no torch |
+| Model2Vec `potion-base-8M` / `potion-retrieval-32M` (MIT, verified) | 16 / 15 | 30 / 30 | 60 | the 8M one is nearly as good at a quarter the size |
+| RRF of FTS5 and potion-base-32M | **21** | 30 | 60 | best top-1 of any non-kernel finder |
+| in both FTS5's and potion-32M's top 20 | 19 | 25 | 15 | |
 
 Then the kernel first, and a gate only where the kernel serves nothing:
 
@@ -83,6 +87,8 @@ Then the kernel first, and a gate only where the kernel serves nothing:
 | **FTS5 and static vectors agree, top 20** | 25 | 31 | 2 | 13 |
 | FTS5 and static vectors agree, top 10 / 30 / 50 | 25 | 30 / 30 / 31 | 2 / 1 / 1 | 9 / 16 / 16 |
 | RRF of FTS5 and static vectors | 25 | 32 | 0 | 55 |
+| **FTS5 and `potion-base-32M` agree, top 10** | **26** | 31 | 2 | 12 |
+| FTS5 and `potion-base-32M` agree, top 20 / 30 | 26 | 31 | 0 | 16 |
 
 What the static vectors are: spaCy's `en_core_web_md` 3.8.0 (MIT) ships 20,000
 rows of 300-dimension vectors that its meta.json names "Explosion Vectors
@@ -93,11 +99,26 @@ reads the vectors; the vocabulary is pruned, so "audiologist" is nearly
 unrelated to "doctor" (0.03) while "owe" is near "pay" (0.90) and "balance"
 (0.61).
 
+Stable, but narrow. Across the five folders the gate's window (10, 20, 30, 50)
+and the vector source (CC0 spaCy vectors or potion-base-32M) move the top-five
+count only between 30 and 31. But the whole gain is in two folders, where the
+kernel serves nothing: Hollis (3 to 4 of 7) and Teodora (4 to 7 of 8). Bernadette,
+Corwin and Odile are unchanged, since the kernel already answers them. Teodora's
+folder is the leakiest on unanswerable questions (4 to 6 of 12 served).
+
+Other demos could not be added: money-hour, ofrenda's second box, stewart-crossover
+and blackout build their folders from fetched real documents (a network call), and
+none has a file-level answer key; ofrenda has 7 questions, some with no `holds`.
+
 Read with care: 37 questions, and the gates were chosen after seeing the
 numbers. The key counts only the files PLANTED.md names that are plain text
 (the referral letter in Bernadette's folder is a PDF). "Who still owes me
 money" is missed by every method.
 
-Next: the same on other demos (blackout, ofrenda, stewart-crossover); a
-Model2Vec or fastembed model, if huggingface.co is allowed; making `latent`
-sparse so it has no cap; adding the winning gate to finders.py.
+huggingface.co and its file hosts are allowed in a separate `osier` environment (the
+Default one is untouched). fastembed's `bge-small-en-v1.5` runs at about 0.35 s a
+passage on this machine (any thread count), so it is only tried as a reranker of
+each question's top 20 (`rerank-bge(cands20)` in lab.py).
+
+Next: more folders with an answer key (a bigger one built the same way);
+making `latent` sparse so it has no cap; adding the winning gate to finders.py.
