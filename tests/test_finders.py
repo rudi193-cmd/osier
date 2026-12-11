@@ -56,3 +56,17 @@ def test_key_has_questions_with_files_and_controls():
     assert key["controls"]
     rows = [r for rows in key["demos"].values() for r in rows]
     assert rows and all({"need", "question", "files"} <= set(r) for r in rows)
+
+
+def test_a_chain_asks_the_next_step_only_when_the_one_before_served_nothing(
+    monkeypatch,
+):
+    seen = []
+
+    def fake(script, life, top, question, rung=None):
+        seen.append(script)
+        return (["f"] if script == "b" else []), "x"
+
+    monkeypatch.setattr(finders, "ask", fake)
+    assert finders.chain([("a", None), ("b", None), ("c", None)], "L", 5, "q") == ["f"]
+    assert seen == ["a", "b"]

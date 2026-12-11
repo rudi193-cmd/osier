@@ -9,6 +9,13 @@
   answers. First run: the kernel's word match finds a planted file in the top five
   27 times and serves 2 of 12 controls; `pile-rank` 30 times and serves 26.
   Nothing served by the kernel changes; `python tools/finders.py --help`.
+  Variations tried (2026-12-11): kernel first, then `pile-rank` only where
+  the kernel serves nothing (`pile-rungs/words>pile-rank`) finds a planted
+  file first 25 times and in the top five 31 (kernel 23 and 27), and says
+  nothing for none of the 37, but serves 26 of 60 controls. A score cutoff,
+  the top-to-second score ratio and the share of the question's words a
+  passage holds were each looked at and none separates the four recoveries
+  from the filler: both hold one word, a rare name or a common one.
 - **On Willow main again** (2026-12-08): the pin moves to Willow `ae127dc`, where #448, #449 and #450 merged. `share` now prints `holds` where it printed `good` (the record still keeps `good`), so `test_runtime.py` looks for the new word. The Provider pin moves from `c66848e` to `88c4f22`, its main on the same Willow (Provider #30), which reads what `share` says now.
 - **The pin holds what its add-ons reach** (2026-12-08): `share` and
   `openai-compatible` load privacy's code by path, and the pin didn't name

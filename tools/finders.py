@@ -13,7 +13,9 @@ A finder is a card name. Its command comes from its card's usage line, never
 from a list here; it is asked `--from LIFE --top N QUESTION...` and must print
 one JSON line with `served`, each passage with a `where` of `path:line`.
 `NAME/RUNG` keeps only what `NAME` served by that rung, so `pile-rungs/words`
-is the kernel's own word match as pile-rungs reports it.
+is the kernel's own word match as pile-rungs reports it. `A>B` asks B only
+when A served nothing: `pile-rungs/words>pile-rank` is the kernel first, and
+the folder's BM25 only where the kernel has nothing.
 
 Per finder it prints, over the questions with evidence: how often a planted
 file is the first passage (hit@1) or in the first N (hit@N), and how often it
@@ -84,6 +86,15 @@ def ask(script, life, top, question, rung=None):
     return files, state
 
 
+def chain(steps, life, top, question):
+    """The first step that serves anything: `A>B` asks B only when A served nothing."""
+    for script, rung in steps:
+        files = ask(script, life, top, question, rung)[0]
+        if files:
+            return files
+    return []
+
+
 def score(rows, top):
     """rows: (files served, planted files or None) -> counts."""
     n = h1 = hn = none = 0
@@ -108,8 +119,10 @@ def score(rows, top):
 
 
 def run(willow, demos, finder, top, key, by_demo):
-    name, _, rung = finder.partition("/")
-    script = command(willow, name)
+    steps = []
+    for part in finder.split(">"):
+        name, _, rung = part.partition("/")
+        steps.append((command(willow, name), rung or None))
     jobs = []
     for demo, rows in key["demos"].items():
         life = Path(demos) / demo / "life"
@@ -121,9 +134,7 @@ def run(willow, demos, finder, top, key, by_demo):
         for q in key["controls"]:
             jobs.append((demo, life, q, None))
     with ThreadPoolExecutor(max_workers=4) as pool:
-        done = list(
-            pool.map(lambda j: ask(script, j[1], top, j[2], rung or None)[0], jobs)
-        )
+        done = list(pool.map(lambda j: chain(steps, j[1], top, j[2]), jobs))
     out = {"ALL": score([(d, j[3]) for d, j in zip(done, jobs)], top)}
     out["detail"] = [(j[0], j[2], j[3] is None, d, j[3]) for d, j in zip(done, jobs)]
     if by_demo:
