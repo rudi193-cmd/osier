@@ -37,7 +37,8 @@ tools/noise.py                    how much a box serves for questions it can't a
 tools/finders.py                  scores Willow's search cards (pile-rank, pile-rungs…) on the persona demos' planted answers, and on questions nothing answers
 tools/finders_key.json            its answer key: each persona question's planted evidence files, and the controls
 tools/ask_run.py                  runs BM25, fusegate20 and judge-7 on a file of questions over one index, writing the passages served for a person to read
-tools/ask-questions/runs/*.jsonl   what BM25, fusegate20 and judge-7 served for rat's research (126) and code (194) questions, to read
+tools/ask-questions/runs/code_run.jsonl   what BM25, fusegate20 and judge-7 served for rat's 194 code questions, to read
+tools/ask-questions/runs/research_run.jsonl   the same for its 126 research questions
 tools/beir_demo.py                makes folders, questions and answers from public BEIR data (SciFact, NFCorpus, FiQA) for finders.py; the data stays out of the repo
 tools/lab.py                      a place to try retrieval ideas on the demos' passages side by side: FTS5, sparse LSA, static vectors, fusion
 tools/ask-questions/README.md     questions rat's boxes were asked, and what the kernel served (see its README)
