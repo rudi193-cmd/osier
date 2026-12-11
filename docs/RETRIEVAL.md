@@ -120,5 +120,11 @@ Default one is untouched). fastembed's `bge-small-en-v1.5` runs at about 0.35 s 
 passage on this machine (any thread count), so it is only tried as a reranker of
 each question's top 20 (`rerank-bge(cands20)` in lab.py).
 
+Result of that rerank (BGE-small over the top 20 of RRF(FTS5, potion-base-32M)):
+19 first, 28 in the top five, against the candidates' own 21 and 30, and 339 s
+against 0.6 s for all of Model2Vec. A reranker can't pass the recall of its
+candidate list, and on this key it moved good orderings more than it fixed bad
+ones. Not worth it here; it might be on a key with many more vocabulary gaps.
+
 Next: more folders with an answer key (a bigger one built the same way);
 making `latent` sparse so it has no cap; adding the winning gate to finders.py.
