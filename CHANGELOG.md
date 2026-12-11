@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **rat's questions** (2026-12-11): tools/ask-questions holds the 323
+  questions another session's boxes were asked, with the kernel's answers,
+  as a third key for the fused ranker and the judge.
+
 - **A judge on top of the fused ranker** (2026-12-11): `judge-7` in
   tools/lab.py, a default finder: a MiniLM cross-encoder reads the fused top
   five with the question and anything under -7 is not served. 110 of 157 in
