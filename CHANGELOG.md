@@ -2,10 +2,17 @@
 
 ## Unreleased
 
+- **Judge probed on rat's questions** (2026-12-11): over 240 questions with
+  recorded kernel answers it would refuse the ones about rat itself and serve
+  the on-topic ones; the boxes are not here, so no stack run (RETRIEVAL.md).
+
 - **Pointers from rat's boxes** (2026-12-11): docs/RETRIEVAL.md names the
   papers (BLAgent, RRF plus a cross-encoder on LoCoMo, Lost in the Middle,
   RepoCoder) and the 229 recorded questions another session's boxes hold,
   as a third key to try.
+- **rat's questions** (2026-12-11): tools/ask-questions holds the 323
+  questions another session's boxes were asked, with the kernel's answers,
+  as a third key for the fused ranker and the judge.
 
 - **A judge on top of the fused ranker** (2026-12-11): `judge-7` in
   tools/lab.py, a default finder: a MiniLM cross-encoder reads the fused top

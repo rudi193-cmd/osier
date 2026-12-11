@@ -328,3 +328,30 @@ folder name in alphabetical order, so a fusion over folders inherits that
 order; and `rat first FOLDER QUESTION` (in rat, not yet pushed anywhere)
 shows the kernel's passages when no model runs, which is where a finder
 like `fusegate20` would sit.
+
+### Rat's questions: what could be tried (2026-12-11)
+
+`tools/ask-questions/` holds the questions and the kernel's answers, not the
+two boxes (arXiv papers; agent tools' source and history), and the answer
+files cut each passage to about 90 characters. So the stack (fusion, gate,
+judge) could not be run on the boxes: it needs the passages. What could be
+done: `judge-7` on the kernel's recorded passages (the first 90 characters
+of each; `run-code` is left out, its 103 runs were killed, exit -9).
+For each question, is the best served passage at or above -7?
+
+| run | questions | kernel served nothing | judge would serve | judge would refuse |
+|---|---|---|---|---|
+| run-research | 126 | 36 | 60 | 30 |
+| run2-code-rest | 80 | 29 | 32 | 19 |
+| run2-code | 23 | 7 | 7 | 9 |
+| run2-code-merge | 11 | 1 | 7 | 3 |
+
+Reading six of each side by eye: the refused ones are mostly statements about
+rat itself (a loop, a seat, "a free-form reply is the evidence-backed change")
+that the papers cannot answer, which is right; the served ones are mostly
+on topic (the aider JSON benchmark; SWE-smith). A few served ones are weak
+("They are small" scored -5.1). Many of these "questions" are sentences
+lifted from notes, not questions, which is a different test from BEIR's.
+To run the whole stack, the boxes' `chunks.jsonl` indexes (Willow's
+`batch-ask`) are needed here, or lab.py has to be run in the session that
+holds them.
