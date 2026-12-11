@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Retrieval lab** (2026-12-11): `tools/lab.py` and `docs/RETRIEVAL.md`.
+  On the persona demos, with the kernel first, a gate where the kernel serves
+  nothing (BM25 from SQLite FTS5 and static word vectors agreeing in their top
+  20) finds a planted file in the top five 31 times, the same as `pile-rank`
+  as a fallback, and serves 13 of 60 unanswerable questions instead of 26.
+  A sparse LSA (scipy) beats the dense `latent` (28 against 20). Nothing the
+  kernel serves changes; nothing is built into the runtime yet.
 - **Which search card finds the planted answer** (2026-12-11): `tools/finders.py`
   runs Willow's `pile-rank` and `pile-rungs` (and any card with a `--from FOLDER
   --top N QUESTION` usage line, its command read from the card) over the five

@@ -36,7 +36,9 @@ forge_check.py                    asks Willow's forge each example's questions a
 tools/noise.py                    how much a box serves for questions it can't answer (the half rule)
 tools/finders.py                  scores Willow's search cards (pile-rank, pile-rungs…) on the persona demos' planted answers, and on questions nothing answers
 tools/finders_key.json            its answer key: each persona question's planted evidence files, and the controls
+tools/lab.py                      a place to try retrieval ideas on the demos' passages side by side: FTS5, sparse LSA, static vectors, fusion
 docs/OPEN.md                      what isn't done, and what waits on Willow
+docs/RETRIEVAL.md                 notes on finding more: what was measured, what an agent found, what was tried
 docs/TRIAL-software-company.md    the software company example run end to end on Willow's own repo
 examples/README.md                the examples by kind of business, and what to know before using one
 examples/questions.json           each example's questions, and the add-on each should reach
