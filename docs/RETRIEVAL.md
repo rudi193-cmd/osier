@@ -147,6 +147,34 @@ about half the unanswerable questions; those are other questions' topics in the
 same words, which a bag-of-words gate cannot tell apart. The window was chosen
 on these same questions.
 
+### A judge on top: a cross-encoder (2026-12-11)
+
+`judge-7` (tools/lab.py): the fused top five, each read together with the
+question by `Xenova/ms-marco-MiniLM-L-6-v2` (Apache-2.0, 80 MB, onnx via
+fastembed); serve only passages scoring at least -7, best first. The score is
+the first thing here that separates "same words, other topic" from an answer.
+Sweep of the cut-off (top 5 of 157 / unanswerable served of 120): none 120 / 120,
+-9 114 / 20, -7 110 / 11, -5 100 / 9, -3 90 / 5, 0 63 / 0. Between -9 and -5 it
+holds on both data sets, so the cut-off is not a knife edge (still chosen on
+these questions).
+
+First / top 5 / nothing / unanswerable served of 60:
+
+| | public (120 q) | persona (37 q) |
+|---|---|---|
+| fused, no gate | 67 / 90 / 0 / 60 | 21 / 30 / 0 / 60 |
+| `fusegate20` | 67 / 90 / 4 / 44 | 21 / 26 / 2 / 15 |
+| `judge-7` | 70 / 84 / 11 / 8 | 17 / 26 / 6 / 3 |
+| kernel, else `judge-7` | 58 / 74 / 9 / 20 | 26 / 30 / 1 / 5 |
+
+Timing (this container, CPU, one thread pool; lab.py now prints it): BM25 and
+potion fusion under 1 ms a question and about 1 s to encode all passages of a
+folder (3,000 to 6,000 passages); the judge adds about 130 to 140 ms a
+question (five passages through MiniLM-L-6; the model loads once in about 2 s).
+The judge also lifts first place on the public data (70 against 67). Two other
+cross-encoders were not tried: `jina-reranker-v1-tiny-en` needs a Hugging Face
+host this session's network does not allow.
+
 ## What an agent found (a Sonnet agent's survey, 2026-12-11)
 
 Its model-card licences are from memory (huggingface.co wasn't reachable), and

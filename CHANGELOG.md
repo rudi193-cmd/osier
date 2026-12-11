@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A judge on top of the fused ranker** (2026-12-11): `judge-7` in
+  tools/lab.py, a default finder: a MiniLM cross-encoder reads the fused top
+  five with the question and anything under -7 is not served. 110 of 157 in
+  the top five and 11 of 120 unanswerable served (the gate: 116 and 59), for
+  about 135 ms a question. `lab.py` prints build time and ms per question.
+
 - **A stack with a "nothing found"** (2026-12-11): `fusegate20` in
   tools/lab.py, a default finder: BM25 and `potion-retrieval-32M` fused, kept
   to passages both hold in their top 20. 116 of 157 questions in the top five

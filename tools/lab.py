@@ -456,6 +456,28 @@ METHODS.update(
 )
 
 
+CE = {}
+
+
+def judge(c, q, thr, k=5, model="Xenova/ms-marco-MiniLM-L-6-v2"):
+    """Fused top k, each read with the question by a cross-encoder (Apache-2.0
+    MiniLM); only passages scoring at least thr are served, best first."""
+    if model not in CE:
+        from fastembed.rerank.cross_encoder import TextCrossEncoder
+
+        CE[model] = TextCrossEncoder(model)
+    cand = rrf(fts5(c, q), dense(c, q, PR))[:k]
+    if not cand:
+        return []
+    sc = list(CE[model].rerank(q, [c.rows[i][2][:1500] for i in cand]))
+    return [i for s, i in sorted(zip(sc, cand), key=lambda x: -x[0]) if s >= thr]
+
+
+METHODS.update(
+    {f"judge{t}": (lambda t: lambda c, q: judge(c, q, t))(t) for t in (-9, -7, -5, -3)}
+)
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--idx", required=True)
@@ -470,11 +492,15 @@ def main(argv):
     names = a.methods.split(";") if a.methods else list(METHODS)
     corpora = {d: Corpus(load(a.idx, d)) for d in key["demos"]}
     print(
-        f"{'method':26} {'n':>3} {'hit@1':>6} {'hit@5':>6} {'nothing':>8} {'controls served':>16} {'secs':>6}"
+        f"{'method':26} {'n':>3} {'hit@1':>6} {'hit@5':>6} {'nothing':>8} {'controls served':>16} {'build s':>8} {'ms/q':>6}"
     )
     for name in names:
         fn = METHODS[name]
         n = h1 = h5 = none = cn = cs = 0
+        t0 = time.time()
+        for demo, c in corpora.items():
+            fn(c, "warm up question")  # one-off: encode the passages
+        build = time.time() - t0
         t0 = time.time()
         for demo, rows in key["demos"].items():
             c = corpora[demo]
@@ -491,7 +517,7 @@ def main(argv):
                 cn += 1
                 cs += bool(fn(c, q)[:5])
         print(
-            f"{name:26} {n:>3} {h1:>6} {h5:>6} {none:>8} {cs:>10} of {cn} {time.time() - t0:>6.1f}"
+            f"{name:26} {n:>3} {h1:>6} {h5:>6} {none:>8} {cs:>10} of {cn} {build:>8.1f} {(time.time() - t0) * 1000 / (n + cn):>6.0f}"
         )
     return 0
 
