@@ -42,6 +42,7 @@ tools/ask-questions/labels-user.json   the user's own labels for the same 60; th
 tools/ask-questions/label-sample-code.md   the 30 code questions of the sample in the question-line format, to run ask_run.py on
 tools/ask-questions/label-sample.json   which 60 of rat's questions are in label-sample.md
 tools/ask-questions/label-sample.md   60 of rat's questions with the passages served, for a person to label
+tools/ask-questions/runs/code_sample_run.jsonl   the 30 code questions of the labeling sample with the judge's scores for the fused top five
 tools/ask-questions/runs/code_run.jsonl   what BM25, fusegate20 and judge-7 served for rat's 194 code questions, to read
 tools/ask-questions/runs/research_run.jsonl   the same for its 126 research questions
 tools/beir_demo.py                makes folders, questions and answers from public BEIR data (SciFact, NFCorpus, FiQA) for finders.py; the data stays out of the repo

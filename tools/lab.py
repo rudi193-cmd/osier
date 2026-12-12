@@ -479,7 +479,10 @@ def judge(c, q, thr, k=5, model="Xenova/ms-marco-MiniLM-L-6-v2"):
 
 
 METHODS.update(
-    {f"judge{t}": (lambda t: lambda c, q: judge(c, q, t))(t) for t in (-9, -7, -5, -3)}
+    {
+        f"judge{t}": (lambda t: lambda c, q: judge(c, q, t))(t)
+        for t in (-9, -7, -5, -3, 0, 1, 3)
+    }
 )
 
 

@@ -391,3 +391,36 @@ It should be re-set on labelled questions of this kind: reading and labelling
 about 60 of them by hand (answered / not, and which passage) would do.
 Timing at 1.5 million passages: 28 s to get ready, 0.16 s a question for BM25,
 0.38 s with the judge.
+
+### Labels, and the judge's cut-off (2026-12-12)
+
+60 of rat's questions (30 research, 30 code, drawn at random) were labelled by
+the user and, independently, by the rat session, which knows the boxes. They
+agree on the kind of label (answered / not / too vague) for 52 of 60 and the
+user took the rat session's set: 15 answered, 37 not, 8 too vague
+(`tools/ask-questions/labels-rat.json`, `labels-user.json`). 27 of the 37 are
+the rat session's own notes, which no paper or source answers, and about 12
+were asked of the wrong box, so the finders can only refuse them.
+
+The judge's score of the best passage, answered against not answered
+(15 and 37 questions, code and research together):
+
+| cut-off | answered served | not answered served |
+|---|---|---|
+| -7 | 15 / 15 | 35 / 37 |
+| -2 | 13 / 15 | 17 / 37 |
+| 0 | 12 / 15 | 10 / 37 |
+| 1 | 12 / 15 | 7 / 37 |
+| 3 | 11 / 15 | 2 / 37 |
+| 6 | 9 / 15 | 0 / 37 |
+
+For the answered ones the judge's own best passage was one of the labelled good
+ones in 12 of 15, and one of its five in all 15. The questions not answered
+are near-misses on the same topic, which score high (top 5.7); BEIR's
+unanswerable questions were off-topic and score about -11, which is why -7
+was enough there. On BEIR a cut-off of 1 serves 53 of 120 answerable questions
+(against 109 at -7), so no single number does both: -7 for questions that may
+be off-topic, 1 to 3 for a person's own notes where near-misses are the
+danger. `lab:judge1` is now a default finder beside `judge-7`. Caveat: 52
+labelled questions, the cut-off read off the same ones, and the labels
+tilt towards "not answered" because many questions are rat's notes.

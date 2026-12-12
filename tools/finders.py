@@ -230,6 +230,7 @@ def main(argv):
             finders.append("lab:rrf(fts5,potion-ret)")
             finders.append("lab:fusegate20")
             finders.append("lab:judge-7")
+            finders.append("lab:judge1")
             finders.append("pile-rungs/words>lab:judge-7")
             finders.append("pile-rungs/words>lab:fusegate20")
         except ImportError:

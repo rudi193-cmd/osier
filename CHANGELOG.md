@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The judge's cut-off, set on labels** (2026-12-12): on 60 labelled questions of
+  rat's (the rat session's labels), -7 serves 35 of 37 unanswerable ones;
+  a cut-off of 1 serves 7 of 37 and keeps 12 of 15 answerable ones. BEIR's
+  off-topic questions need only -7. `judge1` added beside `judge-7`.
+
 - **A labeling sample** (2026-12-11): tools/ask-questions/label-sample.md, 60 of
   rat's questions (30 research, 30 code, drawn at random) with the passages
   three finders served, shuffled; labels will set `judge-7`'s cut-off.
