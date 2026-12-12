@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Citations against Box** (2026-12-12): written up in docs/OPEN.md (spans,
+  links, synthesis, staleness at `ask` time, receivers); span-level
+  citations and an `ask`-time check proposed; nothing built.
+
 - **Metadata templates and extraction against Box** (2026-12-12): written up
   in docs/OPEN.md (templates, kept fields, queries on fields, extraction by
   meaning, on arrival); a `fields` add-on without a model proposed; nothing

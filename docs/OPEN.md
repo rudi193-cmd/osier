@@ -257,6 +257,59 @@ pattern rules are enough on real contracts is not known; a contract-like
 demo folder would show it. Each is a question for the owner before it is
 built.
 
+## Citations, against Box (2026-12-12)
+
+Written reading the cards for `stale-answers`, `retire`, `why-not` and `share`
+in the pinned Willow, and a real `tools/find.py` answer, beside Box's model
+(Box AI writes an answer in its own words with references to the source
+documents, sometimes to a page). Box's side is from what is known of the
+product, not a fresh look. None of this is built.
+
+What osier has: the served passage is the answer, so it can't say more than
+the file does and no model is involved. It prints with its place
+(`Mail/Inbox/2026-10-02 Your appointment has been cancelled.eml:19`) and its
+score. A passage's id is the SHA-256 of its text and an approved answer cites
+passages by it, so a citation is exact. `stale-answers` finds approved
+answers whose cited passage has changed or gone, `retire` proposes setting
+each aside for the person's seal, `why-not` says why an empty answer was
+empty, and a `share` package carries each answer's cites by fingerprint and
+place, never their text.
+
+Where Box is ahead:
+
+- **A span, not a line.** A citation is a file and a start line. It doesn't
+  mark the phrase that holds the answer, nor a PDF's page or a deck's slide.
+- **A link that opens at the spot.** Osier prints `path:line`.
+- **An answer in the person's own words** across several documents. An
+  extractive answer is faithful but returns whole passages, and nothing here
+  synthesises one and keeps its citations honest.
+- **Staleness is found only when asked.** `stale-answers` runs on request;
+  nothing checks at `ask` time that a served approved answer's source is
+  still there.
+- **A receiver can't open the source.** A package cites by fingerprint, so a
+  colleague confirms a passage only if they already hold the file. That is
+  the privacy choice (only sealed answers travel), not an oversight.
+
+Where osier is ahead: a cited answer can't disagree with its citation, drift
+is detectable exactly, and a question the files can't answer gets a reason
+and not a confident guess.
+
+Cheapest next steps, both without a model:
+
+- **Span-level citations.** The index has line numbers already; add the
+  character span of the matched words, and the page or slide where a reader
+  knows it, so `find.py` can print "line 19, characters 24-36". This is the
+  readers' and the index's, not the kernel's.
+- **A check at `ask` time** that an approved answer's cited hashes are still
+  in the index, said on the line when not.
+
+A bigger one: a local model drafts a sentence and each clause is kept only if
+it traces to a quote that appears verbatim in a cited passage. It is the same
+verbatim check proposed for `fields` (see above), so the two could share one
+piece of code. Whether a model's draft is worth the extra step over the
+passage itself is not known. Each is a question for the owner before it is
+built.
+
 ## The forge and the examples' questions
 
 Found 2026-12-02 by `forge_check.py` over `examples/questions.json`. Waiting
