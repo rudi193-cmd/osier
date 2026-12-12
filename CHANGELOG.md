@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Metadata templates and extraction against Box** (2026-12-12): written up
+  in docs/OPEN.md (templates, kept fields, queries on fields, extraction by
+  meaning, on arrival); a `fields` add-on without a model proposed; nothing
+  built.
+
 - **Permissions and sharing against Box** (2026-12-12): written up in
   docs/OPEN.md (groups, take-back, encryption in transit, labels, outbound
   policy, audit); nothing built.

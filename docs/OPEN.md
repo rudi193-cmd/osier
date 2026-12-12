@@ -201,6 +201,62 @@ otherwise. It needs no new transport and no change to the kernel. Encryption
 to the recipient's key comes after, in Willow. Each is a question for the
 owner before it is built.
 
+## Metadata templates and extraction, against Box (2026-12-12)
+
+Written reading the cards for `amounts`, `invoices`, `log-kit`, `csv-rows` and
+`route` in the pinned Willow, and what an index row holds, beside Box's model
+(templates of typed fields attached to a file, filled by hand, by rule or by
+Box AI, applied by folder; search and rules on field values). Box's side is
+from what is known of the product, not a fresh look. None of this is built.
+
+What osier has: an index row holds the passage, its file and line, and a
+parsed date, so the date is the only field the kernel knows. Beyond it are
+extractors per kind, each in code: `amounts` (every sum with its currency,
+date and line), `invoices` (ledger rows matched to payments by number alone),
+`csv-rows` (a passage per row, the header kept), `log-kit` (a short spec of
+words, kinds, a value and a period), and `route`, which sends "who owes me
+money" to the step whose job it is. They take only what the text says: no
+currency converted, `100,00` and `1.995` never guessed, a sum with no date
+marked undated, every value with its line.
+
+Where Box is ahead:
+
+- **A template a person defines.** `log-kit`'s spec is the nearest, but it is
+  Python and made for dated counts and sums. Nothing lets a non-programmer
+  say "contract: party, renewal date, value".
+- **Fields kept with the document.** Nowhere holds them: the index is rebuilt
+  from the files, and nothing here writes into a person's files.
+- **Queries on fields.** Nothing filters or sorts across files by a value,
+  apart from the date.
+- **Extraction by meaning.** The cards match text and patterns. Nothing reads
+  "renews each January" and fills `renewal_month`. Local models are in the
+  allowed list; nothing uses one to fill fields.
+- **On arrival.** Extraction doesn't run when `bring` adds a file.
+
+Where osier is ahead: every value points to a line a person can open, it is
+deterministic and runs offline, and it leaves a field empty rather than
+guess, which an AI extractor that returns a plausible value for a field the
+document never states does not.
+
+The cheapest next step is a `fields` add-on in the spirit of `log-kit`, with
+no model:
+
+- **The spec** is a plain file of named fields, each with a type (date,
+  amount, text, list) and a rule (the label before a colon, a pattern, the
+  words nearby).
+- **The output** is one row per document, each value with its `path:line`; a
+  missing field stays empty.
+- **It lives** in a table in the box beside the index, so the files are never
+  touched, and is rebuilt at `bring`.
+- **A small filter** over that table (`renewal < 2027-03 and value > 50000`)
+  gives the queries.
+
+A second step: a local model proposes a value, kept only if it appears
+verbatim in the passage it cites. That is the bridge to citations. Whether
+pattern rules are enough on real contracts is not known; a contract-like
+demo folder would show it. Each is a question for the owner before it is
+built.
+
 ## The forge and the examples' questions
 
 Found 2026-12-02 by `forge_check.py` over `examples/questions.json`. Waiting
