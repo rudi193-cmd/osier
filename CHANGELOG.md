@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **A labeling sample** (2026-12-11): tools/ask-questions/label-sample.md, 60 of
+  rat's questions (30 research, 30 code, drawn at random) with the passages
+  three finders served, shuffled; labels will set `judge-7`'s cut-off.
+  `tools/ask_run.py` now also writes the judge's score for the fused top five.
+
 - **The stack run on rat's questions** (2026-12-11): 126 research and 194 code
   questions (code over 1.49 million passages, 0.38 s a question with the judge).
   `judge-7` refuses the questions about rat itself, rightly, but serves too

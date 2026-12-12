@@ -459,9 +459,8 @@ METHODS.update(
 CE = {}
 
 
-def judge(c, q, thr, k=5, model="Xenova/ms-marco-MiniLM-L-6-v2"):
-    """Fused top k, each read with the question by a cross-encoder (Apache-2.0
-    MiniLM); only passages scoring at least thr are served, best first."""
+def judge_scores(c, q, k=5, model="Xenova/ms-marco-MiniLM-L-6-v2"):
+    """The fused top k with the cross-encoder's score for each, best first."""
     if model not in CE:
         from fastembed.rerank.cross_encoder import TextCrossEncoder
 
@@ -470,7 +469,13 @@ def judge(c, q, thr, k=5, model="Xenova/ms-marco-MiniLM-L-6-v2"):
     if not cand:
         return []
     sc = list(CE[model].rerank(q, [c.rows[i][2][:1500] for i in cand]))
-    return [i for s, i in sorted(zip(sc, cand), key=lambda x: -x[0]) if s >= thr]
+    return sorted(zip(map(float, sc), cand), key=lambda x: -x[0])
+
+
+def judge(c, q, thr, k=5, model="Xenova/ms-marco-MiniLM-L-6-v2"):
+    """Fused top k, each read with the question by a cross-encoder (Apache-2.0
+    MiniLM); only passages scoring at least thr are served, best first."""
+    return [i for s, i in judge_scores(c, q, k, model) if s >= thr]
 
 
 METHODS.update(

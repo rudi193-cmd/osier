@@ -1,0 +1,242 @@
+[
+[
+"research",
+"ConDefects contains 1,254 Java faulty programs and 1,625 Python faulty programs"
+],
+[
+"code",
+"The Seed-Coder paper notes the 7B-Instruct's self-reported Aider score (68.4%) differs from the official Aider leaderboard (57.9%), and used the leaderboard's"
+],
+[
+"research",
+"Train an LM to become a better SWE (SWE-agent-LM-32B)"
+],
+[
+"code",
+"About a third of failing runs on software-analysis tasks hold compile-fix loops (three or more compile errors running)"
+],
+[
+"research",
+"During a rollout, the agent may access only the problemstatement field of the Hugging Face dataset and the docker image of the task instance"
+],
+[
+"research",
+"A small benchmark"
+],
+[
+"research",
+"The evaluation script to evaluate the prediction patches of your agent on our public huggingface datasets: SWE-bench-Live/SWE-bench-Live (Python), SWE-bench-Live/MultiLang and SWE-bench-Live/Windows"
+],
+[
+"code",
+"The user's own tests also found small models do better free-form, markdown working well"
+],
+[
+"research",
+"[Update on June 20, 2024] AutoCodeRover(v20240620) now resolves 30.67% of issues (pass@1) in SWE-bench lite!"
+],
+[
+"research",
+"Its files have no final newline and rat writes one, so no fix reads 'as they were'"
+],
+[
+"code",
+"The page says the polyglot board replaced it; last updated April 12, 2025"
+],
+[
+"research",
+"To install the package, run:"
+],
+[
+"code",
+"Its edits carry code in JSON strings (old and new)"
+],
+[
+"code",
+"finding where the bug is matters as much as the model that repairs it"
+],
+[
+"research",
+"- Python 3.8+ - C compiler - Linux: gcc or clang - Windows: Visual Studio or MinGW - MacOS: Xcode"
+],
+[
+"code",
+"rat's runs use the 3B and 7B coder (GGUF, llama.cpp server, CPU) because of this box's memory; the 32B is for the user's own machine"
+],
+[
+"research",
+"Using the test results, Agentless re-ranks all remaining patches to selects one to submit"
+],
+[
+"research",
+"Seen on real fixes (2026-12-09, the 3B, 15 QuixBugs): it took something out of 11, and the 3B's shortestpaths came down to QuixBugs' own one-line fix, its negative-cycle check undone"
+],
+[
+"research",
+"[April 08, 2024] First release of AutoCodeRover(v20240408) resolves 19% of issues in SWE-bench lite (pass@1), improving over the current state-of-the-art efficacy of AI software engineers"
+],
+[
+"code",
+"Seen on real fixes (2026-12-09, the 3B, 15 QuixBugs): it took something out of 11, and the 3B's shortestpaths came down to QuixBugs' own one-line fix, its negative-cycle check undone"
+],
+[
+"research",
+"Neither the tests nor the server are held to a memory limit"
+],
+[
+"code",
+"One command, one model, one folder, something working in five minutes"
+],
+[
+"code",
+"Table 19 (Aider) was checked against the PDF (read/pdf/2409.12186.pdf.txt); it matches the Aider leaderboard's pass@2 figures for 0.5B, 3B and 7B (see aider-leaderboard)"
+],
+[
+"code",
+"fix's stages come first"
+],
+[
+"code",
+"the first run of a test that loops waits 120 seconds"
+],
+[
+"code",
+"'diff-fenced' = the same, with the file name inside the fence"
+],
+[
+"research",
+"This is is the accompanying repository for the paper Is Self-Repair a Silver Bullet for Code Generation?, presented at the Twelfth International Conference on Learning Representations (Vienna, May 2024)"
+],
+[
+"research",
+"Real bugs in real projects (SWE-bench Lite or the like) would be the honest next measure"
+],
+[
+"code",
+"find the best LLM differs by language, so one model for every language is hard"
+],
+[
+"code",
+"longest = length + 1"
+],
+[
+"research",
+"Test your installation by running: bash python -m evaluation.evaluation \\ --dataset SWE-bench-Live/MultiLang \\ --instanceids rsyslogrsyslog-6047 \\ --platform linux \\ --patchdir gold \\ --outputdir logs/test \\ --workers 1 \\ --overwrite 1"
+],
+[
+"research",
+"return [1] + (len(digit_list)) * [0] + [1]"
+],
+[
+"code",
+"The repository is --to"
+],
+[
+"code",
+"rat's fix is the same shape (code finds the function a failing test lands in, the model is asked to fix only that function, the tests decide)"
+],
+[
+"research",
+"Below are the features and tasks of this framework:"
+],
+[
+"research",
+"> [!WARNING] > This is mini-swe-agent v2"
+],
+[
+"code",
+"A unified diff format raised GPT-4 Turbo from 20% to 61% on aider's laziness benchmark"
+],
+[
+"research",
+"All these programs are sourced from the online competition platform AtCoder and were produced between October 2021 and September 2023"
+],
+[
+"research",
+"The repository is --to"
+],
+[
+"code",
+"QuixBugs' builder isn't in rat"
+],
+[
+"research",
+"- It covers four major bug categories and 18 minor types"
+],
+[
+"research",
+"Anything else is passed through as given, so SWE-bench/SWE-benchLite works too:"
+],
+[
+"research",
+"This work is inspired from EleutherAI/lm-evaluation-harness for evaluating language models in general"
+],
+[
+"code",
+"Steps were the same or fewer on every exercise but reverselinkedlist (7 against 6)"
+],
+[
+"research",
+"Simple Python bindings for @ggerganov's llama.cpp library"
+],
+[
+"code",
+"Another study (314 bug-patch pairs) finds layered context injection improves repair"
+],
+[
+"code",
+"Two QuixBugs results not looked into"
+],
+[
+"research",
+"longest = length + 1"
+],
+[
+"code",
+"Two questions, two models"
+],
+[
+"research",
+"Finally, to build SWE-bench from source, follow these steps: bash git clone git@github.com:SWE-bench/SWE-bench.git cd SWE-bench pip install -e"
+],
+[
+"code",
+"Looked at again (2026-12-09), one is wrong: depthfirstsearch's searchfrom(goalnode) for nextnode in"
+],
+[
+"code",
+"The pile has to carry the loop's work for small models, and stay out of the way of big ones"
+],
+[
+"code",
+"asked for once more as the least change to the code as it was"
+],
+[
+"code",
+"Agentless uses GPT-4o (gpt-4o-2024-05-13) only; the paper reports no small or open-weight model runs"
+],
+[
+"code",
+"steps.append((start, helper))"
+],
+[
+"research",
+"Quixbugs is intended for investigating cross-language performance by multi-lingual program repair tools"
+],
+[
+"code",
+"Rows marked [S] came from a summary of the page, not word for word; check before quoting"
+],
+[
+"research",
+"Shaped in both tiers"
+],
+[
+"research",
+"For more details, see the 'QuixBugs: A Multi-Lingual Program Repair Benchmark Set Based on the Quixey Challenge'"
+],
+[
+"code",
+"Letting the model reason freely first and formatting after (decoupling reasoning from formatting) avoids the penalty, the format tax paper says"
+]
+]
