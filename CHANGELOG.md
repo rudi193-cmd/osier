@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Permissions and sharing against Box** (2026-12-12): written up in
+  docs/OPEN.md (groups, take-back, encryption in transit, labels, outbound
+  policy, audit); nothing built.
+
 - **A `code` cut-off** (2026-12-12): the rat session's 30 code questions show
   `loose` (-7) serving 19 of 21 unanswerable; at 0 it serves 5 of 8 answerable
   and 2 of 21. `tools/find.py --judge code` is 0. Exact-line questions still

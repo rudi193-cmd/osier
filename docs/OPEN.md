@@ -153,6 +153,54 @@ Found reading Willow's cards on 2026-12-01; none built here.
 - `privacy` and `pii-audit` miss names, addresses and diagnoses.
 - `kart` needs bubblewrap, which Ubuntu 24.04 holds behind AppArmor.
 
+## Permissions and sharing, against Box (2026-12-12)
+
+Written reading the README, this page and the pinned Willow's `share` card,
+beside Box's model (folder roles with inheritance, shared links with
+passwords and expiry, classification labels with policies, search and AI
+trimmed to what the asker may see). Box's side is from what is known of the
+product, not a fresh look. None of this is built.
+
+What osier does instead of permissions: there is no shared box, so who may
+see what is where a person's files are, and nothing is trimmed at query
+time. Between people only a sealed answer travels (text, reason, citations by
+fingerprint and place, never passages or files); the registry says whose a
+key is and can revoke it; `share send` refuses an answer, reason or note
+that `privacy` would withhold.
+
+Where Box is ahead:
+
+- **Groups and roles.** A package is `--for KEY`, one person. Sending to a
+  team is one package each; there is no group, and nothing like a manager
+  seeing a team's. A group could be a set of keys in the registry.
+- **Take-back and expiry.** A package can't be taken back and doesn't
+  expire. `revoke` stops a key being trusted from then on; it unsends
+  nothing.
+- **Confidentiality in transit.** The `share` card describes signing and
+  layers, not encryption (a search of its README and `share.py` for
+  "encrypt" found none), so a package for one person can be read and checked
+  by anyone holding it. Fine for a drive handed over; not for mail. This is
+  Willow's `share` to change, not osier's.
+- **Labels.** Nothing marks an answer internal, confidential or HR.
+  `privacy` catches shapes (keys, emails, numbers), not sensitivity, and
+  misses a street address or a bare name.
+- **Outbound policy.** The signed policy says which add-ons run, not what may
+  leave or to whom. Box's classification policies do that.
+- **Audit across people.** A record shows what its owner sent; there is no
+  view across an organisation (same gap as "the registry's verdict isn't on
+  the record", above).
+
+Where osier is ahead: a person's willow can only leak what they could
+already read, nothing sits in a service that could hold the wrong
+permissions, and every hop is signed with a row on both chains.
+
+The cheapest next step that fits the design is an outbound policy in the
+registrar-signed policy: which registered names or groups an install may send
+to, the label an answer must carry, and `send` (or a wrapper here) refusing
+otherwise. It needs no new transport and no change to the kernel. Encryption
+to the recipient's key comes after, in Willow. Each is a question for the
+owner before it is built.
+
 ## The forge and the examples' questions
 
 Found 2026-12-02 by `forge_check.py` over `examples/questions.json`. Waiting
