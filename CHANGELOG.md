@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Audit and retention against Box** (2026-12-12): written up in
+  docs/OPEN.md (audit across an organisation, retention, holds, discovery);
+  an audit digest, holds, retention by age and discovery as a request
+  proposed; nothing built.
+
 - **Citations against Box** (2026-12-12): written up in docs/OPEN.md (spans,
   links, synthesis, staleness at `ask` time, receivers); span-level
   citations and an `ask`-time check proposed; nothing built.

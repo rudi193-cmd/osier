@@ -310,6 +310,65 @@ piece of code. Whether a model's draft is worth the extra step over the
 passage itself is not known. Each is a question for the owner before it is
 built.
 
+## Audit and retention, against Box (2026-12-12)
+
+Written reading the cards for `tip-pin`, `record-history`, `sent-log`,
+`stale-answers` and `retire`, Willow's `LIMITS.md`, and the notes above on a
+regulated site, beside Box's model (an organisation-wide event stream with
+reports and alerts, retention policies that keep then delete, legal holds,
+discovery across people). Box's side is from what is known of the product,
+not a fresh look. None of this is built.
+
+What osier has: a record per person that is a hash chain, so `verify` finds
+an edit or a row removed from the middle and `tip-pin` finds one cut short or
+re-hashed (if the pin is kept out of the writer's reach); `share` packages
+that hold part of the sender's chain in the receivers' hands; a record that
+keeps fingerprints and places, never words, so `record-history` can read it
+out without leaking content; `sent-log`, which says which passages went to
+which model and where; and `stale-answers` with `retire`, which find an
+approved answer whose source moved and propose setting it aside for the
+person's seal.
+
+Where Box is ahead:
+
+- **Audit across an organisation.** Each record is on its person's machine and
+  nothing collects them. An admin can't see that one install asked 400
+  questions overnight, or that a record shrank.
+- **Retention by rule.** A record only grows. An approved answer stands until
+  a person retires it. Nothing expires an answer, an index or a received
+  package.
+- **Legal hold.** Nothing can freeze a file: a person's files are theirs and
+  nothing here writes into them. A hold here could only detect a change.
+- **Discovery across people.** One willow per person has no shared index to
+  search, so "search everyone's files" has no answer.
+- **Anomaly detection and alerts.** None.
+- **Where a pin is kept.** `start` makes no `tip-pin` (above); the site
+  chooses.
+
+Where osier is ahead: tampering is detectable by anyone holding a pin or a
+package, the trail holds no content, "what went to a model" has an exact
+answer, and erasing is simple, since the record holds fingerprints and not
+words and the index goes with the folder.
+
+Cheapest next steps, in order:
+
+- **An audit digest.** Each install sends its registrar a small signed
+  summary through `share`: the record's length and tip hash, and counts of
+  asks, approvals and what was sent out. That fills the pin's place and lets
+  the registrar see activity and a record that shrank, with no words.
+- **A hold as a policy item.** The signed policy lists fingerprints or paths
+  that must stay, and a page reports which are changed or gone by the same
+  hash check as `stale-answers`. It detects and can't prevent; it should say
+  so.
+- **Retention as proposals by age.** The policy sets an age, and answers or
+  index parts past it are proposed for retirement, each sealed by the person,
+  so nothing here seals for them.
+- **Discovery as a request.** The registrar sends a signed question; each
+  install answers from its own files and the person seals what goes back.
+  It is the sealed-answer path run the other way and keeps one willow per
+  person, but it changes who may ask whom, so it is the owner's decision
+  before anything else here is.
+
 ## The forge and the examples' questions
 
 Found 2026-12-02 by `forge_check.py` over `examples/questions.json`. Waiting
