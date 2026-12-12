@@ -42,6 +42,7 @@ tools/lab.py                      a place to try retrieval ideas on the demos' p
 tools/ask-questions/README.md     questions rat's boxes were asked, and what the kernel served (see its README)
 tools/ask-questions/runs/code_run.jsonl  the stack (fts5, fusegate20, judge-7) on rat's 194 code questions over the code box, passages cut to 200 characters
 tools/ask-questions/runs/code_run.md  how code_run.jsonl was made: what was indexed, counts, timings
+tools/ask-questions/runs/code_sample_run.jsonl  the stack on the 30 code questions of label-sample, with the judge's score for each of the fused top five
 tools/ask-questions/answers/run-code/001-fair-merge.md  from rat's boxes: see tools/ask-questions/README.md
 tools/ask-questions/answers/run-code/002-fair-merge.md  from rat's boxes: see tools/ask-questions/README.md
 tools/ask-questions/answers/run-code/003-fair-merge.md  from rat's boxes: see tools/ask-questions/README.md
