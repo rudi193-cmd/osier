@@ -37,6 +37,9 @@ tools/noise.py                    how much a box serves for questions it can't a
 tools/finders.py                  scores Willow's search cards (pile-rank, pile-rungs…) on the persona demos' planted answers, and on questions nothing answers
 tools/finders_key.json            its answer key: each persona question's planted evidence files, and the controls
 tools/ask_run.py                  runs BM25, fusegate20 and judge-7 on a file of questions over one index, writing the passages served for a person to read
+tools/ask-questions/labels-rat.json   the rat session's labels for the 60 (A with passage numbers, N, ?), the ones used
+tools/ask-questions/labels-user.json   the user's own labels for the same 60; they differ on 8 in kind
+tools/ask-questions/label-sample-code.md   the 30 code questions of the sample in the question-line format, to run ask_run.py on
 tools/ask-questions/label-sample.json   which 60 of rat's questions are in label-sample.md
 tools/ask-questions/label-sample.md   60 of rat's questions with the passages served, for a person to label
 tools/ask-questions/runs/code_run.jsonl   what BM25, fusegate20 and judge-7 served for rat's 194 code questions, to read
