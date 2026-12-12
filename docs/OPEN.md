@@ -153,6 +153,222 @@ Found reading Willow's cards on 2026-12-01; none built here.
 - `privacy` and `pii-audit` miss names, addresses and diagnoses.
 - `kart` needs bubblewrap, which Ubuntu 24.04 holds behind AppArmor.
 
+## Permissions and sharing, against Box (2026-12-12)
+
+Written reading the README, this page and the pinned Willow's `share` card,
+beside Box's model (folder roles with inheritance, shared links with
+passwords and expiry, classification labels with policies, search and AI
+trimmed to what the asker may see). Box's side is from what is known of the
+product, not a fresh look. None of this is built.
+
+What osier does instead of permissions: there is no shared box, so who may
+see what is where a person's files are, and nothing is trimmed at query
+time. Between people only a sealed answer travels (text, reason, citations by
+fingerprint and place, never passages or files); the registry says whose a
+key is and can revoke it; `share send` refuses an answer, reason or note
+that `privacy` would withhold.
+
+Where Box is ahead:
+
+- **Groups and roles.** A package is `--for KEY`, one person. Sending to a
+  team is one package each; there is no group, and nothing like a manager
+  seeing a team's. A group could be a set of keys in the registry.
+- **Take-back and expiry.** A package can't be taken back and doesn't
+  expire. `revoke` stops a key being trusted from then on; it unsends
+  nothing.
+- **Confidentiality in transit.** The `share` card describes signing and
+  layers, not encryption (a search of its README and `share.py` for
+  "encrypt" found none), so a package for one person can be read and checked
+  by anyone holding it. Fine for a drive handed over; not for mail. This is
+  Willow's `share` to change, not osier's.
+- **Labels.** Nothing marks an answer internal, confidential or HR.
+  `privacy` catches shapes (keys, emails, numbers), not sensitivity, and
+  misses a street address or a bare name.
+- **Outbound policy.** The signed policy says which add-ons run, not what may
+  leave or to whom. Box's classification policies do that.
+- **Audit across people.** A record shows what its owner sent; there is no
+  view across an organisation (same gap as "the registry's verdict isn't on
+  the record", above).
+
+Where osier is ahead: a person's willow can only leak what they could
+already read, nothing sits in a service that could hold the wrong
+permissions, and every hop is signed with a row on both chains.
+
+The cheapest next step that fits the design is an outbound policy in the
+registrar-signed policy: which registered names or groups an install may send
+to, the label an answer must carry, and `send` (or a wrapper here) refusing
+otherwise. It needs no new transport and no change to the kernel. Encryption
+to the recipient's key comes after, in Willow. Each is a question for the
+owner before it is built.
+
+## Metadata templates and extraction, against Box (2026-12-12)
+
+Written reading the cards for `amounts`, `invoices`, `log-kit`, `csv-rows` and
+`route` in the pinned Willow, and what an index row holds, beside Box's model
+(templates of typed fields attached to a file, filled by hand, by rule or by
+Box AI, applied by folder; search and rules on field values). Box's side is
+from what is known of the product, not a fresh look. None of this is built.
+
+What osier has: an index row holds the passage, its file and line, and a
+parsed date, so the date is the only field the kernel knows. Beyond it are
+extractors per kind, each in code: `amounts` (every sum with its currency,
+date and line), `invoices` (ledger rows matched to payments by number alone),
+`csv-rows` (a passage per row, the header kept), `log-kit` (a short spec of
+words, kinds, a value and a period), and `route`, which sends "who owes me
+money" to the step whose job it is. They take only what the text says: no
+currency converted, `100,00` and `1.995` never guessed, a sum with no date
+marked undated, every value with its line.
+
+Where Box is ahead:
+
+- **A template a person defines.** `log-kit`'s spec is the nearest, but it is
+  Python and made for dated counts and sums. Nothing lets a non-programmer
+  say "contract: party, renewal date, value".
+- **Fields kept with the document.** Nowhere holds them: the index is rebuilt
+  from the files, and nothing here writes into a person's files.
+- **Queries on fields.** Nothing filters or sorts across files by a value,
+  apart from the date.
+- **Extraction by meaning.** The cards match text and patterns. Nothing reads
+  "renews each January" and fills `renewal_month`. Local models are in the
+  allowed list; nothing uses one to fill fields.
+- **On arrival.** Extraction doesn't run when `bring` adds a file.
+
+Where osier is ahead: every value points to a line a person can open, it is
+deterministic and runs offline, and it leaves a field empty rather than
+guess, which an AI extractor that returns a plausible value for a field the
+document never states does not.
+
+The cheapest next step is a `fields` add-on in the spirit of `log-kit`, with
+no model:
+
+- **The spec** is a plain file of named fields, each with a type (date,
+  amount, text, list) and a rule (the label before a colon, a pattern, the
+  words nearby).
+- **The output** is one row per document, each value with its `path:line`; a
+  missing field stays empty.
+- **It lives** in a table in the box beside the index, so the files are never
+  touched, and is rebuilt at `bring`.
+- **A small filter** over that table (`renewal < 2027-03 and value > 50000`)
+  gives the queries.
+
+A second step: a local model proposes a value, kept only if it appears
+verbatim in the passage it cites. That is the bridge to citations. Whether
+pattern rules are enough on real contracts is not known; a contract-like
+demo folder would show it. Each is a question for the owner before it is
+built.
+
+## Citations, against Box (2026-12-12)
+
+Written reading the cards for `stale-answers`, `retire`, `why-not` and `share`
+in the pinned Willow, and a real `tools/find.py` answer, beside Box's model
+(Box AI writes an answer in its own words with references to the source
+documents, sometimes to a page). Box's side is from what is known of the
+product, not a fresh look. None of this is built.
+
+What osier has: the served passage is the answer, so it can't say more than
+the file does and no model is involved. It prints with its place
+(`Mail/Inbox/2026-10-02 Your appointment has been cancelled.eml:19`) and its
+score. A passage's id is the SHA-256 of its text and an approved answer cites
+passages by it, so a citation is exact. `stale-answers` finds approved
+answers whose cited passage has changed or gone, `retire` proposes setting
+each aside for the person's seal, `why-not` says why an empty answer was
+empty, and a `share` package carries each answer's cites by fingerprint and
+place, never their text.
+
+Where Box is ahead:
+
+- **A span, not a line.** A citation is a file and a start line. It doesn't
+  mark the phrase that holds the answer, nor a PDF's page or a deck's slide.
+- **A link that opens at the spot.** Osier prints `path:line`.
+- **An answer in the person's own words** across several documents. An
+  extractive answer is faithful but returns whole passages, and nothing here
+  synthesises one and keeps its citations honest.
+- **Staleness is found only when asked.** `stale-answers` runs on request;
+  nothing checks at `ask` time that a served approved answer's source is
+  still there.
+- **A receiver can't open the source.** A package cites by fingerprint, so a
+  colleague confirms a passage only if they already hold the file. That is
+  the privacy choice (only sealed answers travel), not an oversight.
+
+Where osier is ahead: a cited answer can't disagree with its citation, drift
+is detectable exactly, and a question the files can't answer gets a reason
+and not a confident guess.
+
+Cheapest next steps, both without a model:
+
+- **Span-level citations.** The index has line numbers already; add the
+  character span of the matched words, and the page or slide where a reader
+  knows it, so `find.py` can print "line 19, characters 24-36". This is the
+  readers' and the index's, not the kernel's.
+- **A check at `ask` time** that an approved answer's cited hashes are still
+  in the index, said on the line when not.
+
+A bigger one: a local model drafts a sentence and each clause is kept only if
+it traces to a quote that appears verbatim in a cited passage. It is the same
+verbatim check proposed for `fields` (see above), so the two could share one
+piece of code. Whether a model's draft is worth the extra step over the
+passage itself is not known. Each is a question for the owner before it is
+built.
+
+## Audit and retention, against Box (2026-12-12)
+
+Written reading the cards for `tip-pin`, `record-history`, `sent-log`,
+`stale-answers` and `retire`, Willow's `LIMITS.md`, and the notes above on a
+regulated site, beside Box's model (an organisation-wide event stream with
+reports and alerts, retention policies that keep then delete, legal holds,
+discovery across people). Box's side is from what is known of the product,
+not a fresh look. None of this is built.
+
+What osier has: a record per person that is a hash chain, so `verify` finds
+an edit or a row removed from the middle and `tip-pin` finds one cut short or
+re-hashed (if the pin is kept out of the writer's reach); `share` packages
+that hold part of the sender's chain in the receivers' hands; a record that
+keeps fingerprints and places, never words, so `record-history` can read it
+out without leaking content; `sent-log`, which says which passages went to
+which model and where; and `stale-answers` with `retire`, which find an
+approved answer whose source moved and propose setting it aside for the
+person's seal.
+
+Where Box is ahead:
+
+- **Audit across an organisation.** Each record is on its person's machine and
+  nothing collects them. An admin can't see that one install asked 400
+  questions overnight, or that a record shrank.
+- **Retention by rule.** A record only grows. An approved answer stands until
+  a person retires it. Nothing expires an answer, an index or a received
+  package.
+- **Legal hold.** Nothing can freeze a file: a person's files are theirs and
+  nothing here writes into them. A hold here could only detect a change.
+- **Discovery across people.** One willow per person has no shared index to
+  search, so "search everyone's files" has no answer.
+- **Anomaly detection and alerts.** None.
+- **Where a pin is kept.** `start` makes no `tip-pin` (above); the site
+  chooses.
+
+Where osier is ahead: tampering is detectable by anyone holding a pin or a
+package, the trail holds no content, "what went to a model" has an exact
+answer, and erasing is simple, since the record holds fingerprints and not
+words and the index goes with the folder.
+
+Cheapest next steps, in order:
+
+- **An audit digest.** Each install sends its registrar a small signed
+  summary through `share`: the record's length and tip hash, and counts of
+  asks, approvals and what was sent out. That fills the pin's place and lets
+  the registrar see activity and a record that shrank, with no words.
+- **A hold as a policy item.** The signed policy lists fingerprints or paths
+  that must stay, and a page reports which are changed or gone by the same
+  hash check as `stale-answers`. It detects and can't prevent; it should say
+  so.
+- **Retention as proposals by age.** The policy sets an age, and answers or
+  index parts past it are proposed for retirement, each sealed by the person,
+  so nothing here seals for them.
+- **Discovery as a request.** The registrar sends a signed question; each
+  install answers from its own files and the person seals what goes back.
+  It is the sealed-answer path run the other way and keeps one willow per
+  person, but it changes who may ask whom, so it is the owner's decision
+  before anything else here is.
+
 ## The forge and the examples' questions
 
 Found 2026-12-02 by `forge_check.py` over `examples/questions.json`. Waiting

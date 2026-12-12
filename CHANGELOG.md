@@ -2,6 +2,141 @@
 
 ## Unreleased
 
+- **Audit and retention against Box** (2026-12-12): written up in
+  docs/OPEN.md (audit across an organisation, retention, holds, discovery);
+  an audit digest, holds, retention by age and discovery as a request
+  proposed; nothing built.
+
+- **Citations against Box** (2026-12-12): written up in docs/OPEN.md (spans,
+  links, synthesis, staleness at `ask` time, receivers); span-level
+  citations and an `ask`-time check proposed; nothing built.
+
+- **Metadata templates and extraction against Box** (2026-12-12): written up
+  in docs/OPEN.md (templates, kept fields, queries on fields, extraction by
+  meaning, on arrival); a `fields` add-on without a model proposed; nothing
+  built.
+
+- **Permissions and sharing against Box** (2026-12-12): written up in
+  docs/OPEN.md (groups, take-back, encryption in transit, labels, outbound
+  policy, audit); nothing built.
+
+- **A `code` cut-off** (2026-12-12): the rat session's 30 code questions show
+  `loose` (-7) serving 19 of 21 unanswerable; at 0 it serves 5 of 8 answerable
+  and 2 of 21. `tools/find.py --judge code` is 0. Exact-line questions still
+  fall below it; recorded in docs/RETRIEVAL.md. The Willow card (#461) has not
+  got the preset.
+
+- **In Willow, as branches** (2026-12-12): `claude/latent-sparse-words` (the two
+  `latent` patches, applied to Willow's main, 31 tests pass, lint and floors
+  satisfied) and `claude/fuse-judge` (a new deps card: BM25 and
+  `potion-retrieval-32M` fused, a MiniLM reader, the cut-off a setting). Pull
+  requests #460 and #461 are open, and the pin here is unchanged.
+
+- **The judge's cut-off is a setting** (2026-12-12): `tools/find.py` takes
+  `--judge loose|strict|strictest|N`, or a `judge` key in INDEX/find.json, and
+  says the best score it saw when it serves nothing. Default `loose` (-7):
+  `strict` (1) keeps only 11 of 37 persona answers and 53 of 120 public ones.
+  Not wired into runtime.py's `ask`: that serves the kernel's bite and a
+  change to what it serves is Willow's (docs/OPEN.md).
+
+- **The judge's cut-off, set on labels** (2026-12-12): on 60 labelled questions of
+  rat's (the rat session's labels), -7 serves 35 of 37 unanswerable ones;
+  a cut-off of 1 serves 7 of 37 and keeps 12 of 15 answerable ones. BEIR's
+  off-topic questions need only -7. `judge1` added beside `judge-7`.
+
+- **A labeling sample** (2026-12-11): tools/ask-questions/label-sample.md, 60 of
+  rat's questions (30 research, 30 code, drawn at random) with the passages
+  three finders served, shuffled; labels will set `judge-7`'s cut-off.
+  `tools/ask_run.py` now also writes the judge's score for the fused top five.
+
+- **The stack run on rat's questions** (2026-12-11): 126 research and 194 code
+  questions (code over 1.49 million passages, 0.38 s a question with the judge).
+  `judge-7` refuses the questions about rat itself, rightly, but serves too
+  readily on fragments (4 of 126 refused); its cut-off needs re-setting on
+  labelled questions of this kind.
+
+- **`tools/ask_run.py`** (2026-12-11): runs BM25, `fusegate20` and `judge-7` on
+  the question lines of tools/ask-questions over one batch-ask index, so the
+  stack can be run where the boxes are.
+
+- **Judge probed on rat's questions** (2026-12-11): over 240 questions with
+  recorded kernel answers it would refuse the ones about rat itself and serve
+  the on-topic ones; the boxes are not here, so no stack run (RETRIEVAL.md).
+
+- **Pointers from rat's boxes** (2026-12-11): docs/RETRIEVAL.md names the
+  papers (BLAgent, RRF plus a cross-encoder on LoCoMo, Lost in the Middle,
+  RepoCoder) and the 229 recorded questions another session's boxes hold,
+  as a third key to try.
+- **rat's questions** (2026-12-11): tools/ask-questions holds the 323
+  questions another session's boxes were asked, with the kernel's answers,
+  as a third key for the fused ranker and the judge.
+
+- **A judge on top of the fused ranker** (2026-12-11): `judge-7` in
+  tools/lab.py, a default finder: a MiniLM cross-encoder reads the fused top
+  five with the question and anything under -7 is not served. 110 of 157 in
+  the top five and 11 of 120 unanswerable served (the gate: 116 and 59), for
+  about 135 ms a question. `lab.py` prints build time and ms per question.
+
+- **A stack with a "nothing found"** (2026-12-11): `fusegate20` in
+  tools/lab.py, a default finder: BM25 and `potion-retrieval-32M` fused, kept
+  to passages both hold in their top 20. 116 of 157 questions in the top five
+  (old gate 104) and 59 of 120 unanswerable served (ungated 120, old gate 54).
+
+- **Fused ranker as a finder** (2026-12-11): `lab:rrf(fts5,potion-ret)` is a
+  default in `tools/finders.py`: 67 first, 90 in the top five on the public
+  data (best seen), 30 in the top five on the persona demos; it never refuses.
+
+- **Public data to play with** (2026-12-11): `tools/beir_demo.py` makes folders,
+  answer keys and unanswerable questions from three BEIR sets on Hugging Face
+  (SciFact, NFCorpus, FiQA), and `tools/finders.py` takes `--key` and a key's
+  `controls_by_demo`, so the same finders are scored on questions nobody here
+  wrote. The data is made into a scratch folder, never into the repo.
+  Result: `pile-rank` alone beats kernel-first (80 against 74 of 120 in the
+  top five) and the gate loses its edge; BM25 fused with `potion-retrieval-32M`
+  is best (90). `tools/lab.py` takes `--key` too.
+- **The best gate so far is a finder** (2026-12-11): `tools/finders.py` takes
+  `lab:NAME` steps, tools/lab.py's methods asked of the passages Willow's
+  `batch-ask` indexes, so `pile-rungs/words>lab:agree10(fts5,potion32)` (the
+  kernel first, then SQLite BM25 and Model2Vec `potion-base-32M` agreeing in
+  their top ten where it serves nothing) is scored beside the cards: 26 first,
+  31 in the top five, 12 of 60 unanswerable questions served, against the
+  kernel's 23, 27 and 2.
+- **`latent` made sparse, and reading words better, as two patches for
+  Willow** (2026-12-11): `docs/willow-latent-sparse.patch` gives the same
+  answers (97 of 97 demo questions identical), 5,071 passages in 1.6 s instead
+  of 27 s, and 55,903 in 8 s where the dense one refuses anything past about
+  8,000; it needs scipy as well as numpy. `docs/willow-latent-words.patch`, on
+  top, drops the kernel's common words, counts a word 1 + log n and adds a
+  passage's path words: first places 13 to 20 and the top five 20 to 27 on the
+  persona demos. Not applied here: `latent` is Willow's.
+- **Retrieval lab** (2026-12-11): `tools/lab.py` and `docs/RETRIEVAL.md`.
+  On the persona demos, with the kernel first, a gate where the kernel serves
+  nothing (BM25 from SQLite FTS5 and static word vectors agreeing in their top
+  20) finds a planted file in the top five 31 times, the same as `pile-rank`
+  as a fallback, and serves 13 of 60 unanswerable questions instead of 26.
+  A sparse LSA (scipy) beats the dense `latent` (28 against 20). Nothing the
+  kernel serves changes; nothing is built into the runtime yet.
+- **Which search card finds the planted answer** (2026-12-11): `tools/finders.py`
+  runs Willow's `pile-rank` and `pile-rungs` (and any card with a `--from FOLDER
+  --top N QUESTION` usage line, its command read from the card) over the five
+  persona demos' 37 questions with planted evidence, and over 12 questions nothing
+  answers. First run: the kernel's word match finds a planted file in the top five
+  27 times and serves 2 of 12 controls; `pile-rank` 30 times and serves 26.
+  Nothing served by the kernel changes; `python tools/finders.py --help`.
+  Variations tried (2026-12-11): kernel first, then `pile-rank` only where
+  the kernel serves nothing (`pile-rungs/words>pile-rank`) finds a planted
+  file first 25 times and in the top five 31 (kernel 23 and 27), and says
+  nothing for none of the 37, but serves 26 of 60 controls. A score cutoff,
+  the top-to-second score ratio and the share of the question's words a
+  passage holds were each looked at and none separates the four recoveries
+  from the filler: both hold one word, a rare name or a common one.
+  Willow's `synonyms` with WordNet (Ubuntu's `wordnet-base`) was run on the
+  same 37 questions: 5 got any suggestion ("jeweler" for "jeweller", "behind"
+  for "butt", "doing" for "come"), and none of the 6 questions the kernel
+  leaves empty did. Read as a words list (the word swapped, not added) it
+  moved no planted file into the top five; added to the question it broke the
+  kernel's half rule. Those questions fail because their words never meet in
+  one passage, or are misspelt, not because a word is missing from the files.
 - **On Willow main again** (2026-12-08): the pin moves to Willow `ae127dc`, where #448, #449 and #450 merged. `share` now prints `holds` where it printed `good` (the record still keeps `good`), so `test_runtime.py` looks for the new word. The Provider pin moves from `c66848e` to `88c4f22`, its main on the same Willow (Provider #30), which reads what `share` says now.
 - **The pin holds what its add-ons reach** (2026-12-08): `share` and
   `openai-compatible` load privacy's code by path, and the pin didn't name
