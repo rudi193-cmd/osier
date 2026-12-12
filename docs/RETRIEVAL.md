@@ -439,3 +439,33 @@ kept, 7 of 37 unanswerable served, against 15 and 35). It is a tool beside
 `claude/fuse-judge`, and the `latent` patches are on `claude/latent-sparse-words`; no pull request yet): `ask` serves the kernel's bite and what the kernel
 serves is Willow's (the half rule); the home for this is a Willow add-on
 card, so that it runs by its own card like the others. That is not made.
+
+### The cut-off on code (2026-12-12, from the rat session)
+
+The rat session scored the judge against its own labels on the 30 code
+questions of the sample (`runs/code_sample_run.jsonl`; 8 answerable, 21 not,
+1 `?`). A question counts as served when its best judged score clears the cut.
+
+| cut | answerable served (of 8) | unanswerable served (of 21) |
+|---|---|---|
+| -7 | 8 | 19 |
+| -3 | 6 | 7 |
+| -1 | 5 | 3 |
+| 0 | 5 | 2 |
+| +2 | 4 | 0 |
+
+By passage, of 26 answerable and 124 others: -7 keeps 26 and 81, 0 keeps 19
+and 10, +2 keeps 16 and 1.
+
+- The cut tuned on the persona demos does not carry over: on code `loose` (-7)
+  serves nearly everything, so it separates little.
+- Exact lines and dates score low even when the passage holds them: Q51
+  (`depth_first_search`) -5.4, Q11 (aider's April 12, 2025 date) -3.5, Q13
+  (JSON strings) -0.9. Exact-line questions (the QuixBugs lines) would need
+  fts5's exact match kept beside the judge; that is not built.
+- Two unanswerable questions scored high on topic alone: Q2 (Seed-Coder)
+  +0.6, Q47 (QuixBugs) +0.8.
+- Small numbers, one person's labels (the rat session's), cut read off the
+  same questions. `tools/find.py` now has a `code` preset at 0. The
+  `fuse-judge` card on Willow's branch (#461) still has only the first three
+  presets; it is not changed here.

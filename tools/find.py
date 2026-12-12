@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ask the retrieval stack a question, with the judge's cut-off as a setting.
 
-    python tools/find.py --idx INDEX_FOLDER [--judge loose|strict|strictest|N] QUESTION...
+    python tools/find.py --idx INDEX_FOLDER [--judge loose|code|strict|strictest|N] QUESTION...
 
 INDEX_FOLDER holds chunks.jsonl (what Willow's batch-ask `scan.py index`
 writes). The stack is tools/lab.py's: BM25 and `potion-retrieval-32M` fused,
@@ -14,6 +14,8 @@ scoring at least the cut-off served. The cut-off is the person's setting:
                     are the danger (rat's questions: 12 of 15 answerable
                     kept, 7 of 37 unanswerable served, against 15 and 35)
     strictest   3   fewer still (11 of 15, 2 of 37)
+    code        0   a code box (rat's 30 code questions: 5 of 8 answerable
+                    served, 2 of 21 unanswerable, against 8 and 19 at loose)
     a number        the score itself
 
 It is read from --judge, else the `judge` key of INDEX_FOLDER/find.json (or
@@ -28,7 +30,7 @@ import json
 import sys
 from pathlib import Path
 
-PRESETS = {"loose": -7.0, "strict": 1.0, "strictest": 3.0}
+PRESETS = {"loose": -7.0, "code": 0.0, "strict": 1.0, "strictest": 3.0}
 DEFAULT = "loose"
 
 
@@ -85,7 +87,7 @@ def answer(corpus, lab, question: str, name: str, cut: float) -> dict:
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--idx", required=True, help="folder holding chunks.jsonl")
-    ap.add_argument("--judge", help="loose, strict, strictest or a number")
+    ap.add_argument("--judge", help="loose, code, strict, strictest or a number")
     ap.add_argument("--settings", help="a JSON file with a `judge` key")
     ap.add_argument("question", nargs="+")
     a = ap.parse_args(argv)

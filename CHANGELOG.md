@@ -2,11 +2,17 @@
 
 ## Unreleased
 
+- **A `code` cut-off** (2026-12-12): the rat session's 30 code questions show
+  `loose` (-7) serving 19 of 21 unanswerable; at 0 it serves 5 of 8 answerable
+  and 2 of 21. `tools/find.py --judge code` is 0. Exact-line questions still
+  fall below it; recorded in docs/RETRIEVAL.md. The Willow card (#461) has not
+  got the preset.
+
 - **In Willow, as branches** (2026-12-12): `claude/latent-sparse-words` (the two
   `latent` patches, applied to Willow's main, 31 tests pass, lint and floors
   satisfied) and `claude/fuse-judge` (a new deps card: BM25 and
-  `potion-retrieval-32M` fused, a MiniLM reader, the cut-off a setting). No
-  pull request is open on either, and the pin here is unchanged.
+  `potion-retrieval-32M` fused, a MiniLM reader, the cut-off a setting). Pull
+  requests #460 and #461 are open, and the pin here is unchanged.
 
 - **The judge's cut-off is a setting** (2026-12-12): `tools/find.py` takes
   `--judge loose|strict|strictest|N`, or a `judge` key in INDEX/find.json, and
