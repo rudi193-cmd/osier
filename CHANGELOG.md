@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **In Willow, as branches** (2026-12-12): `claude/latent-sparse-words` (the two
+  `latent` patches, applied to Willow's main, 31 tests pass, lint and floors
+  satisfied) and `claude/fuse-judge` (a new deps card: BM25 and
+  `potion-retrieval-32M` fused, a MiniLM reader, the cut-off a setting). No
+  pull request is open on either, and the pin here is unchanged.
+
 - **The judge's cut-off is a setting** (2026-12-12): `tools/find.py` takes
   `--judge loose|strict|strictest|N`, or a `judge` key in INDEX/find.json, and
   says the best score it saw when it serves nothing. Default `loose` (-7):

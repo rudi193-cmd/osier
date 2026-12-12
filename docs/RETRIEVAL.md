@@ -435,6 +435,7 @@ of 120 against 84 (top five); it served no unanswerable question there, but
 `loose` served only 3 of 60 and 8 of 60 too. `strict` is for a person's own
 notes where near-misses are the danger (rat's questions: 12 of 15 answerable
 kept, 7 of 37 unanswerable served, against 15 and 35). It is a tool beside
-`runtime.py`, not in it: `ask` serves the kernel's bite and what the kernel
+`runtime.py`, not in it (now also a Willow card, `fuse-judge`, on its branch
+`claude/fuse-judge`, and the `latent` patches are on `claude/latent-sparse-words`; no pull request yet): `ask` serves the kernel's bite and what the kernel
 serves is Willow's (the half rule); the home for this is a Willow add-on
 card, so that it runs by its own card like the others. That is not made.
