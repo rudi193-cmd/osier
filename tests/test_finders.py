@@ -98,6 +98,8 @@ def test_a_step_reads_a_card_and_keeps_only_the_rung_asked(tmp_path, monkeypatch
 def test_ask_run_reads_question_lines_and_groups(tmp_path):
     import sys
 
+    pytest.importorskip("numpy")  # ask_run reads lab, which ranks with numpy
+    pytest.importorskip("scipy")  # and scipy
     sys.path.insert(0, str(ROOT / "tools"))
     import ask_run
 
