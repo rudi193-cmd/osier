@@ -34,6 +34,7 @@ base.json                         the work base: what everyone runs and what a p
 scene.py                          the whole story with made-up people: a registry, packages sent, a key rotated and revoked
 forge_check.py                    asks Willow's forge each example's questions and says which reach their add-on
 tools/noise.py                    how much a box serves for questions it can't answer (the half rule)
+tools/find.py                     asks the fused ranker plus judge a question over one batch-ask index, with the judge's cut-off as a setting (loose, strict, strictest or a number)
 tools/finders.py                  scores Willow's search cards (pile-rank, pile-rungs…) on the persona demos' planted answers, and on questions nothing answers
 tools/finders_key.json            its answer key: each persona question's planted evidence files, and the controls
 tools/ask_run.py                  runs BM25, fusegate20 and judge-7 on a file of questions over one index, writing the passages served for a person to read

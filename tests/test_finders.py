@@ -108,3 +108,26 @@ def test_ask_run_reads_question_lines_and_groups(tmp_path):
         encoding="utf-8",
     )
     assert list(ask_run.questions([f])) == [("q.md", "g", "one?"), ("q.md", "g", "two")]
+
+
+def test_find_setting_is_a_name_a_number_or_refused(tmp_path):
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import find
+
+    assert find.cut_of("loose") == -7.0 and find.cut_of("strict") == 1.0
+    assert find.cut_of("2.5") == 2.5 and find.cut_of(0) == 0.0
+    for bad in ("soft", None, True, ""):
+        with pytest.raises(ValueError):
+            find.cut_of(bad)
+    f = tmp_path / "find.json"
+    assert find.setting(None, f) == ("loose", -7.0)  # no file: the default
+    f.write_text('{"judge": "strictest"}', encoding="utf-8")
+    assert find.setting(None, f) == ("strictest", 3.0)  # the file
+    assert find.setting("strict", f) == ("strict", 1.0)  # the flag wins
+    f.write_text("not json", encoding="utf-8")
+    assert find.setting(None, f) == ("loose", -7.0)  # unreadable: the default
+    f.write_text('{"judge": "soft"}', encoding="utf-8")
+    with pytest.raises(ValueError):  # a bad value is refused, not guessed
+        find.setting(None, f)

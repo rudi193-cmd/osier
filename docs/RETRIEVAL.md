@@ -424,3 +424,17 @@ be off-topic, 1 to 3 for a person's own notes where near-misses are the
 danger. `lab:judge1` is now a default finder beside `judge-7`. Caveat: 52
 labelled questions, the cut-off read off the same ones, and the labels
 tilt towards "not answered" because many questions are rat's notes.
+
+### The cut-off as a setting (2026-12-12)
+
+`tools/find.py` asks the stack (BM25 + `potion-retrieval-32M`, the judge) and
+takes the cut-off from `--judge`, else `INDEX/find.json`, else `loose`.
+Why `loose` is the default: measured on the persona demos, `strict` (1) keeps
+11 of 37 answerable questions against 26 at `loose`, and on the public data 44
+of 120 against 84 (top five); it served no unanswerable question there, but
+`loose` served only 3 of 60 and 8 of 60 too. `strict` is for a person's own
+notes where near-misses are the danger (rat's questions: 12 of 15 answerable
+kept, 7 of 37 unanswerable served, against 15 and 35). It is a tool beside
+`runtime.py`, not in it: `ask` serves the kernel's bite and what the kernel
+serves is Willow's (the half rule); the home for this is a Willow add-on
+card, so that it runs by its own card like the others. That is not made.

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The judge's cut-off is a setting** (2026-12-12): `tools/find.py` takes
+  `--judge loose|strict|strictest|N`, or a `judge` key in INDEX/find.json, and
+  says the best score it saw when it serves nothing. Default `loose` (-7):
+  `strict` (1) keeps only 11 of 37 persona answers and 53 of 120 public ones.
+  Not wired into runtime.py's `ask`: that serves the kernel's bite and a
+  change to what it serves is Willow's (docs/OPEN.md).
+
 - **The judge's cut-off, set on labels** (2026-12-12): on 60 labelled questions of
   rat's (the rat session's labels), -7 serves 35 of 37 unanswerable ones;
   a cut-off of 1 serves 7 of 37 and keeps 12 of 15 answerable ones. BEIR's
